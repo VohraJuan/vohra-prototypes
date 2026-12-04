@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSG Candidate — unique wound (prototype v2)</title>
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700&family=Asap+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+<link href="styles.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="stage assessment">
+  <div class="backdrop"></div>
+
+  <div class="modal candidate" role="dialog" aria-label="Skin Substitute Wound Candidate Check">
+    <div class="modal-bar"><span>Skin Substitute Wound Candidate Check</span><span class="mi x">close</span></div>
+    <div class="modal-body">
+      <p class="sub">Arterial wound of the Left, Left Ankle</p>
+
+      <div class="cols">
+        <!-- LEFT -->
+        <div>
+          <p class="t-title">1. Wound requirement: <span class="v">573 day(s)</span></p>
+          <label class="cb"><input type="checkbox"><span>Contributing factors managed/ controlled<span class="req">*</span></span></label>
+          <label class="cb"><input type="checkbox"><span>Patient does NOT have DM<span class="req">*</span></span></label>
+          <label class="cb"><input type="checkbox"><span>Conservative measures and compliance met for 30 days<span class="req">*</span></span></label>
+          <label class="cb"><input type="checkbox"><span>Granular wound bed, appropriate for grafting. No exposed muscle, tendon, bone, or joint capsule. No sinus tracts<span class="req">*</span></span></label>
+          <label class="cb"><input type="checkbox"><span>No active infection or osteomyelitis<span class="req">*</span></span></label>
+          <label class="cb"><input type="checkbox"><span>No uncontrolled autoimmune disease<span class="req">*</span></span></label>
+          <label class="cb"><input type="checkbox"><span>No neoplastic process present<span class="req">*</span></span></label>
+
+          <p class="t-title" style="margin-top:20px">2. Med(s) affecting wound healing:</p>
+          <p style="font-size:13px;margin-top:4px">None</p>
+          <p class="t-title" style="margin-top:16px">3. Smoking status: <span class="v">Never Smoker</span></p>
+          <p class="t-title" style="margin-top:16px">4. ABI:<span class="req">*</span> <span class="v">123 (09/03/2026)</span></p>
+          <p class="t-title" style="margin-top:20px">Vascular assessment<span class="req">*</span></p>
+          <textarea class="emr-input" style="margin-top:6px" aria-label="Vascular assessment"></textarea>
+          <p class="cnt">Min and Max Chars 10-400</p>
+        </div>
+
+        <!-- RIGHT -->
+        <div>
+          <div class="inline" style="margin-top:2px"><span class="t-title">5. Current attending physician:<span class="req">*</span></span><input class="emr-input" style="width:110px" value="testiung testin" aria-label="Current attending physician"></div>
+
+          <p class="t-title" style="margin-top:18px">6. Current surface area / ulcer area: <span class="v">49.00 cm²</span></p>
+
+          <!-- NEW (request 2): unique wound -->
+          <div class="unique" data-new>
+            <label class="cb"><input type="checkbox" id="unique"><span>Unique wound. Specific graft amount needed.</span></label>
+            <div class="unique-qty inline" id="unique-qty" hidden>
+              <label class="t-title" for="units-requested" style="font-weight:600">Total units needed<span class="req">*</span></label>
+              <input class="emr-input" id="units-requested" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false">
+            </div>
+          </div>
+
+          <p class="t-title" style="margin-top:18px">7. Additional info: <span class="small">(Prints on note)</span></p>
+          <textarea class="emr-input" style="margin-top:6px;height:50px" aria-label="Additional info"></textarea>
+        </div>
+      </div>
+
+      <p class="warn">Not At Goal wound progress is the most appropriate option when considering advanced therapies.</p>
+
+      <div class="box">
+        <p class="lbl">Risk/Benefits</p>
+        <button class="dd" style="margin-top:4px" type="button"><span class="chip">Consent from the health care surrogate</span><span class="mi">expand_more</span></button>
+        <div class="row">
+          <div class="date-wrap"><span class="lbl">Date obtained <span class="req">*</span></span><div class="field"><input class="emr-input" type="date" value="2026-12-02" aria-label="Date obtained"></div></div>
+          <div class="sur"><span class="lbl">Name of health care surrogate</span><input class="emr-input" value="test" aria-label="Name of health care surrogate"></div>
+        </div>
+      </div>
+
+      <div class="foot">
+        <button class="btn btn-outline" type="button">Delete</button>
+        <div class="r"><button class="btn btn-outline" type="button">Clear</button><button class="btn" type="button" disabled>Save &amp; Exit</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<aside class="proto" aria-label="Prototype panel">
+  <h2>Prototype · v2</h2>
+  <div class="pages"><a class="on" href="index.html">SSG Candidate</a><a href="procedures.html">SSG Application</a></div>
+</aside>
+
+<script src="app.js"></script>
+</body>
+</html>

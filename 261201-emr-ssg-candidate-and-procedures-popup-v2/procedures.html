@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSG Application — consent date and unique wound (prototype v2)</title>
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700&family=Asap+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+<link href="styles.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="stage procedures">
+  <div class="backdrop"></div>
+
+  <div class="modal application" role="dialog" aria-label="Skin Substitute Application Procedure Note">
+    <div class="modal-bar"><span>Skin Substitute Application Procedure Note</span><span class="mi x">close</span></div>
+    <div class="modal-body">
+      <p class="sub">Site 1 - Arterial wound of the , Left Ankle</p>
+
+      <div class="cols">
+        <!-- LEFT -->
+        <div>
+          <label class="cb bold"><span class="num">1.</span><input type="checkbox"><span>No change to clinical eligibility criteria from initial SSG assessment<span class="req">*</span></span></label>
+          <label class="cb bold"><span class="num">2.</span><input type="checkbox"><span>The patient remains compliant with wound care plan<span class="req">*</span></span></label>
+          <label class="cb bold"><span class="num">3.</span><input type="checkbox"><span>The wound bed was covered in its entirety and has no exposed muscle, tendon, bone, joint capsule or sinus tract<span class="req">*</span></span></label>
+
+          <div class="fld-row" style="margin-top:14px"><span class="t-title"><span class="num">4.</span> Tissue Level <span class="req">*</span></span><button class="dd" type="button"><span></span><span class="mi">expand_more</span></button></div>
+          <div class="fld-row"><span class="t-title"><span class="num">5.</span> Graft Type <span class="req">*</span></span><button class="dd" type="button"><span></span><span class="mi">expand_more</span></button></div>
+
+          <div class="tissue-head"><span class="lbl" style="font-size:12px">Tissue ID(s)</span><button class="btn btn-add" type="button"><span class="mi">add</span>Add More</button><span class="lbl u">Units</span></div>
+          <div class="trow"><span class="n">1.</span><input class="emr-input" aria-label="Tissue ID 1"><input class="emr-input u" aria-label="Units 1"><span class="mi">delete</span></div>
+          <div class="total"><span>Total Units</span><input class="emr-input" value="0" disabled aria-label="Total units"></div>
+        </div>
+
+        <!-- RIGHT -->
+        <div>
+          <p class="t-title" style="font-size:12px">6. Application Details</p>
+          <label class="cb" style="margin-top:2px"><input type="checkbox"><span style="font-size:12px">Debridement done prior to application<span class="req">*</span></span></label>
+          <p style="font-size:12px;margin-top:8px;line-height:1.3em">Was all material from all graft(s) used in application (i.e., while covering wound surface and extending slightly beyond margins)?</p>
+          <div class="yn"><label><input type="radio" name="q1">Yes</label><label><input type="radio" name="q1">No</label></div>
+          <p style="font-size:12px;line-height:1.3em">Does this wound have significant depth, undermining, or atypical shape features that affect graft amount administered?</p>
+          <div class="yn"><label><input type="radio" name="q2">Yes</label><label><input type="radio" name="q2">No</label></div>
+
+          <p class="t-title" style="font-size:12px">7. Current Surface Area/ Ulcer Area: <span class="v">16.00 cm²</span></p>
+          <p class="lbl" style="margin-top:2px">Total Units APPLIED: <b style="color:var(--clr-text)">0</b></p>
+
+          <!-- OPTION B (radios): one question, "Next application", three choices. Shown when the panel says Radios. -->
+          <div class="unique" id="opt-radios" data-new role="radiogroup" aria-labelledby="next-app-title">
+            <p class="t-title" id="next-app-title" style="font-size:12px;margin-top:12px">8. Next application</p>
+            <label class="ro"><input type="radio" name="next-app" id="r-continue" checked><span>Continue based on ulcer area</span></label>
+            <label class="ro"><input type="radio" name="next-app" id="r-unique"><span>Unique wound. Specific graft amount needed.</span></label>
+            <div class="unique-qty inline" id="r-qty" hidden>
+              <label class="t-title" for="r-units" style="font-size:12px;font-weight:600">Total units needed<span class="req">*</span></label>
+              <input class="emr-input" id="r-units" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false">
+            </div>
+            <label class="ro"><input type="radio" name="next-app" id="r-stop"><span>Do not intend to reapply</span></label>
+          </div>
+
+          <!-- OPTION A (checkboxes): NEW (request 2): unique wound, item 8 (after #7) -->
+          <div id="opt-checks">
+          <div class="unique" data-new>
+            <label class="cb bold" id="unique-label"><span class="num">8.</span><input type="checkbox" id="unique"><span>Unique wound. Specific graft amount needed.</span></label>
+            <div class="unique-qty inline" id="unique-qty" hidden>
+              <label class="t-title" for="units-requested" style="font-size:12px;font-weight:600">Total units needed<span class="req">*</span></label>
+              <input class="emr-input" id="units-requested" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false">
+            </div>
+          </div>
+
+          <label class="cb bold" id="reapply-label" style="margin-top:12px"><span class="num">9.</span><input type="checkbox" id="reapply"><span>Do not intend to reapply next week</span></label>
+          </div>
+
+          <p class="t-title" style="font-size:12px;margin-top:12px"><span id="addl-num">10.</span> Additional Procedure Info <span class="small">(Prints on Note)</span></p>
+          <textarea class="emr-input" style="margin-top:4px;height:50px" aria-label="Additional procedure info"></textarea>
+        </div>
+      </div>
+
+      <p class="t-title" style="font-size:12px;margin-top:16px">Justification<span class="req">*</span></p>
+      <textarea class="emr-input" style="margin-top:5px" aria-label="Justification"></textarea>
+      <div style="display:flex;justify-content:space-between" class="cnt"><span style="font-style:italic">(Prints on Note):</span><span>200 char. max</span></div>
+
+      <div class="box">
+        <p class="lbl">Risk/Benefits <span class="req">*</span></p>
+        <button class="dd" style="margin-top:4px" type="button"><span class="chip">Consent from the health care surrogate</span><span class="mi">expand_more</span></button>
+        <div class="row">
+          <!-- CHANGED (request 1): Date Obtained is checked against the 120-day limit -->
+          <div class="date-wrap">
+            <span class="lbl"><label for="consent-date">Date Obtained</label> <span class="req">*</span></span>
+            <div class="field">
+              <input class="emr-input" type="date" id="consent-date" aria-describedby="consent-msg">
+            </div>
+          </div>
+          <div class="sur"><span class="lbl">Name Of Health Care Surrogate</span><input class="emr-input" aria-label="Name of health care surrogate"></div>
+        </div>
+        <p class="consent-msg" id="consent-msg" role="alert" hidden><span aria-hidden="true">*</span>Recent consent required</p>
+      </div>
+
+      <div class="foot">
+        <button class="btn btn-outline" type="button">Delete</button>
+        <div class="r"><button class="btn btn-outline" type="button">Clear</button><button class="btn btn-main" type="button" id="save">Save &amp; Exit</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<aside class="proto" aria-label="Prototype panel">
+  <h2>Prototype · v2</h2>
+  <div class="pages"><a href="index.html">SSG Candidate</a><a class="on" href="procedures.html">SSG Application</a></div>
+  <p class="lab" style="margin-top:0">Next application</p>
+  <div class="btns" style="margin-bottom:8px">
+    <button class="btn btn-outline on" type="button" data-opt="radios">Radios</button>
+    <button class="btn btn-outline" type="button" data-opt="checks">Checkboxes</button>
+  </div>
+  <p class="lab">Consent on file (Date Obtained)</p>
+  <div class="btns">
+    <button class="btn btn-outline" type="button" data-age="59">Under 120 days</button>
+    <button class="btn btn-outline" type="button" data-age="130">Over 120 days</button>
+  </div>
+</aside>
+
+<script src="app.js"></script>
+</body>
+</html>
