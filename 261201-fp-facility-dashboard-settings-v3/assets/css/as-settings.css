@@ -135,7 +135,17 @@
 /* KPI rows */
 /* Same switch row as the alerts; the only extra column is the "Always shown" note on the locked row */
 .as-cols--kpis { grid-template-columns: auto minmax(0, 1fr); }
-.as-cols--kpis span:nth-child(2) { justify-self: end; }
+.as-cols--kpis > span:nth-child(2) { justify-self: end; }
+.as-cols__right { display: flex; align-items: center; gap: 12px; }
+/* Text button: puts the KPIs back to the ones shown to a first-time user. Pale and unavailable while the default is showing. */
+.as-link {
+    display: inline-flex; align-items: center; gap: 5px; padding: 2px 0; border: 0; background: none;
+    font-family: var(--font-roboto); font-size: var(--font-sm); font-weight: var(--fw-bold);
+    color: var(--clr-blue); white-space: nowrap; cursor: pointer;
+}
+.as-link:hover:not(:disabled) { text-decoration: underline; }
+.as-link:disabled { color: var(--clr-gray); cursor: not-allowed; }
+.as-link:focus-visible { outline: 2px solid var(--clr-blue-light-03); outline-offset: 2px; border-radius: var(--radius-sm); }
 .as-kpi-row { grid-template-columns: minmax(0, 1fr) auto; }
 .as-kpi-row--limit .as-row__label { color: var(--clr-gray); }
 .as-kpi-locknote {

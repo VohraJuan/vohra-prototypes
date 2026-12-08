@@ -194,7 +194,13 @@
                 </div>
                 <div class="as-cols as-cols--kpis">
                     <span>Show as KPI</span>
-                    <span class="as-count" id="as-kpi-count" aria-live="polite"></span>
+                    <span class="as-cols__right">
+                        <span class="as-count" id="as-kpi-count" aria-live="polite"></span>
+                        <button class="as-link" type="button" id="as-kpi-reset" disabled>
+                            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8a5 5 0 105-5H5.5M5.5 3L8 .8M5.5 3L8 5.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            Reset to default
+                        </button>
+                    </span>
                 </div>
                 <div class="as-list" id="as-list-kpis"></div>
             </div>

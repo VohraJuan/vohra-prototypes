@@ -30,7 +30,9 @@
   ];
 
   /* Defaults follow the dashboard screenshot: New wounds (always) + PI stage, Worsening, Stalled. */
-  var state = { alerts: {}, kpis: new Set([5, 6, 8]), email: false };
+  /* The KPIs a first-time user sees, so the top of the dashboard is never empty. "Reset to default" returns to these. */
+  var DEFAULT_KPIS = [5, 6, 8];
+  var state = { alerts: {}, kpis: new Set(DEFAULT_KPIS), email: false };
   TILES.forEach(function (t) { t.alerts.forEach(function (a) { state.alerts[a.key] = { on: a.on, dir: a.dir, val: String(a.val) }; }); });
 
   function snap(part) {
@@ -127,6 +129,10 @@
       row.querySelector('.as-num').disabled = !s.on;
       if (row.classList.contains('as-row--error')) validate(row.getAttribute('data-key'));
     });
+    var isDefault = state.kpis.size === DEFAULT_KPIS.length && DEFAULT_KPIS.every(function (id) { return state.kpis.has(id); });
+    var reset = $('#as-kpi-reset');            /* always visible so it can be found; unavailable while the default is showing */
+    reset.disabled = isDefault;
+    reset.title = isDefault ? 'You are already showing the default KPIs.' : '';
     var n = state.kpis.size + 1;               /* +1: New wounds this week is always shown */
     var full = n >= MAX_KPIS;
     /* One line next to the "Show as KPI" heading: the count, plus what to do once the limit is reached
@@ -246,6 +252,11 @@
   $('#as-keep').addEventListener('click', function () { confirmModal.classList.remove('as-modal--open'); modal.querySelector('.as-modal__close').focus(); });
   $('#as-discard').addEventListener('click', function () { load(saved); close(); });
   $('#as-email').addEventListener('change', refresh);
+  $('#as-kpi-reset').addEventListener('click', function () {
+    state.kpis = new Set(DEFAULT_KPIS);          /* staged like every other change: it applies on Save */
+    refresh();
+    var first = kpiList.querySelector('.as-kpi-box[data-tile]'); if (first) first.focus();   /* the button hides itself, so keep focus in the list */
+  });
   $('#as-save').addEventListener('click', function () {
     var ok = Object.keys(state.alerts).map(validate).every(Boolean);
     if (!ok) {                                   /* a bad number can sit on the other tab: go there and focus it */
