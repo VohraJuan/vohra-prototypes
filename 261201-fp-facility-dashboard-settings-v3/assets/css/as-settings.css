@@ -1,0 +1,212 @@
+﻿/* Dashboard settings pop-up (v3): two tabs, Alert threshold and KPI display, one Save for both.
+   The Alert threshold tab mirrors the pop-up on QA (Screenshot 2026-12-08 113553): same rows, sizes and states.
+   Own "as-" class names so the dashboard's modal script and CSS don't touch it.
+   Colours, fonts and radii use the production variables from css-assets/01-variables.css. */
+:root {
+    /* No production variable for these: list for developers */
+    --clr-lock-fill: #9DB1C4;   /* locked checkbox (New wounds this week) */
+    --clr-error-bg: #FDE8E8;    /* same value FP uses for the Exacerbated badge */
+}
+
+.as-modal {
+    position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center;
+    padding: 20px; opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .22s ease, visibility .22s ease;
+}
+.as-modal--open { opacity: 1; visibility: visible; pointer-events: auto; }
+.as-modal--confirm { z-index: 300; }
+.as-modal__backdrop { position: absolute; inset: 0; background: var(--clr-blue-dark-11); opacity: .65; }
+.as-modal__dialog {
+    position: relative; z-index: 1; width: 100%; max-width: 588px; max-height: calc(100vh - 40px);
+    border-radius: var(--radius-xxxlg); background: var(--clr-white);
+    box-shadow: 0 16px 48px 0 var(--clr-blue-dark-11);
+    display: flex; flex-direction: column; overflow: hidden;
+    transform: scale(.96); transition: transform .22s ease;
+}
+.as-modal__dialog:focus { outline: none; }
+.as-modal--open .as-modal__dialog { transform: scale(1); }
+.as-modal__dialog--confirm { max-width: 420px; }
+.as-modal__header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 24px 0 24px; height: 62px; background: var(--clr-blue-dark-09); flex: 0 0 auto;
+}
+.as-modal__title { margin: 0; font-family: var(--font-roboto); font-size: var(--font-xlg); font-weight: var(--fw-bold); color: var(--clr-white); }
+.as-modal__close {
+    display: flex; align-items: center; justify-content: center; width: 30px; height: 30px;
+    border: 0; border-radius: var(--radius-md); background: transparent; color: var(--clr-white); cursor: pointer;
+}
+.as-modal__close:hover { background: var(--clr-blue-dark-10); }
+/* Fixed height so the pop-up does not change size between tabs; it shrinks on short screens */
+.as-modal__body { padding: 0 28px; overflow-y: auto; flex: 0 1 600px; min-height: 0; }
+.as-modal__footer {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 12px;
+    padding: 14px 28px; background: var(--clr-blue-light-14); border-top: 1px solid var(--clr-gray-01); flex: 0 0 auto;
+}
+/* Says why Save changes is disabled; full row above the actions */
+.as-hint {
+    flex: 0 0 100%; display: flex; align-items: center; gap: 6px; margin: 0;
+    font-family: var(--font-roboto); font-size: var(--font-sm); font-weight: var(--fw-medium); color: var(--clr-red-dark);
+}
+.as-hint[hidden] { display: none; }
+.as-hint::before {
+    content: ""; flex: 0 0 14px; height: 14px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Ccircle cx='8' cy='8' r='7' stroke='black' stroke-width='1.4'/%3E%3Cpath d='M8 4.5v4.2M8 10.8v.6' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Ccircle cx='8' cy='8' r='7' stroke='black' stroke-width='1.4'/%3E%3Cpath d='M8 4.5v4.2M8 10.8v.6' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.as-sr-only {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+    clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.as-modal__actions { display: flex; gap: 12px; margin-left: auto; }
+.as-confirm { padding: 24px 28px 0; font-family: var(--font-roboto); }
+.as-confirm h3 { margin: 0 0 8px; font-size: var(--font-xlg); color: var(--clr-text); }
+.as-confirm p { margin: 0; font-size: var(--font-reg); line-height: 1.5; color: var(--clr-text-gray-2); }
+.as-confirm-actions { display: flex; justify-content: flex-end; gap: 10px; padding: 20px 28px 24px; }
+
+/* Buttons */
+.as-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 8px 20px; border-radius: var(--radius-md); font-family: var(--font-roboto);
+    font-size: var(--font-reg); font-weight: var(--fw-bold); cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.as-btn--primary { border: 1.5px solid var(--clr-blue); background: var(--clr-blue); color: var(--clr-white); }
+.as-btn--primary:hover { background: var(--clr-blue-dark-01); border-color: var(--clr-blue-dark-01); }
+.as-btn--primary:disabled { background: var(--clr-gray); border-color: var(--clr-gray); cursor: not-allowed; opacity: .55; }
+.as-btn--outline { border: 1.5px solid var(--clr-blue); background: var(--clr-white); color: var(--clr-blue); }
+.as-btn--outline:hover { background: var(--clr-blue-light-11); }
+.as-btn:focus-visible, .as-modal__close:focus-visible { outline: 2px solid var(--clr-blue-light-03); outline-offset: 2px; }
+
+/* Tabs */
+.as-tabs { margin-top: 10px; display: flex; gap: 24px; padding: 0 28px; background: var(--clr-white); border-bottom: 1px solid var(--clr-gray-01); flex: 0 0 auto; }
+.as-tab {
+    position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 12px 2px 10px; border: 0; border-bottom: 3px solid transparent;
+    background: transparent; font-family: var(--font-roboto); font-size: var(--font-reg); font-weight: var(--fw-bold);
+    color: var(--clr-text-gray-2); cursor: pointer; margin-bottom: -1px;
+}
+.as-tab:hover { color: var(--clr-blue); }
+.as-tab--active { color: var(--clr-blue); border-bottom-color: var(--clr-blue); }
+.as-tab:focus-visible { outline: 2px solid var(--clr-blue-light-03); outline-offset: -2px; }
+.as-tab__icon { flex: 0 0 auto; }
+.as-tab__dot { position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--clr-blue); }
+.as-tab__dot[hidden] { display: none; }
+/* Small text label on a tab that has something missing: words, not colour alone */
+.as-tab__badge {
+    padding: 1px 8px; border-radius: 10px; background: var(--clr-error-bg); color: var(--clr-red-dark);
+    font-size: var(--font-sm); font-weight: var(--fw-bold); line-height: 16px; white-space: nowrap;
+}
+.as-tab__badge[hidden] { display: none; }
+.as-panel[hidden] { display: none; }
+
+/* KPI tab: title, supporting line and counter */
+.as-intro { padding: 18px 0 2px; font-family: var(--font-roboto); }
+.as-intro__title { margin: 0 0 4px; font-size: var(--font-lg); font-weight: var(--fw-bold); color: var(--clr-text); }
+.as-intro__text { margin: 0; font-size: var(--font-reg); line-height: 1.45; color: var(--clr-text-gray-2); }
+/* KPI count: sits on the same line as the "Show as KPI" heading. At the limit it also says what to do. */
+.as-count {
+    justify-self: end; padding: 3px 12px; border-radius: 20px; text-align: right;
+    background: var(--clr-blue-light-11); color: var(--clr-blue); font-size: var(--font-sm); font-weight: var(--fw-medium);
+}
+
+/* Column headings and rows */
+.as-cols, .as-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) 128px; column-gap: 12px; align-items: center;
+}
+.as-cols {
+    position: sticky; top: 0; z-index: 2; padding: 14px 0 8px; background: var(--clr-white);
+    font-family: var(--font-roboto); font-size: var(--font-sm); font-weight: var(--fw-bold);
+    color: var(--clr-text-gray-2);
+}
+.as-cols span:nth-child(2) { justify-self: end; }
+.as-row { padding: 10px 0; border-bottom: 1px solid var(--clr-gray-01); font-family: var(--font-roboto); }
+.as-list .as-row:last-child { border-bottom: 0; }
+.as-row__name { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.as-row__label { font-size: var(--font-reg); font-weight: var(--fw-strong); line-height: 1.3; color: var(--clr-text); }
+/* OFF rows: --clr-gray (#708BA3) is only 3.6:1 on white, so the label and the switch use --clr-text-gray-2 (6.3:1, AA) */
+.as-row--off .as-row__label { color: var(--clr-text-gray-2); }
+.as-row__cond { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.as-row__err {
+    grid-column: 1 / -1; display: none; align-items: center; gap: 6px; padding-left: 72px;
+    font-size: var(--font-sm); font-weight: var(--fw-medium); color: var(--clr-red-dark);
+}
+.as-row--error .as-row__err { display: flex; }
+.as-row--error .as-num { border-color: var(--clr-red-dark); background: var(--clr-error-bg); }
+
+/* KPI rows */
+/* Same switch row as the alerts; the only extra column is the "Always shown" note on the locked row */
+.as-cols--kpis { grid-template-columns: auto minmax(0, 1fr); }
+.as-cols--kpis span:nth-child(2) { justify-self: end; }
+.as-kpi-row { grid-template-columns: minmax(0, 1fr) auto; }
+.as-kpi-row--limit .as-row__label { color: var(--clr-gray); }
+.as-kpi-locknote {
+    display: inline-flex; align-items: center; gap: 6px; font-size: var(--font-sm); font-weight: var(--fw-medium);
+    color: var(--clr-text-gray-2);
+}
+
+/* Toggle: 58 x 28, ON / OFF inside */
+.as-switch { position: relative; display: inline-block; width: 58px; height: 28px; flex-shrink: 0; cursor: pointer; user-select: none; }
+.as-switch__input { position: absolute; opacity: 0; width: 0; height: 0; }
+.as-switch__slider {
+    position: absolute; inset: 0; background: var(--clr-text-gray-2); border-radius: 28px; transition: background-color .2s ease;
+    display: flex; align-items: center; justify-content: flex-end; padding: 0 9px;
+}
+.as-switch__slider::before {
+    content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--clr-white); transition: transform .2s ease; box-shadow: 0 1px 3px var(--clr-blue-dark-11);
+}
+.as-switch__slider::after {
+    content: "OFF"; font-family: var(--font-roboto); font-size: 11px; font-weight: var(--fw-bold);
+    color: var(--clr-white); line-height: 1; letter-spacing: .4px;
+}
+.as-switch__input:checked + .as-switch__slider { background: var(--clr-blue); justify-content: flex-start; }
+.as-switch__input:checked + .as-switch__slider::before { transform: translateX(30px); }
+.as-switch__input:checked + .as-switch__slider::after { content: "ON"; }
+/* Unavailable switch (KPI limit reached): paler than an enabled OFF switch. Locked ON stays easy to read. */
+.as-switch__input:disabled + .as-switch__slider { opacity: .4; }
+.as-switch:has(.as-switch__input:disabled) { cursor: not-allowed; }
+.as-switch--locked .as-switch__input:disabled + .as-switch__slider { opacity: .8; }
+.as-switch__input:focus-visible + .as-switch__slider { outline: 2px solid var(--clr-blue-light-03); outline-offset: 2px; }
+
+/* Select and number input: 79 x 36 and 42 x 36 */
+.as-sel-wrap { position: relative; display: inline-flex; align-items: center; }
+.as-sel {
+    appearance: none; -webkit-appearance: none; width: 79px; height: 36px; padding: 0 26px 0 12px;
+    border: 1px solid var(--clr-blue-light-09); border-radius: var(--radius-md); background: var(--clr-white);
+    font-family: var(--font-roboto); font-size: var(--font-sm); font-weight: var(--fw-strong); color: var(--clr-text); cursor: pointer;
+}
+.as-sel__icon { position: absolute; right: 10px; pointer-events: none; color: var(--clr-blue); }
+.as-num {
+    width: 42px; height: 36px; padding: 0 4px; border: 1px solid var(--clr-blue-light-09); border-radius: var(--radius-md);
+    background: var(--clr-white); font-family: var(--font-roboto); font-size: var(--font-reg);
+    font-weight: var(--fw-bold); color: var(--clr-text); text-align: center;
+}
+.as-sel:focus, .as-num:focus { outline: none; border-color: var(--clr-blue); }
+.as-sel:disabled, .as-num:disabled { background: var(--clr-gray-light-01); color: var(--clr-gray); border-color: var(--clr-gray-light-01); cursor: not-allowed; }
+.as-sel:disabled + .as-sel__icon { color: var(--clr-gray); }
+
+/* Checkbox */
+.as-checkbox { width: 16px; height: 16px; accent-color: var(--clr-blue); cursor: pointer; margin: 0; }
+.as-checkbox:disabled { cursor: not-allowed; opacity: .4; }
+.as-checkbox--locked:disabled { opacity: 1; accent-color: var(--clr-lock-fill); }
+.as-kpi-cell { display: inline-flex; align-items: center; gap: 6px; }
+.as-kpi-cell--locked svg { color: var(--clr-text-gray-2); }
+
+/* Footer checkbox (Alert threshold tab only) */
+.as-check-label {
+    display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-roboto);
+    font-size: var(--font-reg); font-weight: var(--fw-strong); color: var(--clr-text); cursor: pointer; user-select: none;
+}
+.as-check-label[hidden] { display: none; }
+
+/* Toast */
+.as-toast {
+    position: fixed; top: 24px; left: 50%; z-index: 400; transform: translate(-50%, -12px);
+    padding: 10px 18px; border-radius: var(--radius-lg); background: var(--clr-blue-dark-09); color: var(--clr-white);
+    font-family: var(--font-roboto); font-size: var(--font-reg); font-weight: var(--fw-medium);
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+}
+.as-toast--show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+    .as-modal, .as-modal__dialog, .as-toast, .as-switch__slider, .as-switch__slider::before { transition: none; }
+}
