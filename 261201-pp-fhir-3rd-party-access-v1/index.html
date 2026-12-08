@@ -86,7 +86,7 @@ main{flex:1;padding:16px 0 56px}
 .vis td:last-child{width:100px;color:#777}
 .note{color:#666;margin:16px 0 4px}
 /* new card */
-.lead{margin:0 0 4px}
+.lead{margin:0 0 4px;font-weight:600}
 .help{font-size:13px;color:var(--clr-text-muted);margin:0 0 16px}
 .field{margin-bottom:16px}
 label,.lbl{display:block;font-weight:700;margin-bottom:4px}
@@ -123,6 +123,8 @@ input[disabled]{background:var(--clr-row-bg);color:#555;border-color:var(--clr-b
 .btn:hover:not(:disabled){filter:brightness(.92)}
 .btn:disabled{background:#c9d3dc;border-color:#c9d3dc;color:#fff;cursor:not-allowed}
 .textbtn{background:none;border:0;font:inherit;color:#555;text-decoration:underline;cursor:pointer;padding:8px 4px}
+.textbtn.danger{color:var(--clr-error)} /* Turn off access: red, 6.5:1 on white */
+.notice{background:var(--clr-info-bg);border-left:4px solid var(--clr-nav-active);padding:10px 12px;margin:0 0 16px;border-radius:0 3px 3px 0}
 .missing{font-size:13px;color:var(--clr-text-muted);margin:8px 0 0}
 .status{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--clr-success);margin:0 0 14px}
 .status i{width:20px;height:20px;border-radius:50%;background:var(--clr-success);color:#fff;font-style:normal;text-align:center;line-height:20px;font-size:13px}
@@ -318,6 +320,7 @@ footer .wrap{text-align:right;line-height:82px}
 <script>
 (function(){
   var TAKEN=['janedoe','patient1'];
+  var DEFAULT_USER='patient@example.com'; // the patient's email, pre-filled and editable (Vishal)
   var S={state:'first',page:'account',user:'',since:'',flash:null,failNext:false,form:null};
   var $=function(id){return document.getElementById(id)};
   var body=$('newbody');
@@ -349,8 +352,11 @@ footer .wrap{text-align:right;line-height:82px}
     window.scrollTo(0,0);
   }
 
+  // The CMS link is a proposed page (the CMS Interoperability and Patient Access rule); to be confirmed.
   var INTRO='<p class="lead">Let apps and services you choose read your medical information from Vohra.</p>'+
-            '<p class="help">This uses a standard called FHIR. Only turn it on for tools you trust.</p>';
+            '<p class="help">This uses a standard called FHIR, an option the U.S. government gives you to share your health information with the tools you choose. Only turn it on for tools you trust. '+
+            '<a href="https://www.cms.gov/initiatives/burden-reduction/overview/interoperability/policies-regulations/cms-interoperability-patient-access-final-rule-cms-9115-f" target="_blank" rel="noopener">Learn more at CMS.gov<span class="sr"> (opens in a new tab)</span></a></p>';
+  var NOTICE='<div class="notice" role="note"><b>These are not your Patient Portal login.</b> Create a separate username and password for 3rd party tools.</div>';
 
   var CONSENT='<div class="consent-wrap field" id="f-consent"><div class="consent"><input type="checkbox" id="consent" aria-describedby="e-consent"><label for="consent"><span class="placeholder">I agree to make my medical information available to 3rd party tools that I choose to connect.</span> <a href="#" id="c-read">Read more</a></label></div><p class="err" id="e-consent"></p></div>';
   var ERRB='<div class="msg bad" role="alert"><span><b>We could not finish this.</b> Your information was not changed. Try again.<br><span class="placeholder">Wording depends on which step failed; to confirm.</span><br>If it keeps happening, call (305) 614-3344.</span></div>';
@@ -368,6 +374,7 @@ footer .wrap{text-align:right;line-height:82px}
     return '<div class="field" id="f-'+id+'"><label for="'+id+'">'+label+'</label>'+
       '<div class="inputwrap"><input type="password" id="'+id+'" autocomplete="new-password" maxlength="64" aria-describedby="e-'+id+(withRules?' r-'+id:'')+'">'+
       '<button type="button" class="toggle" data-t="'+id+'" aria-label="Show password">'+EYE_ON+'</button></div>'+
+      (withRules?'<p class="hint" id="hp-'+id+'">This is not your Patient Portal password. Do not reuse it.</p>':'')+
       (withRules?'<ul class="rules" id="r-'+id+'">'+RULES.map(function(r){return '<li data-r="'+r[0]+'">'+r[1]+'</li>'}).join('')+'</ul>':'')+
       '<p class="err" id="e-'+id+'"></p></div>';
   }
@@ -383,11 +390,11 @@ footer .wrap{text-align:right;line-height:82px}
     syncPanel();
     if(st==='first'||st==='returning'||st==='error'){
       var ret=isRet();
-      h=flash()+INTRO+CONSENT+
+      h=flash()+INTRO+NOTICE+CONSENT+
       '<div class="field" id="f-user"><label for="user">Username</label><div class="inputwrap">'+
-        '<input type="text" id="user" autocomplete="off" maxlength="32" '+(ret?'value="'+esc(S.user||'patient.test')+'" disabled':'')+' aria-describedby="h-user e-user">'+
+        '<input type="text" id="user" autocomplete="off" maxlength="64" value="'+esc(ret?(S.user||DEFAULT_USER):DEFAULT_USER)+'"'+(ret?' disabled':'')+' aria-describedby="h-user e-user">'+
         (ret?'<span class="lock" aria-hidden="true">&#128274;</span>':'')+'</div>'+
-        '<p class="hint" id="h-user">'+(ret?'This is the username you used before. It stays the same.':'Use 4 to 32 letters and numbers. You cannot change it later.')+'</p>'+
+        '<p class="hint" id="h-user">'+(ret?'This is the username you used before. It stays the same.':'We filled in your email. You can change it, but not after you turn this on.')+'</p>'+
         '<p class="err" id="e-user"></p></div>'+
       pwField('pw','Password',true)+
       pwField('pw2','Confirm password',false)+
@@ -399,11 +406,11 @@ footer .wrap{text-align:right;line-height:82px}
     }else if(st==='optout'){
       h='<div class="center" role="status"><div class="spin"></div><p style="margin:0;font-weight:700">Turning off access&hellip;</p></div>';
     }else if(st==='enrolled'){
-      h=flash()+'<p class="status"><i aria-hidden="true">&#10003;</i>On since '+esc(S.since)+'</p>'+
+      h=flash()+INTRO+'<p class="status"><i aria-hidden="true">&#10003;</i>On since '+esc(S.since)+'</p>'+
       '<div class="kv"><div class="k">Username</div><div class="v"><span id="u-show">'+esc(S.user)+'</span><button type="button" id="copy">Copy</button></div></div>'+
-      '<p class="help" style="margin-bottom:6px">Use this username and your 3rd party password when a tool asks you to sign in.</p>'+
+      '<p class="help" style="margin-bottom:6px">Use this username and your 3rd party password when a tool asks you to sign in. They are different from your Patient Portal login.</p>'+
       '<p class="help"><span class="placeholder">Your most recent visit information was shared.</span></p>'+
-      '<div class="btns"><button class="btn outline" id="chg" type="button">Change password</button><button class="textbtn" id="off" type="button">Turn off access</button></div>';
+      '<div class="btns"><button class="btn outline" id="chg" type="button">Change password</button><button class="textbtn danger" id="off" type="button">Turn off access</button></div>';
     }else if(st==='changepw'){
       h='<div class="kv"><div class="k">Username</div><div class="v"><span>'+esc(S.user)+'</span></div></div>'+
       pwField('pw','New password',true)+pwField('pw2','Confirm new password',false)+
@@ -449,7 +456,7 @@ footer .wrap{text-align:right;line-height:82px}
       var u=$('user').value.trim();
       if(!ret){
         if(!u){ok=false;missing.unshift('a username');if(final)setErr('user','Enter a username.')}
-        else if(!/^[A-Za-z0-9]{4,32}$/.test(u)){ok=false;setErr('user','Use 4 to 32 letters and numbers.');missing.unshift('a valid username')}
+        else if(!/^[A-Za-z0-9._@+-]{4,64}$/.test(u)){ok=false;setErr('user','Use 4 to 64 letters, numbers or . _ @ + -');missing.unshift('a valid username')}
         else if(TAKEN.indexOf(u.toLowerCase())>-1){ok=false;setErr('user','That username is taken. Try another.');missing.unshift('another username')}
         else setErr('user','');
       }
@@ -571,7 +578,7 @@ footer .wrap{text-align:right;line-height:82px}
   });
   $('p-fail').onchange=function(){S.failNext=this.checked};
 
-  show('account');render();
+  show('home');render(); // opens on Home so the new tile is noticed
 })();
 </script>
 </body>
