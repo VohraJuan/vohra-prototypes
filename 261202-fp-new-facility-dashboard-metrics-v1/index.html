@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>261202-FP New Facility Dashboard Metrics — v1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Exploration only, not production CSS. Variable names and values are the Facility Portal production ones
+   (260802-FP-FACILITY DASHBOARD/HTMLs/FP-V3/assets/css/css-assets/01-variables.css). Only :root holds hex values. */
+:root {
+  --clr-white: #FFFFFF;
+  --clr-blue: #006AB5;
+  --clr-blue-light-04: #559DD0;
+  --clr-blue-light-09: #CAE6FC;
+  --clr-blue-light-10: #DBF0FF;
+  --clr-blue-light-13: #F5FCFF;
+  --clr-blue-dark-06: #014378;
+  --clr-yellow-dark: #D89200;
+  --clr-gray-01: #DEE8F2;
+  --clr-gray-02: #EBF4FA;
+  --clr-gray-light-01: #EDF0F4;
+  --clr-text: #014378;
+  --clr-text-gray-2: #4A627A;
+  --font-roboto: "Roboto", sans-serif;
+  --font-sans: "Open Sans", sans-serif;
+  /* No production variable: darker amber for text, because --clr-yellow-dark (#D89200) is 2.5:1 on white.
+     Dots and icons keep --clr-yellow-dark. For the developers to decide. */
+  --clr-amber-text: #8F5E00;
+  /* No production variable: tooltip bubble background (dark navy of the nav gradient). */
+  --clr-tooltip-bg: #012246;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font-sans); color: var(--clr-text); background: var(--clr-blue-light-13); min-width: 1100px; }
+button { font: inherit; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Prototype strip (not part of the product) ---------- */
+.proto { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 10px 16px; background: #1f2933; color: #c9d3dd; font-size: 12px; }
+.proto b { color: #ffc752; letter-spacing: .5px; text-transform: uppercase; font-size: 11px; }
+.proto__seg { display: flex; gap: 4px; }
+.proto__seg button { padding: 5px 12px; border: 1px solid #4b5866; border-radius: 6px; background: transparent; color: #fff; font-size: 12px; cursor: pointer; }
+.proto__seg button:hover { background: #33404d; }
+.proto__seg button[aria-pressed="true"] { background: #fff; color: #1f2933; border-color: #fff; font-weight: 700; }
+
+/* ---------- Layout ---------- */
+.main { max-width: 1100px; margin: 0 auto; padding: 40px 40px 56px; }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 35px; align-items: stretch; }
+
+/* ---------- Card (as .fp-metric-card in FP-V3) ---------- */
+.card { position: relative; display: flex; flex-direction: column; padding: 34px 22px 22px; background: var(--clr-white); border: 1.5px solid transparent;
+  border-radius: 16px; box-shadow: 0 0 14px 0 var(--clr-blue-light-09); }
+.card__handle { position: absolute; top: 10px; left: 22px; }
+.card__head { margin-bottom: 18px; }
+.card__titlerow { display: flex; align-items: center; gap: 10px; }
+.card__title { margin: 0; font-family: var(--font-roboto); font-size: 24px; font-weight: 700; letter-spacing: .5px; line-height: 1.2; color: var(--clr-text); }
+.card__sub { margin: 6px 0 0; font-family: var(--font-roboto); font-size: 14px; letter-spacing: .84px; line-height: 1.2; color: var(--clr-text); }
+
+/* Info icon + tooltip (hover or keyboard focus; nothing opens on click) */
+.info { position: relative; flex: 0 0 16px; width: 16px; height: 16px; padding: 0; border: 0; background: none; color: var(--clr-blue-light-04); cursor: help; }
+.info svg { display: block; }
+.info:focus-visible { outline: 2px solid var(--clr-blue); outline-offset: 2px; border-radius: 50%; }
+.tip { position: absolute; left: -8px; top: calc(100% + 10px); z-index: 5; width: 260px; padding: 10px 12px; border-radius: 6px; background: var(--clr-tooltip-bg); color: var(--clr-white);
+  font: 400 12px/1.4 var(--font-sans); letter-spacing: 0; text-align: left; opacity: 0; visibility: hidden; transition: opacity .12s; pointer-events: none; }
+.tip::before { content: ""; position: absolute; left: 11px; top: -5px; width: 10px; height: 10px; background: var(--clr-tooltip-bg); transform: rotate(45deg); }
+.info:hover .tip, .info:focus-visible .tip { opacity: 1; visibility: visible; }
+
+/* Legend (bottom of each card) */
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--clr-gray-02);
+  font-size: 12px; line-height: 16px; color: var(--clr-text-gray-2); }
+.legend__item { display: inline-flex; align-items: center; gap: 6px; }
+.legend__dot { width: 9px; height: 9px; border-radius: 50%; }
+.legend__bar { width: 22px; height: 5px; border-radius: 20px; background: var(--clr-blue-light-04); }
+.legend__mark { width: 2px; height: 14px; background: repeating-linear-gradient(to bottom, var(--clr-text) 0 3px, transparent 3px 5px); }
+.legend__dot--low { background: var(--clr-yellow-dark); }
+.legend__dot--high { background: var(--clr-blue); }
+
+/* ---------- Tile 1: Average days to healing ---------- */
+.days { list-style: none; margin: 0 0 16px; padding: 0; }
+.days li { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--clr-gray-02); font-size: 14px; line-height: 20px; color: var(--clr-text-gray-2); }
+.days li:last-child { border-bottom: 0; }
+.days b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.days .is-ok { color: var(--clr-blue); }
+.days .is-slow { color: var(--clr-amber-text); }
+.legend__dot--ok { background: var(--clr-blue); }
+.legend__dot--slow { background: var(--clr-yellow-dark); }
+
+/* ---------- Tile 2: Wound healing rate by type ---------- */
+.rates { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.rate { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; align-items: center; }
+.rate__name { grid-column: 1; font-family: var(--font-roboto); font-weight: 500; font-size: 14px; line-height: 18px; letter-spacing: .3px; color: var(--clr-text); margin-bottom: 5px; }
+.rate__track { grid-column: 1; position: relative; height: 9px; border-radius: 20px; background: var(--clr-gray-light-01); }
+.rate__fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 20px; background: var(--clr-blue-light-04); }
+.rate__marker { position: absolute; top: -4px; width: 2px; height: 17px; margin-left: -1px; background: repeating-linear-gradient(to bottom, var(--clr-text) 0 3px, transparent 3px 5px); }
+.rate__value { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; justify-content: flex-end; gap: 6px; color: var(--clr-text); }
+.rate__pct { font-weight: 700; font-size: 16px; line-height: 20px; font-variant-numeric: tabular-nums; text-align: right; }
+.rate__pct { color: var(--clr-blue); }
+.rate.is-low .rate__pct { color: var(--clr-amber-text); }
+.rate__count { font-size: 12px; line-height: 16px; color: var(--clr-text-gray-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Counts after the name are shown only in option C; the counts by the percentage only in A and B */
+.rate__count--name { display: none; font-weight: 400; font-size: 14px; color: var(--clr-text-gray-2); letter-spacing: 0; }
+.rates[data-layout="C"] .rate__count--name { display: inline; }
+.rates[data-layout="C"] .rate__nums .rate__count { display: none; }
+.rates[data-layout="C"] .rate__value { min-width: 56px; }
+/* Option A: percentage with the counts under it (two lines, one block) */
+.rates[data-layout="A"] .rate__value { min-width: 84px; }
+.rates[data-layout="A"] .rate__nums { display: flex; flex-direction: column; align-items: flex-end; }
+.rates[data-layout="A"] .rate__count { margin-top: 1px; }
+/* Option B: percentage and counts on one line */
+.rates[data-layout="B"] .rate__value { min-width: 150px; }
+.rates[data-layout="B"] .rate__nums { display: flex; align-items: baseline; justify-content: flex-end; gap: 8px; }
+.rates[data-layout="B"] .rate__pct { min-width: 40px; }
+.rates[data-layout="B"] .rate__count { min-width: 56px; text-align: right; }
+</style>
+</head>
+<body>
+
+<div class="proto" role="group" aria-label="Prototype controls">
+  <b>Prototype</b>
+  <span>Placeholder data. Wound healing rate by type, layout of the counts:</span>
+  <div class="proto__seg" id="layoutSeg">
+    <button type="button" data-val="A" aria-pressed="true">A: counts under the percentage</button>
+    <button type="button" data-val="B" aria-pressed="false">B: counts beside the percentage</button>
+    <button type="button" data-val="C" aria-pressed="false">C: counts next to the name</button>
+  </div>
+</div>
+
+<main class="main">
+  <div class="grid">
+
+    <!-- Tile 1 -->
+    <section class="card" aria-labelledby="t1">
+      <svg class="card__handle" width="16" height="9" viewBox="0 0 16 9" aria-hidden="true" fill="#96C4E3" data-comment="Drag handle as on the other cards (two rows of three dots); colour inside inline SVG stays literal">
+        <circle cx="2" cy="1.6" r="1.4"/><circle cx="8" cy="1.6" r="1.4"/><circle cx="14" cy="1.6" r="1.4"/><circle cx="2" cy="7.2" r="1.4"/><circle cx="8" cy="7.2" r="1.4"/><circle cx="14" cy="7.2" r="1.4"/></svg>
+      <div class="card__head">
+        <div class="card__titlerow">
+          <h2 class="card__title" id="t1">Average Days to Healing</h2>
+          <button class="info" type="button" aria-label="More information" aria-describedby="tip1">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor" opacity="0.25"/><path d="M8 7v4.5M8 4.5v1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <span class="tip" role="tooltip" id="tip1">Average number of days a wound takes to heal, by wound type, compared with the Vohra national average.</span>
+          </button>
+        </div>
+        <p class="card__sub">Vohra national average: 46 days</p>
+      </div>
+
+      <ul class="days">
+        <li><span>Surgical / traumatic</span><b class="is-ok">22 d</b></li>
+        <li><span>Infection</span><b class="is-ok">28 d</b></li>
+        <li><span>Stage 2 pressure injury</span><b class="is-ok">38 d</b></li>
+        <li><span>Diabetic / vascular ulcer</span><b class="is-slow">54 d</b></li>
+        <li><span>Stage 3 pressure injury</span><b class="is-slow">68 d</b></li>
+        <li><span>End-stage skin failure</span><b class="is-slow">72 d</b></li>
+      </ul>
+
+      <div class="legend">
+        <span class="legend__item"><span class="legend__dot legend__dot--ok"></span>At or below national</span>
+        <span class="legend__item"><span class="legend__dot legend__dot--slow"></span>Above national</span>
+      </div>
+    </section>
+
+    <!-- Tile 2 -->
+    <section class="card" aria-labelledby="t2">
+      <svg class="card__handle" width="16" height="9" viewBox="0 0 16 9" aria-hidden="true" fill="#96C4E3" data-comment="Drag handle as on the other cards (two rows of three dots)">
+        <circle cx="2" cy="1.6" r="1.4"/><circle cx="8" cy="1.6" r="1.4"/><circle cx="14" cy="1.6" r="1.4"/><circle cx="2" cy="7.2" r="1.4"/><circle cx="8" cy="7.2" r="1.4"/><circle cx="14" cy="7.2" r="1.4"/></svg>
+      <div class="card__head">
+        <div class="card__titlerow">
+          <h2 class="card__title" id="t2">Wound Healing Rate by Type</h2>
+          <button class="info" type="button" aria-label="More information" aria-describedby="tip2">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor" opacity="0.25"/><path d="M8 7v4.5M8 4.5v1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <span class="tip" role="tooltip" id="tip2">Share of wounds that have healed, by wound type, compared with the Vohra national ratio. Counts show healed wounds out of total wounds.</span>
+          </button>
+        </div>
+        <p class="card__sub">Healed / total wounds, compared with the Vohra national ratio</p>
+      </div>
+
+      <ul class="rates" id="rates" data-layout="A"></ul>
+
+      <div class="legend">
+        <span class="legend__item"><span class="legend__bar"></span>Healing ratio</span>
+        <span class="legend__item"><span class="legend__mark"></span>National ratio</span>
+        <span class="legend__item"><span class="legend__dot legend__dot--high"></span>At or above national</span>
+        <span class="legend__item"><span class="legend__dot legend__dot--low"></span>Below national</span>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+// Placeholder data. Fields: Etiology Group Name, Total Active Wounds, Total Healed Wounds,
+// Healing Ratio % by Etiology Group, National Average by Etiology Group.
+// Assumption: the ratio is healed / total, where "total" is the number shown after the slash.
+const DATA = [
+  { name: "Pressure Injury",       healed: 19, total: 25, national: 68 },
+  { name: "Diabetic / Vascular",   healed: 31, total: 50, national: 72 },
+  { name: "Surgical / Traumatic",  healed: 17, total: 20, national: 79 },
+  { name: "End-Stage Skin Failure", healed: 7, total: 20, national: 42 },
+  { name: "Infection",             healed: 13, total: 16, national: 75 },
+  { name: "Other",                 healed: 16, total: 25, national: 63 }
+];
+document.getElementById("rates").innerHTML = DATA.map(d => {
+  const pct = Math.round(d.healed / d.total * 100);
+  const low = pct < d.national;
+  return `<li class="rate${low ? " is-low" : ""}">
+    <div class="rate__name">${d.name}<span class="rate__count rate__count--name"> (${d.healed}/${d.total})</span></div>
+    <div class="rate__track"><span class="rate__fill" style="width:${pct}%"></span><span class="rate__marker" style="left:${d.national}%"></span></div>
+    <div class="rate__value"><span class="rate__nums"><span class="rate__pct">${pct}%</span><span class="rate__count">${d.healed} / ${d.total}</span></span></div>
+    <span class="sr-only">${d.healed} of ${d.total} wounds healed. National ratio ${d.national}%.${low ? " Below the national ratio." : ""}</span>
+  </li>`;
+}).join("");
+
+document.getElementById("layoutSeg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.getElementById("rates").dataset.layout = b.dataset.val;
+  document.querySelectorAll("#layoutSeg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+});
+</script>
+</body>
+</html>
