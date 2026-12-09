@@ -4,7 +4,7 @@
   --clr-blue: #006AB5; --clr-white: #FFFFFF;
   --clr-blue-light-04: #559DD0; --clr-blue-light-09: #CAE6FC; --clr-blue-light-10: #DBF0FF; --clr-blue-light-11: #E3F4FF;
   --clr-blue-light-13: #F5FCFF; --clr-blue-light-14: #FAFDFF;
-  --clr-blue-dark-06: #014378;
+  --clr-blue-dark-06: #014378; --clr-blue-dark-08: #013664; --clr-blue-light-08: #ABD2EB; --clr-blue-light-12: #EDFAFF; --radius-md: 4px;
   --clr-link-dark: #393596; --clr-link: #6764CC; --clr-link-light-01: #A7A5E3; --clr-link-light-02: #C3C2F2; --clr-link-light-03: #E6E6FA; --clr-link-light-04: #F0F0FF;
   --clr-yellow-dark: #D89200;
   --clr-red: #EC3232; --clr-red-dark: #C12424;
@@ -110,7 +110,7 @@ input[type="date"].emr-input { font-size: 13px; padding-right: 6px; }
 .warn { color: var(--clr-yellow-dark); font-size: 13px; margin-top: 12px; }
 
 /* New, v3 (Candidate): units block, indented under item 6 so the three rows read as part of it */
-.units { display: grid; grid-template-columns: 1fr 64px; column-gap: 0; row-gap: 2px; align-items: center; margin: 4px 0 0 14px; max-width: 346px; }
+.units { position: relative; display: grid; grid-template-columns: 1fr 64px; column-gap: 0; row-gap: 2px; align-items: center; margin: 4px 0 0 14px; max-width: 346px; }
 .u-lbl { padding-right: 12px; font-size: 13px; color: var(--clr-blue-dark-06); }
 /* every row has the same height, so the lines are evenly spaced whether or not the row holds the input */
 .u-lbl, .u-lbl-wrap, .u-val { display: flex; align-items: center; min-height: 24px; }
@@ -129,11 +129,12 @@ input[type="date"].emr-input { font-size: 13px; padding-right: 6px; }
 .application .u-lbl, .application .u-val { font-size: 12px; }
 .units[hidden] { display: none; }
 /* Info icon + tooltip: informative, so blue (not purple); opens on hover, focus and tap */
-.tip { position: relative; display: inline-flex; }
+.tip { display: inline-flex; }
 .tip-btn { display: inline-flex; padding: 0; border: 0; background: none; cursor: help; color: var(--clr-blue); border-radius: 50%; }
 .tip-btn .mi { font-size: 16px; }
 .tip-btn:focus-visible { outline: 2px solid var(--clr-link); outline-offset: 1px; }
-.tip-text { position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-30px); width: max-content; max-width: 190px; padding: 5px 9px; border-radius: 4px; background: var(--clr-blue-dark-06); color: var(--clr-white); font-size: 12px; line-height: 1.35em; box-shadow: var(--boxshadow-lg); z-index: 5; visibility: hidden; opacity: 0; transition: opacity .12s; pointer-events: none; }
+/* Same look as production .custom-tooltip (10-ui-elements.css): light blue fill, dark text, thin border, soft shadow */
+.tip-text { position: absolute; left: 0; top: 28px; width: max-content; max-width: 250px; padding: 4px 8px; border: 1px solid var(--clr-blue-light-08); border-radius: var(--radius-md); background: var(--clr-blue-light-12); color: var(--clr-blue-dark-08); font-size: 12px; font-weight: 500; line-height: 1.3em; box-shadow: 0 0 6px var(--clr-blue-light-08); z-index: 5; visibility: hidden; opacity: 0; transition: opacity .12s; pointer-events: none; }
 .tip:hover .tip-text, .tip-btn:focus + .tip-text, .tip.open .tip-text { visibility: visible; opacity: 1; }
 /* New, request 2: unique wound */
 .unique { margin: 8px 0 0; }
