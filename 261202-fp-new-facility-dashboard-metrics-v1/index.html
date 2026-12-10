@@ -106,14 +106,14 @@ button { font: inherit; }
 .rates[data-layout="C"] .rate__nums .rate__count { display: none; }
 .rates[data-layout="C"] .rate__value { min-width: 56px; }
 /* Option A: percentage with the counts under it (two lines, one block) */
-.rates[data-layout="A"] .rate__value { min-width: 84px; }
+.rates[data-layout="A"] .rate__value { min-width: 100px; }
 .rates[data-layout="A"] .rate__nums { display: flex; flex-direction: column; align-items: flex-end; }
 .rates[data-layout="A"] .rate__count { margin-top: 1px; }
 /* Option B: percentage and counts on one line */
 .rates[data-layout="B"] .rate__value { min-width: 150px; }
 .rates[data-layout="B"] .rate__nums { display: flex; align-items: baseline; justify-content: flex-end; gap: 8px; }
 .rates[data-layout="B"] .rate__pct { min-width: 40px; }
-.rates[data-layout="B"] .rate__count { min-width: 56px; text-align: right; }
+.rates[data-layout="B"] .rate__count { min-width: 92px; text-align: right; }
 </style>
 </head>
 <body>
@@ -170,10 +170,10 @@ button { font: inherit; }
           <h2 class="card__title" id="t2">Wound Healing Rate by Type</h2>
           <button class="info" type="button" aria-label="More information" aria-describedby="tip2">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor" opacity="0.25"/><path d="M8 7v4.5M8 4.5v1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-            <span class="tip" role="tooltip" id="tip2">Share of wounds that have healed, by wound type, compared with the Vohra national ratio. Counts show healed wounds out of total wounds.</span>
+            <span class="tip" role="tooltip" id="tip2">Share of wounds that have healed, by wound type, compared with the Vohra national ratio.</span>
           </button>
         </div>
-        <p class="card__sub">Healed / total wounds, compared with the Vohra national ratio</p>
+        <p class="card__sub">Healing performance compared with the Vohra national ratio</p>
       </div>
 
       <ul class="rates" id="rates" data-layout="A"></ul>
@@ -205,9 +205,9 @@ document.getElementById("rates").innerHTML = DATA.map(d => {
   const pct = Math.round(d.healed / d.total * 100);
   const low = pct < d.national;
   return `<li class="rate${low ? " is-low" : ""}">
-    <div class="rate__name">${d.name}<span class="rate__count rate__count--name"> (${d.healed}/${d.total})</span></div>
+    <div class="rate__name">${d.name}<span class="rate__count rate__count--name"> (${d.healed} of ${d.total} healed)</span></div>
     <div class="rate__track"><span class="rate__fill" style="width:${pct}%"></span><span class="rate__marker" style="left:${d.national}%"></span></div>
-    <div class="rate__value"><span class="rate__nums"><span class="rate__pct">${pct}%</span><span class="rate__count">${d.healed} / ${d.total}</span></span></div>
+    <div class="rate__value"><span class="rate__nums"><span class="rate__pct">${pct}%</span><span class="rate__count">${d.healed} of ${d.total} healed</span></span></div>
     <span class="sr-only">${d.healed} of ${d.total} wounds healed. National ratio ${d.national}%.${low ? " Below the national ratio." : ""}</span>
   </li>`;
 }).join("");
