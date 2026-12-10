@@ -1,0 +1,194 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Clinical Outcomes Dashboard – settings prototype v5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/css-assets/01-variables.css">
+<link rel="stylesheet" href="assets/css/as-settings.css">
+<link rel="stylesheet" href="assets/css/ad-dashboard.css">
+</head>
+<body>
+
+<header class="ad-header">
+    <img class="ad-header__logo" src="assets/images/logo.svg" alt="Vohra">
+    <div>
+        <h1 class="ad-header__title">Clinical Outcomes Dashboard</h1>
+        <p class="ad-header__period">Reporting period: <b>Last 30 days</b></p>
+    </div>
+    <div class="ad-header__spacer"></div>
+    <div class="ad-header__facility">
+        <svg width="16" height="16" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M9 1l2.2 4.6 5 .7-3.6 3.5.9 5L9 12.4 4.5 14.8l.9-5L1.8 6.3l5-.7L9 1z"/></svg>
+        Port St. Lucie Rehabilitation and Healthcare
+        <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+    </div>
+    <div class="ad-user" id="ad-user">
+        <button class="ad-user__btn" type="button" id="ad-user-btn" aria-haspopup="true" aria-expanded="false">
+            Jane Doe
+            <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+        </button>
+        <div class="ad-user__menu" role="menu">
+            <button class="ad-user__item" type="button" role="menuitem" id="as-open">Dashboard settings</button>
+            <button class="ad-user__item" type="button" role="menuitem">What's new</button>
+            <button class="ad-user__item" type="button" role="menuitem">Log out</button>
+        </div>
+    </div>
+</header>
+
+<section class="ad-band" aria-label="Key numbers">
+    <div class="ad-kpis" id="as-kpi-list"></div>
+</section>
+
+<main class="ad-cards">
+
+    <article class="ad-card" data-card="1">
+        <span class="ad-badge" hidden></span>
+        <div class="ad-card__head">
+            <div><h2 class="ad-card__title">New wounds this week</h2><p class="ad-card__sub">2 newly acquired pressure injuries</p></div>
+            <span class="ad-card__big">3 / 2</span>
+        </div>
+        <ul class="ad-bars">
+            <li class="ad-bar"><span>Pressure injury</span><span class="ad-bar__track"><span class="ad-bar__fill ad-bar__fill--red" style="width:100%"></span></span><span class="ad-bar__val">2</span></li>
+            <li class="ad-bar"><span>Diabetic / vascular</span><span class="ad-bar__track"><span class="ad-bar__fill" style="width:50%"></span></span><span class="ad-bar__val">1</span></li>
+            <li class="ad-bar"><span>Surgical / traumatic</span><span class="ad-bar__track"><span class="ad-bar__fill" style="width:0"></span></span><span class="ad-bar__val">0</span></li>
+            <li class="ad-bar"><span>End-stage skin failure</span><span class="ad-bar__track"><span class="ad-bar__fill" style="width:0"></span></span><span class="ad-bar__val">0</span></li>
+        </ul>
+    </article>
+
+    <article class="ad-card" data-card="2">
+        <span class="ad-badge" hidden></span>
+        <div class="ad-card__head"><h2 class="ad-card__title">Active wounds</h2><span class="ad-card__big">14</span></div>
+        <ul class="ad-bars">
+            <li class="ad-bar"><span>Pressure injury</span><span class="ad-bar__track"><span class="ad-bar__fill" style="width:100%"></span></span><span class="ad-bar__val">7</span></li>
+            <li class="ad-bar"><span>Diabetic / vascular</span><span class="ad-bar__track"><span class="ad-bar__fill" style="width:43%"></span></span><span class="ad-bar__val">3</span></li>
+            <li class="ad-bar"><span>Surgical / traumatic</span><span class="ad-bar__track"><span class="ad-bar__fill" style="width:29%"></span></span><span class="ad-bar__val">2</span></li>
+            <li class="ad-bar"><span>End-stage skin failure</span><span class="ad-bar__track"><span class="ad-bar__fill" style="width:29%"></span></span><span class="ad-bar__val">2</span></li>
+        </ul>
+    </article>
+
+    <article class="ad-card" data-card="3">
+        <div class="ad-card__head"><h2 class="ad-card__title">Advanced Modalities</h2><span class="ad-card__big">18</span></div>
+        <ul class="ad-bars">
+            <li class="ad-bar"><span>Selective debridement</span><span class="ad-bar__track"><span class="ad-bar__fill" style="width:100%"></span></span><span class="ad-bar__val">34%</span></li>
+            <li class="ad-bar"><span>Surgical excisional debridement</span><span class="ad-bar__track"><span class="ad-bar__fill" style="width:82%"></span></span><span class="ad-bar__val">28%</span></li>
+            <li class="ad-bar"><span>Ultrasound Mist Therapy</span><span class="ad-bar__track"><span class="ad-bar__fill" style="width:53%"></span></span><span class="ad-bar__val">18%</span></li>
+            <li class="ad-bar"><span>Skin substitute / graft</span><span class="ad-bar__track"><span class="ad-bar__fill" style="width:41%"></span></span><span class="ad-bar__val">14%</span></li>
+            <li class="ad-bar"><span>MolecuLight imaging</span><span class="ad-bar__track"><span class="ad-bar__fill" style="width:26%"></span></span><span class="ad-bar__val">9%</span></li>
+            <li class="ad-bar"><span>NPWT</span><span class="ad-bar__track"><span class="ad-bar__fill" style="width:32%"></span></span><span class="ad-bar__val">11%</span></li>
+        </ul>
+    </article>
+
+    <article class="ad-card" data-card="4">
+        <span class="ad-badge" hidden></span>
+        <div class="ad-card__head"><h2 class="ad-card__title">PI on admission</h2></div>
+        <div class="ad-pair"><div><b>75%</b><span>Present on admission</span></div><div><b>25%</b><span>Not indicated</span></div></div>
+        <p class="ad-note">Pressure injuries only. Reflects physician documentation, not a facility-acquired determination.</p>
+    </article>
+
+    <article class="ad-card" data-card="5">
+        <span class="ad-badge" hidden></span>
+        <div class="ad-card__head">
+            <div><h2 class="ad-card__title">PI stage distribution</h2><p class="ad-card__sub">Active PI · Stage 3, 4 and unstageable</p></div>
+            <span class="ad-card__big">12 / 6</span>
+        </div>
+        <div class="ad-split">
+            <div><h4>Long-stay (&gt;100 d)</h4><ul class="ad-bars">
+                <li class="ad-bar"><span>Stage 1</span><span class="ad-bar__track"><span class="ad-bar__fill" style="width:30%"></span></span><span class="ad-bar__val">3</span></li>
+                <li class="ad-bar"><span>Stage 2</span><span class="ad-bar__track"><span class="ad-bar__fill" style="width:50%"></span></span><span class="ad-bar__val">5</span></li>
+                <li class="ad-bar"><span>Stage 3</span><span class="ad-bar__track"><span class="ad-bar__fill" style="width:20%"></span></span><span class="ad-bar__val">2</span></li>
+                <li class="ad-bar"><span>Stage 4</span><span class="ad-bar__track"><span class="ad-bar__fill ad-bar__fill--red" style="width:20%"></span></span><span class="ad-bar__val">2</span></li>
+            </ul></div>
+            <div><h4>Short-stay (≤100 d)</h4><ul class="ad-bars">
+                <li class="ad-bar"><span>Stage 1</span><span class="ad-bar__track"><span class="ad-bar__fill" style="width:20%"></span></span><span class="ad-bar__val">1</span></li>
+                <li class="ad-bar"><span>Stage 2</span><span class="ad-bar__track"><span class="ad-bar__fill" style="width:60%"></span></span><span class="ad-bar__val">3</span></li>
+                <li class="ad-bar"><span>Stage 3</span><span class="ad-bar__track"><span class="ad-bar__fill" style="width:20%"></span></span><span class="ad-bar__val">1</span></li>
+                <li class="ad-bar"><span>Stage 4</span><span class="ad-bar__track"><span class="ad-bar__fill" style="width:20%"></span></span><span class="ad-bar__val">1</span></li>
+            </ul></div>
+        </div>
+    </article>
+
+    <article class="ad-card" data-card="6">
+        <span class="ad-badge" hidden></span>
+        <div class="ad-card__head"><h2 class="ad-card__title">Worsening wounds</h2><span class="ad-card__big">5</span></div>
+        <ul class="ad-rows">
+            <li><span>Resident A · Sacrum (Stage 3)</span><b class="ad-red">Exacerbated</b></li>
+            <li><span>Resident B · Heel (Stage 2)</span><b class="ad-red">Exacerbated</b></li>
+            <li><span>Resident C · Sacrum (Stage 3)</span><b class="ad-red">Exacerbated</b></li>
+            <li><span>Resident D · Ischium (Stage 4)</span><b class="ad-red">Exacerbated</b></li>
+            <li><span>Resident E · Foot (Diabetic)</span><b class="ad-red">Exacerbated</b></li>
+        </ul>
+    </article>
+
+    <article class="ad-card" data-card="7">
+        <div class="ad-card__head"><h2 class="ad-card__title">Wound surface area</h2></div>
+        <svg class="ad-chart" viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true">
+            <!-- inline SVG cannot read variables: colours stand for --clr-gray-01, --clr-yellow, --clr-blue, --clr-green -->
+            <path d="M0 50H240" stroke="#DEE8F2" stroke-width="1"/>
+            <path d="M0 52L240 30" stroke="#F2A400" stroke-width="2" fill="none"/>
+            <path d="M0 52L240 52" stroke="#006AB5" stroke-width="2" fill="none"/>
+            <path d="M0 52L240 88" stroke="#1DCC68" stroke-width="2" fill="none"/>
+        </svg>
+        <div class="ad-legend"><span><i style="background:var(--clr-blue)"></i>Facility median</span><span><i style="background:var(--clr-yellow)"></i>75th percentile</span><span><i style="background:var(--clr-green)"></i>25th percentile</span></div>
+    </article>
+
+    <article class="ad-card" data-card="8">
+        <span class="ad-badge" hidden></span>
+        <div class="ad-card__head"><h2 class="ad-card__title">Stalled wounds</h2><span class="ad-card__big">3</span></div>
+        <ul class="ad-rows">
+            <li><span>Resident F · Right calf</span><b class="ad-amber">3.2 cm²</b></li>
+            <li><span>Resident G · Left top</span><b class="ad-amber">2.4 cm²</b></li>
+            <li><span>Resident H · Right heel</span><b class="ad-amber">5.1 cm²</b></li>
+        </ul>
+    </article>
+
+    <article class="ad-card" data-card="9">
+        <div class="ad-card__head"><h2 class="ad-card__title">Wound-related transfers / hospitalizations</h2><span class="ad-card__big">3</span></div>
+        <ul class="ad-rows">
+            <li><span>Sign Off – Hospitalization (Wound)</span><b>2</b></li>
+            <li><span>Rescheduled Due to Hospitalization (Wound)</span><b>1</b></li>
+        </ul>
+    </article>
+
+</main>
+
+<!-- Dashboard settings: the body and footer are built by assets/scripts/as-settings.js -->
+<div class="as-modal" id="as-modal" role="dialog" aria-modal="true" aria-labelledby="as-title">
+    <div class="as-modal__backdrop" data-as-close></div>
+    <div class="as-modal__dialog" tabindex="-1">
+        <div class="as-modal__header">
+            <h2 class="as-modal__title" id="as-title">Dashboard settings</h2>
+            <button class="as-modal__close" type="button" aria-label="Close" data-as-close>
+                <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+        </div>
+        <div class="as-modal__body" id="as-body"></div>
+        <div class="as-modal__footer" id="as-footer"></div>
+    </div>
+</div>
+
+<!-- Discard guard -->
+<div class="as-modal as-modal--confirm" id="as-confirm" role="alertdialog" aria-modal="true" aria-labelledby="as-confirm-title">
+    <div class="as-modal__backdrop"></div>
+    <div class="as-modal__dialog as-modal__dialog--confirm">
+        <div class="as-confirm">
+            <h3 id="as-confirm-title">Discard changes?</h3>
+            <p>Your changes to alerts and KPIs haven't been saved.</p>
+        </div>
+        <div class="as-confirm-actions">
+            <button class="as-btn as-btn--outline" type="button" id="as-discard">Discard changes</button>
+            <button class="as-btn as-btn--primary" type="button" id="as-keep">Keep editing</button>
+        </div>
+    </div>
+</div>
+
+<div class="as-toast" id="as-toast" role="status">Settings saved</div>
+
+<script src="assets/scripts/as-settings.js"></script>
+</body>
+</html>
+
+
