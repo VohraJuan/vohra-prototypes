@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Sample downloaded files — V1</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root { --text:#014378; --text-2:#4a627a; --text-3:#7d93a8; --blu:#006ab5; --blue-dar-08:#013664; --blue-dar-11:#012246; --blue-ligh-10:#dbf0ff; --blue-ligh-12:#edfaff; --blue-ligh-13:#f5fcff; --roboto:"Roboto",sans-serif; --sans:"Open Sans",sans-serif; }
+* { box-sizing: border-box; }
+body { margin:0; font-family:var(--sans); color:var(--text); background:#e9eef3; padding:28px 24px 60px; }
+a.back { font-size:12px; color:var(--blu); }
+h1 { font-family:var(--roboto); font-size:20px; margin:10px 0 4px; }
+.lead { font-size:13px; color:var(--text-2); max-width:900px; margin:0 0 22px; line-height:1.5; }
+h2 { font-family:var(--roboto); font-size:15px; margin:26px 0 8px; }
+.note { font-size:12px; color:var(--text-2); max-width:900px; line-height:1.5; margin:0 0 10px; }
+
+/* PDF page (US Letter landscape ratio) */
+.page { width:1056px; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,.18); padding:0 0 18px; position:relative; }
+.page__head { height:72px; background:linear-gradient(90deg,var(--blue-dar-11),var(--blue-dar-08)); color:#fff; padding:0 36px; display:flex; align-items:center; justify-content:space-between; }
+.page__head img { width:124px; display:block; }
+.page__head span { font-family:var(--roboto); font-size:11px; font-weight:500; letter-spacing:1.2px; text-transform:uppercase; color:#cfe3f3; }
+.page h3 { font-family:var(--roboto); font-weight:500; font-size:24px; line-height:30px; color:var(--text); margin:26px 36px 0; }
+.meta { display:grid; grid-template-columns:1.6fr 1fr 1fr 1fr; gap:0 24px; margin:16px 36px 0; padding:12px 0; border-top:1px solid #dbe8f3; border-bottom:1px solid #dbe8f3; }
+.meta dt { font-family:var(--roboto); font-size:10px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:var(--text-3); }
+.meta > div { display:flex; flex-direction:column-reverse; }
+.meta dd { margin:0 0 3px; font-size:13px; font-weight:600; color:var(--text); }
+.filt { display:flex; align-items:center; gap:10px; margin:12px 36px 0; font-family:var(--roboto); }
+.filt .flab { font-size:10px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:var(--text-3); }
+.chip { display:inline-flex; align-items:center; gap:6px; height:24px; padding:0 10px; border-radius:12px; background:#6ba9d7; color:#fff; font-size:11px; }
+.chip b { font-weight:700; }
+table.pdf { width:calc(100% - 72px); margin:16px 36px 0; border-collapse:collapse; font-size:11.5px; }
+.pdf th { text-align:left; font-family:var(--roboto); font-weight:500; font-size:12px; color:#6a86a1; padding:0 8px 8px; border-bottom:1px solid #dbe8f3; }
+.pdf th:first-child, .pdf td:first-child { padding-left:0; }
+.pdf td { padding:8px 8px; border-bottom:1px solid #e8f0f7; vertical-align:top; color:var(--text-2); line-height:1.4; }
+.pdf tr:nth-child(even) td { background:#f6fbfe; }
+.pdf td.res { color:var(--blu); font-weight:700; white-space:nowrap; }
+.foot { display:flex; justify-content:space-between; gap:30px; margin:22px 36px 0; padding-top:10px; border-top:1px solid #dbe8f3; font-size:10px; color:var(--text-3); line-height:1.45; }
+.foot b { color:var(--text-2); }
+
+/* Excel sheet */
+.xl { width:1056px; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,.18); font-family:Calibri,"Segoe UI",Arial,sans-serif; font-size:12px; color:#222; }
+.xl__tabs { display:flex; background:#f3f3f3; border-top:1px solid #c8c8c8; }
+.xl__tabs span { padding:5px 16px; border-right:1px solid #c8c8c8; }
+.xl__tabs span.on { background:#fff; font-weight:700; color:#1d6f42; box-shadow:inset 0 -2px 0 #1d6f42; }
+table.sheet { border-collapse:collapse; width:100%; table-layout:fixed; }
+.sheet td, .sheet th { border:1px solid #d4d4d4; padding:2px 6px; height:21px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sheet th { background:#efefef; font-weight:400; color:#555; text-align:center; }
+.sheet td.rn { background:#efefef; text-align:center; color:#555; width:34px; }
+.sheet tr.hd td:not(.rn) { background:#013664; color:#fff; font-weight:700; }
+.sheet td.lbl { font-weight:700; }
+.sheet td.title { font-size:15px; font-weight:700; color:#013664; }
+.sheet tr.frz td { border-bottom:2px solid #888; }
+.sheet td.conf { color:#8a1f1f; font-style:italic; }
+.legend { font-size:12px; color:var(--text-2); max-width:900px; line-height:1.55; margin-top:10px; }
+.legend li { margin-bottom:3px; }
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← Back to the prototype</a>
+<h1>What the downloaded files contain</h1>
+<p class="lead">Both files carry the same content, built from this example: <b>Advanced Modalities - Visit Detail</b>, downloaded on 12/10/2026, with one filter active (Procedure: Selective debridement). They are sketches to agree the content, not the final layout. Everything here is made-up data.</p>
+
+<h2>PDF</h2>
+<p class="note">One row per record. The resident's name repeats on every row (the popup groups them, a file should not), so the printout is complete and readable on its own. Rows are in the order shown in the popup when the file was made.</p>
+<div class="page">
+  <div class="page__head"><img src="logo.svg" alt="Vohra"><span>Clinical Outcomes Dashboard</span></div>
+  <h3>Advanced Modalities - Visit Detail</h3>
+  <dl class="meta">
+    <div><dt>Facility</dt><dd>Maple Grove Care Center, Gardendale, AL</dd></div>
+    <div><dt>Reporting period</dt><dd>Last 30 days</dd></div>
+    <div><dt>Downloaded</dt><dd>12/10/2026</dd></div>
+    <div><dt>Records</dt><dd id="sumPdf"></dd></div>
+  </dl>
+  <div class="filt"><span class="flab">Filtered by</span><span class="chip"><b>Procedure:</b> Selective debridement</span></div>
+  <table class="pdf"><thead><tr><th style="width:130px">Resident</th><th style="width:44px">Site</th><th style="width:190px">Procedure</th><th>Clinical Indication</th><th style="width:170px">Provider</th><th style="width:86px">DOS</th></tr></thead><tbody id="pdfRows"></tbody></table>
+  <div class="foot"><span><b>Confidential.</b> This report contains protected health information. Share it only with authorized facility staff.</span><span>Page 1 of 1</span></div>
+</div>
+
+<h2 style="margin-top:34px">Excel</h2>
+<p class="note">The same facts at the top, then the table starting on row 8 with the header row frozen, so the user can sort and filter it. Dates are real dates, Site is a number.</p>
+<div class="xl">
+  <table class="sheet">
+    <colgroup><col style="width:34px"><col style="width:190px"><col style="width:60px"><col style="width:200px"><col style="width:320px"><col style="width:170px"><col style="width:82px"></colgroup>
+    <thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead>
+    <tbody id="xlRows"></tbody>
+  </table>
+  <div class="xl__tabs"><span class="on">Visit Detail</span></div>
+</div>
+
+<ul class="legend">
+  <li><b>Open for review:</b> the confidentiality line (wording is a proposal, for the stakeholder to revise), the file names, and whether the facility name and reporting period should appear.</li>
+  <li><b>File name:</b> <code>Advanced-Modalities-Visit-Detail_2026-12-10.pdf</code> / <code>.xlsx</code> (popup title + download date).</li>
+</ul>
+
+<script>
+const rows = [
+  ['Brooks, Olivia',2,'Selective debridement','Remove devitalized epidermis and/or dermis, remove superficial infection','Reyes, Dana Clinician','11/24/2026'],
+  ['Diaz, Ella',1,'Selective debridement','Remove biofilm, remove devitalized epidermis and/or dermis, remove dried exudates or debris','Okafor, Sam Clinician','11/29/2026'],
+  ['Diaz, Ella',3,'Selective debridement','Remove devitalized epidermis and/or dermis, remove superficial infection','Okafor, Sam Clinician','11/29/2026'],
+  ['Foster, Ava',2,'Selective debridement','Remove devitalized epidermis and/or dermis, remove superficial infection','Reyes, Dana Clinician','11/24/2026'],
+  ['Hayes, Weston',2,'Selective debridement','Remove biofilm, remove devitalized epidermis and/or dermis, remove dried exudates or debris','Okafor, Sam Clinician','12/02/2026'],
+  ['Nguyen, Kevin',2,'Selective debridement','Remove devitalized epidermis and/or dermis, remove superficial infection','Reyes, Dana Clinician','12/05/2026']
+];
+document.getElementById('sumPdf').textContent = rows.length + ' records, ' + new Set(rows.map(r=>r[0])).size + ' residents';
+document.getElementById('pdfRows').innerHTML = rows.map(r => `<tr><td class="res">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td></tr>`).join('');
+const meta = [['Advanced Modalities - Visit Detail','',true],['Facility','Maple Grove Care Center, Gardendale, AL'],['Reporting period','Last 30 days'],['Downloaded','12/10/2026'],['Filtered by','Procedure: Selective debridement'],['Confidential: contains protected health information. Share only with authorized facility staff.','',false,true]];
+let n = 0, h = '';
+meta.forEach(m => { n++; h += `<tr><td class="rn">${n}</td>` + (m[2] ? `<td class="title" colspan="6">${m[0]}</td>` : m[3] ? `<td class="conf" colspan="6">${m[0]}</td>` : `<td class="lbl">${m[0]}</td><td colspan="5">${m[1]}</td>`) + '</tr>'; });
+n++; h += `<tr><td class="rn">${n}</td><td colspan="6"></td></tr>`;
+n++; h += `<tr class="hd frz"><td class="rn">${n}</td><td>Resident</td><td>Site</td><td>Procedure</td><td>Clinical Indication</td><td>Provider</td><td>DOS</td></tr>`;
+rows.forEach(r => { n++; h += `<tr><td class="rn">${n}</td><td>${r[0]}</td><td style="text-align:right">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td style="text-align:right">${r[5]}</td></tr>`; });
+document.getElementById('xlRows').innerHTML = h;
+</script>
+</body>
+</html>
