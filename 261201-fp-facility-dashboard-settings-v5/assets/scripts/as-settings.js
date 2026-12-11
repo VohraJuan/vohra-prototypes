@@ -2,7 +2,7 @@
    Two sections on one page: KPIs as chips (three to a row), then Alerts. One Save for both.
 
    Data: Tiles_CommandPanel_DrillDown_Alert_Details.xlsx (updated 2026-12-09)
-   - KPI = "Has CommandPanel" = Y. Tile 7 (Wound Surface Area Reduction Trend) and tile 8 (Stalled Wounds) are not KPIs.
+   - KPI = "Has CommandPanel" = Y. Tile 3 (Advance Modalities), tile 7 (Wound Surface Area Reduction Trend) and tile 8 (Stalled Wounds) are not KPIs.
    - Alerts = "HasAlerts" = Y: tiles 1 (two alerts), 2, 5 (two), 6, 8. Same 7 rows as the QA pop-up, in QA's order.
    - Alert Detail "Enabled By Default": only the two New wounds alerts start ON; their default number is N/A.
      Worsening wounds has a default number of 1. */
@@ -20,7 +20,7 @@
         { key: 'a2', label: 'New wounds this week - pressure injuries',  on: true,  dir: 'Above', val: 2, sample: 2 } ] },
     { id: 2, name: 'Active wounds', value: '14', kpi: true, alerts: [
         { key: 'a3', label: 'Active wounds - total', on: false, dir: 'Above', val: '', sample: 14 } ] },
-    { id: 3, name: 'Advanced modalities', value: '18', kpi: true, alerts: [] },
+    { id: 3, name: 'Advanced modalities', value: '18', kpi: false, alerts: [] },   /* sheet: Has CommandPanel = N, so not a KPI (2026-12-11) */
     { id: 4, name: 'PI on admission', value: '75%', sub: 'present on admission', kpi: true, alerts: [] },
     { id: 5, name: 'PI stage distribution', value: '12/6', sub: 'Long-stay / short-stay', kpi: true, alerts: [
         { key: 'a5', label: 'PI stage distribution - all pressure injuries',            on: false, dir: 'Above', val: '', sample: 18 },
@@ -37,7 +37,7 @@
   /* The order of the KPI chips, and of the KPI tiles on the dashboard (the dashboard follows the chips; assumed, to confirm).
      It is not the sheet's order: PI on admission and Transfers swap places, and so do PI stage distribution and Healing rate.
      The Alerts list keeps the QA order (TILES order). */
-  var KPI_ORDER = [1, 2, 3, 9, 10, 6, 4, 5, 11];
+  var KPI_ORDER = [1, 2, 9, 10, 6, 4, 5, 11];
   function tileById(id) { return TILES.filter(function (t) { return t.id === id; })[0]; }
 
   /* The KPIs a first-time user sees, so the top of the dashboard is never empty (placeholders to confirm).
