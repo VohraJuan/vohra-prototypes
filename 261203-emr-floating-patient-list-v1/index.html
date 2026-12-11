@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floating Patient List — Procedures subtab (prototype v1)</title>
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700&family=Asap+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+<link href="styles.css" rel="stylesheet">
+</head>
+<body data-launcher="a">
+
+<!-- Prototype controls: outside the product page, not part of the design -->
+<div class="demo" role="group" aria-label="Prototype controls">
+  <span class="demo-title">Prototype controls</span>
+  <span class="demo-label">Button location:</span>
+  <button type="button" class="demo-btn on" data-launcher="a">A · Top bar</button>
+  <button type="button" class="demo-btn" data-launcher="b">B · Right-edge tab</button>
+  <button type="button" class="demo-btn" data-launcher="c">C · Page-title bar</button>
+  <span class="demo-hint">Click the highlighted button inside the page to open the panel.</span>
+</div>
+
+<div class="app">
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <img class="logo" src="vohra-logo.svg" alt="Vohra">
+    <div class="top-right">
+      <!-- Option A -->
+      <button type="button" class="launch launch-a" data-open-panel aria-expanded="false" aria-controls="patient-panel">
+        <span class="mi">groups</span><span class="launch-text">Patient List</span>
+      </button>
+      <span class="sep launch-a-sep"></span>
+      <span class="mi top-icon speed" title="Connection">speed</span>
+      <span class="sep"></span>
+      <span class="top-timer"><span class="mi">timer</span>29:54</span>
+      <span class="sep"></span>
+      <span class="top-user"><span class="mi">account_circle</span><b>Dr. Juan Millan</b><span class="mi">expand_more</span></span>
+    </div>
+  </header>
+
+  <!-- Page title bar -->
+  <div class="titlebar">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="#" class="crumb-home">Home</a>
+      <span class="mi crumb-sep">chevron_right</span>
+      <span class="crumb-icon"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60"> <g id="Group_30897" data-name="Group 30897" transform="translate(8319.75 9257.072)"> <g id="fact_check_black_24dp" transform="translate(-8319.75 -9257.072)"> <g id="Group_19551" data-name="Group 19551" transform="translate(0 0)"> <rect id="Rectangle_17209" data-name="Rectangle 17209" width="60" height="60" fill="none"/> <rect id="Rectangle_17210" data-name="Rectangle 17210" width="60" height="60" fill="none"/> </g> <g id="Group_30898" data-name="Group 30898" transform="translate(18686 -9073.2)"> <path id="Path_27292" data-name="Path 27292" d="M30.706,9.543H20.374a2.566,2.566,0,0,0-2.583,2.543v7.629H3.583V7H1V27.343H3.583V22.257h31v5.086h2.583V15.9a6.416,6.416,0,0,0-6.458-6.357Zm3.875,10.172H20.374V12.086H30.706A3.849,3.849,0,0,1,34.581,15.9Z" transform="translate(-18675.082 9094.021)" fill="#006ab5" stroke="#006ab5" stroke-width="0.2"/> <path id="Path_27293" data-name="Path 27293" d="M7.45,10.043A1.907,1.907,0,1,1,5.543,11.95,1.907,1.907,0,0,1,7.45,10.043m0-2.543a4.45,4.45,0,1,0,4.45,4.45A4.45,4.45,0,0,0,7.45,7.5Z" transform="translate(-18671.861 9094.567)" fill="#006ab5" stroke="#006ab5" stroke-width="0.2"/> <path id="Path_27294" data-name="Path 27294" d="M18.214,6.086H13.129V1H10.586V6.086H5.5V8.629h5.086v5.086h2.543V8.629h5.086Z" transform="translate(-18667.857 9084.2)" fill="#006ab5" stroke="#006ab5" stroke-width="0.2"/> </g> </g> </g></svg></span>
+      <h1>In-Person Visit</h1>
+    </nav>
+    <div class="title-actions">
+      <!-- Option C -->
+      <button type="button" class="emr-btn outline md launch-c" data-open-panel aria-expanded="false" aria-controls="patient-panel">
+        <span class="mi">groups</span>Patient List
+      </button>
+      <button type="button" class="emr-btn btn-main md">Save &amp; Exit</button>
+      <button type="button" class="emr-btn-icon" aria-label="Expand page"><span class="mi">open_in_full</span></button>
+    </div>
+  </div>
+
+  <!-- Visit tabs -->
+  <div class="visit-tabs">
+    <nav class="tabs" aria-label="Visit sections">
+      <a href="#">History</a><a href="#">ROS</a><a href="#" class="active">Wounds</a><a href="#">Exam</a><a href="#">Recommendations</a><a href="#">Results</a><a href="#">Addt'l Dx</a><a href="#">Plan</a>
+    </nav>
+    <div class="tabs-right">
+      <span class="young"><span class="badge">2</span><span class="mi">domain</span>C C YOUNG</span>
+      <button type="button" class="user-select"><span class="mi">account_circle</span>John Cena<span class="mi">expand_less</span></button>
+    </div>
+  </div>
+  <div class="patient-strip">
+    <span class="rem">Reminders: <span class="mi">edit</span></span>
+    <span class="strip-data">
+      <span>Age: <b>49</b></span>
+      <span>Room #:</span>
+      <span>Insurance: <b>Self Pay</b> <em class="warn">(Non-reimbursable)</em></span>
+      <span>POS: <b>Unverified</b></span>
+      <span>DDP: <b>Unk</b></span>
+    </span>
+  </div>
+
+  <!-- Wounds tab -->
+  <main class="wounds">
+    <aside class="sites">
+      <div class="sites-top">
+        <div class="sites-head"><h2>Wound Site(s)</h2><button type="button" class="add-site" aria-label="Add wound site"><span class="mi">add</span></button></div>
+        <ul class="site-list">
+          <li class="active"><span>1 - Pressure 2 : Left Arm</span><span class="mi">more_horiz</span></li>
+          <li><span>2 - Pressure 4 : Right Ankle</span></li>
+          <li><span>3 - Neoplasm : Left Chest</span></li>
+          <li><span>4 - Neoplasm : Chest</span></li>
+        </ul>
+      </div>
+      <div class="notes">
+        <div class="note"><p class="lbl">HPI <small>(Prints on the note)</small><span class="mi">open_in_new</span></p><div class="area"></div></div>
+        <div class="note"><p class="lbl">Interval History <small>(Prints on the note)</small><span class="mi">open_in_new</span></p><div class="area"></div></div>
+        <div class="previous">
+          <p class="lbl">Previous</p>
+          <div class="no-records"><span class="mi">find_in_page</span><b>No Records Found</b></div>
+        </div>
+      </div>
+      <div class="sites-foot">
+        <button type="button" class="emr-btn btn-light md">Wound History (All)</button>
+        <button type="button" class="emr-btn btn-light md"><span class="mi">photo_camera</span>Images</button>
+      </div>
+    </aside>
+
+    <section class="wound-main">
+      <div class="wound-head">
+        <h2>Site 1 - Pressure 2 : Left Arm</h2>
+        <div class="wound-head-actions">
+          <button type="button" class="emr-btn btn-light sm"><span class="mi">qr_code_2</span>QR Code</button>
+          <button type="button" class="emr-btn btn-main sm">Finalize</button>
+        </div>
+      </div>
+      <div class="subtabs-row">
+        <nav class="subtabs" aria-label="Wound sections">
+          <a href="#">Descriptors</a><a href="#">Assessment</a><a href="#" class="active">Procedures</a><a href="#">Treatments <span class="tx">Tx</span></a>
+        </nav>
+        <div class="status-strip">
+          <span>% △ last: <b>UA: 0%</b></span><span><b>Depth: 0%</b></span>
+          <span class="div"></span><span>SSG Status: <b>N/A</b></span>
+          <span class="div"></span><span>Procedures: <b>N/A</b></span>
+        </div>
+      </div>
+
+      <div class="proc-cards">
+        <section class="card">
+          <h3>Therapeutic</h3>
+          <div class="tiles">
+            <div class="tile"><div class="tile-top"><svg width="28" height="26" viewBox="0 0 28 26" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M25.768 0.962419C25.768 0.962419 23.934 0.028419 21.92 2.07742L10.105 14.1334L0.75 23.6754C0.75 23.6754 5.599 27.1754 10.385 21.5434L10.106 20.3314L25.768 4.35542C26.0245 4.15316 26.2319 3.89538 26.3744 3.60145C26.517 3.30752 26.591 2.98509 26.591 2.65842C26.591 2.33174 26.517 2.00932 26.3744 1.71539C26.2319 1.42146 26.0245 1.16468 25.768 0.962419Z" stroke="var(--clr-text)" stroke-width="1.5" stroke-miterlimit="2.613" stroke-linecap="round" stroke-linejoin="round"></path><path d="M9.73608 13.5903L13.1211 16.9753" stroke="var(--clr-text)" stroke-width="1.5" stroke-miterlimit="2.613" stroke-linecap="round"></path><path d="M13.0591 11.0234L16.4441 14.4084" stroke="var(--clr-text)" stroke-width="1.5" stroke-miterlimit="2.613" stroke-linecap="round"></path><path d="M15.5281 8.45557L18.9131 11.8406" stroke="var(--clr-text)" stroke-width="1.5" stroke-miterlimit="2.613" stroke-linecap="round"></path><path d="M7.49805 15.9536L12.66 18.0436" stroke="var(--clr-text)" stroke-width="1.5" stroke-miterlimit="2.613" stroke-linecap="round"></path><path d="M10.8201 15.5522L5.63208 20.7402" stroke="var(--clr-text)" stroke-width="1.5" stroke-miterlimit="2.613" stroke-linecap="round"></path></svg>Surgical Excisional</div>
+              <div class="tile-counts"><span><i>BN</i><b>00</b></span><span class="vr"></span><span><i>M/F</i><b>00</b></span><span class="vr"></span><span><i>SQ</i><b>00</b><span class="mi info">info</span></span></div></div>
+            <div class="tile"><div class="tile-top"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M0.75 24.75L20.895 0.75L23.577 0.99L24.292 3.743L9.277 21.099L0.75 24.75Z" stroke="var(--clr-text)" stroke-width="1.5" stroke-miterlimit="2.613" stroke-linecap="round" stroke-linejoin="round"></path><path d="M12.3081 18.7348L7.98608 15.0918" stroke="var(--clr-text)" stroke-width="1.5" stroke-miterlimit="2.613" stroke-linecap="round"></path><path d="M14.6821 15.8432L10.3601 12.2002" stroke="var(--clr-text)" stroke-width="1.5" stroke-miterlimit="2.613" stroke-linecap="round"></path><path d="M8.39697 20.9738V14.6958" stroke="var(--clr-text)" stroke-width="1.5" stroke-miterlimit="2.613" stroke-linecap="round"></path></svg>Sharp Selective</div>
+              <div class="tile-counts end"><span><i>SEL</i><b>00</b><span class="mi info">info</span></span></div></div>
+            <div class="tile"><div class="tile-top"><svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.47095 18.0845C5.4036 19.9025 7.95958 20.9107 10.6129 20.9015C13.2687 20.9125 15.8275 19.9042 17.7619 18.0845" stroke="var(--clr-text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M20.482 20.8057C17.8268 23.3463 14.2909 24.7598 10.616 24.7497C6.94114 24.7598 3.40518 23.3463 0.75 20.8057" stroke="var(--clr-text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M15.3791 11.4384C15.3791 12.7019 14.8772 13.9136 13.9837 14.8071C13.0903 15.7005 11.8786 16.2024 10.6151 16.2024C9.35158 16.2024 8.13984 15.7005 7.24642 14.8071C6.35299 13.9136 5.85107 12.7019 5.85107 11.4384C5.85107 8.0004 8.99007 2.8184 10.1721 0.992404C10.2197 0.918081 10.2852 0.856924 10.3626 0.814563C10.44 0.772203 10.5268 0.75 10.6151 0.75C10.7033 0.75 10.7902 0.772203 10.8676 0.814563C10.945 0.856924 11.0105 0.918081 11.0581 0.992404C12.2401 2.8184 15.3791 8.0004 15.3791 11.4384Z" stroke="var(--clr-text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M10.7871 13.0203C10.5068 13.0203 10.2292 12.965 9.9702 12.8577C9.71122 12.7504 9.47593 12.5931 9.27776 12.3949C9.07958 12.1966 8.92242 11.9612 8.81523 11.7022C8.70805 11.4432 8.65295 11.1656 8.65308 10.8853" stroke="var(--clr-text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>UM Therapy</div>
+              <div class="tile-counts"><span><svg width="15" height="12" viewBox="0 0 7 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.40002 9.39999H0.400024ZM6.40002 9.39999V8.27499C6.40002 7.90599 6.32442 7.55331 6.18642 7.23043M0.400024 9.39999V8.27499C0.400024 7.90599 0.475625 7.55331 0.613625 7.23043M0.613625 7.23043C0.836438 6.70841 1.22097 6.26094 1.71763 5.94575C2.21428 5.63056 2.80027 5.4621 3.40002 5.4621C3.99977 5.4621 4.58577 5.63056 5.08242 5.94575C5.57908 6.26094 5.96361 6.70841 6.18642 7.23043M5.20002 2.08749C5.20002 2.53505 5.01038 2.96427 4.67282 3.28074C4.33525 3.5972 3.87741 3.77499 3.40002 3.77499C2.92263 3.77499 2.4648 3.5972 2.12723 3.28074C1.78967 2.96427 1.60002 2.53505 1.60002 2.08749C1.60002 1.63994 1.78967 1.21072 2.12723 0.894251C2.4648 0.577784 2.92263 0.399994 3.40002 0.399994C3.87741 0.399994 4.33525 0.577784 4.67282 0.894251C5.01038 1.21072 5.20002 1.63994 5.20002 2.08749Z" stroke="var(--clr-gray)" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><b>00</b></span><span class="vr"></span><span><svg width="15" height="12" viewBox="0 0 13 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9.40002 9.39999H12.4V8.27499C12.4 7.92429 12.2834 7.58232 12.0665 7.2966C11.8496 7.01088 11.5431 6.79561 11.1897 6.68073C10.8362 6.56585 10.4534 6.55705 10.0944 6.65557C9.73536 6.75408 9.41801 6.95502 9.18642 7.23043M9.40002 9.39999H3.40002M3.40002 9.39999V8.27499C3.40002 7.90599 3.47562 7.55331 3.61362 7.23043C3.83644 6.70841 4.22097 6.26094 4.71763 5.94575C5.21428 5.63056 5.80027 5.4621 6.40002 5.4621C6.99977 5.4621 7.58577 5.63056 8.08242 5.94575C8.57908 6.26094 8.96361 6.70841 9.18642 7.23043C9.32442 7.55331 9.40002 7.90599 9.40002 8.27499V9.39999M3.40002 9.39999H0.400024V8.27499C0.400052 7.92429 0.516626 7.58232 0.733541 7.2966C0.950457 7.01088 1.25694 6.79561 1.61037 6.68073C1.96381 6.56585 2.34665 6.55705 2.70567 6.65557C3.06468 6.75408 3.38204 6.95502 3.61362 7.23043M8.20002 2.08749C8.20002 2.53505 8.01038 2.96427 7.67282 3.28074C7.33525 3.5972 6.87741 3.77499 6.40002 3.77499C5.92263 3.77499 5.4648 3.5972 5.12723 3.28074C4.78967 2.96427 4.60002 2.53505 4.60002 2.08749C4.60002 1.63994 4.78967 1.21072 5.12723 0.894251C5.4648 0.577784 5.92263 0.399994 6.40002 0.399994C6.87741 0.399994 7.33525 0.577784 7.67282 0.894251C8.01038 1.21072 8.20002 1.63994 8.20002 2.08749ZM11.8 3.77499C11.8 4.07336 11.6736 4.35951 11.4486 4.57049C11.2235 4.78147 10.9183 4.89999 10.6 4.89999C10.2818 4.89999 9.97654 4.78147 9.7515 4.57049C9.52645 4.35951 9.40002 4.07336 9.40002 3.77499C9.40002 3.47663 9.52645 3.19048 9.7515 2.9795C9.97654 2.76852 10.2818 2.64999 10.6 2.64999C10.9183 2.64999 11.2235 2.76852 11.4486 2.9795C11.6736 3.19048 11.8 3.47663 11.8 3.77499ZM3.40002 3.77499C3.40002 4.07336 3.2736 4.35951 3.04855 4.57049C2.82351 4.78147 2.51828 4.89999 2.20002 4.89999C1.88176 4.89999 1.57654 4.78147 1.3515 4.57049C1.12645 4.35951 1.00002 4.07336 1.00002 3.77499C1.00002 3.47663 1.12645 3.19048 1.3515 2.9795C1.57654 2.76852 1.88176 2.64999 2.20002 2.64999C2.51828 2.64999 2.82351 2.76852 3.04855 2.9795C3.2736 3.19048 3.40002 3.47663 3.40002 3.77499Z" stroke="var(--clr-gray)" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><b>01</b><span class="mi info">info</span></span></div></div>
+            <div class="tile"><div class="tile-top"><svg width="24" height="26" viewBox="0 0 24 26" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.776 6.10791C12.7989 7.27383 12.2029 8.71135 12.0682 10.2266C11.9336 11.7419 12.2668 13.262 13.023 14.5819C13.6917 14.631 14.3543 14.4253 14.8775 14.0061C15.4008 13.5869 15.7461 12.9852 15.844 12.3219C16.8453 12.8691 17.6696 13.6906 18.2202 14.69C18.7707 15.6894 19.0246 16.8252 18.952 17.9639C18.9531 18.8546 18.7786 19.7369 18.4385 20.5601C18.0984 21.3834 17.5994 22.1315 16.9701 22.7619C16.3407 23.3922 15.5932 23.8923 14.7705 24.2336C13.9477 24.5748 13.0658 24.7506 12.175 24.7509C10.3849 24.7268 8.67484 24.005 7.40889 22.7391C6.14295 21.4731 5.42112 19.7631 5.39705 17.9729C5.17034 15.3247 5.88688 12.6816 7.4201 10.5105C8.95332 8.33938 11.2045 6.78003 13.776 6.10791Z" stroke="var(--clr-text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M2.76105 7.149H3.15305L5.96105 10.658C7.02401 7.41588 6.88738 3.89986 5.57605 0.75C8.01956 0.873883 10.3903 1.62329 12.4611 2.9264C14.5318 4.2295 16.2332 6.04263 17.402 8.192L19.948 5.712C21.4364 7.23032 22.4619 9.14092 22.9046 11.2205C23.3472 13.3001 23.1888 15.4627 22.4479 17.4555C21.7069 19.4484 20.414 21.1892 18.7203 22.4745C17.0265 23.7597 15.0019 24.5363 12.8832 24.7134C10.7644 24.8906 8.63898 24.461 6.75534 23.4748C4.8717 22.4887 3.30766 20.9868 2.24605 19.1446C1.18444 17.3025 0.669113 15.1962 0.76031 13.072C0.851507 10.9478 1.54546 8.89339 2.76105 7.149Z" stroke="var(--clr-text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>Cauterize</div>
+              <div class="tile-counts end"><span><i>C</i><b>00</b><span class="mi info">info</span></span></div></div>
+            <div class="tile disabled" aria-disabled="true"><div class="tile-top"><svg width="27" height="26" viewBox="0 0 27 26" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M23.213 1H3C1.89543 1 1 1.89543 1 3V23C1 24.1046 1.89543 25 3 25H23.213C24.3176 25 25.213 24.1046 25.213 23V3C25.213 1.89543 24.3176 1 23.213 1Z" stroke="var(--clr-text)" stroke-width="2" stroke-miterlimit="2.613"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M1.13892 17.376H4.84392C7.65983 17.4949 10.4074 18.2801 12.8609 19.667C16.5499 21.906 22.1729 19.45 22.1729 12.199C22.1729 4.94805 16.5509 2.59904 12.8609 4.84004C10.4081 6.22903 7.66025 7.01529 4.84392 7.13404H1.13892V17.374V17.376Z" stroke="var(--clr-text)" stroke-width="2" stroke-miterlimit="2.613"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M1.21094 13.7091H11.1569C11.577 14.445 12.2278 15.0221 13.0086 15.3512C13.7894 15.6803 14.6569 15.7431 15.477 15.5299C16.2972 15.3167 17.0242 14.8393 17.5459 14.1716C18.0676 13.5039 18.3549 12.6829 18.3634 11.8356C18.3719 10.9883 18.1011 10.1617 17.5929 9.48369C17.0847 8.80564 16.3673 8.31382 15.5517 8.08423C14.736 7.85463 13.8674 7.90003 13.0801 8.21341C12.2929 8.5268 11.6307 9.09073 11.1959 9.81806H1.24994L1.21094 13.7091Z" stroke="var(--clr-text)" stroke-width="2" stroke-miterlimit="2.613"></path></svg>PICO</div>
+              <div class="tile-counts end"><span><i>PIC</i><b>00</b><span class="mi info">info</span></span></div></div>
+            <div class="tile"><div class="tile-top"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18.9739 4.91699H6.68095C5.59847 4.91699 4.72095 5.79451 4.72095 6.87699V18.69C4.72095 19.7725 5.59847 20.65 6.68095 20.65H18.9739C20.0564 20.65 20.9339 19.7725 20.9339 18.69V6.87699C20.9339 5.79451 20.0564 4.91699 18.9739 4.91699Z" stroke="var(--clr-text)" stroke-width="2" stroke-miterlimit="2.613" stroke-linecap="round"></path><path d="M10.238 1V8.187" stroke="var(--clr-text)" stroke-width="2" stroke-miterlimit="2.613" stroke-linecap="round"></path><path d="M14.9961 1V8.187" stroke="var(--clr-text)" stroke-width="2" stroke-miterlimit="2.613" stroke-linecap="round"></path><path d="M10.238 17.812V24.999" stroke="var(--clr-text)" stroke-width="2" stroke-miterlimit="2.613" stroke-linecap="round"></path><path d="M14.9961 17.812V24.999" stroke="var(--clr-text)" stroke-width="2" stroke-miterlimit="2.613" stroke-linecap="round"></path><path d="M8.187 10.4199H1" stroke="var(--clr-text)" stroke-width="2" stroke-miterlimit="2.613" stroke-linecap="round"></path><path d="M8.187 15.1777H1" stroke="var(--clr-text)" stroke-width="2" stroke-miterlimit="2.613" stroke-linecap="round"></path><path d="M24.999 10.4199H17.812" stroke="var(--clr-text)" stroke-width="2" stroke-miterlimit="2.613" stroke-linecap="round"></path><path d="M24.999 15.1777H17.812" stroke="var(--clr-text)" stroke-width="2" stroke-miterlimit="2.613" stroke-linecap="round"></path></svg>Skin Sub</div>
+              <div class="tile-counts end"><span><i>SSG</i><b>00</b><span class="mi info">info</span></span></div></div>
+          </div>
+          <div class="rnd">
+            <p class="lbl">RND</p>
+            <button type="button" class="dd"><span></span><span class="mi">expand_more</span></button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3>Diagnostic</h3>
+          <div class="tiles diag">
+            <div class="tile"><div class="tile-top"><svg width="34" height="26" viewBox="0 0 34 26" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 5.41992C1.44772 5.41992 1 5.86764 1 6.41992V22.0789C1 22.6312 1.44772 23.0789 2 23.0789H10.5M24.4307 5.41992H31.227C31.7793 5.41992 32.227 5.86764 32.227 6.41992V22.0789C32.227 22.6312 31.7793 23.0789 31.227 23.0789H24" stroke="var(--clr-text)" stroke-width="2" stroke-miterlimit="2.613" stroke-linecap="round"></path><path d="M16.8311 25.0001C23.0155 25.0001 28.0291 20.0372 28.0291 13.9151C28.0291 7.793 23.0155 2.83008 16.8311 2.83008C10.6466 2.83008 5.63306 7.793 5.63306 13.9151C5.63306 20.0372 10.6466 25.0001 16.8311 25.0001Z" stroke="var(--clr-text)" stroke-width="2" stroke-miterlimit="2.613" stroke-linecap="round"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M3.893 1.00001H7.193C7.40679 1.00087 7.61159 1.09391 7.76276 1.25886C7.91393 1.4238 7.99921 1.64726 8 1.88053V5H3V1.96891C3.00026 1.84129 3.02358 1.71498 3.06861 1.5972C3.11364 1.47942 3.17951 1.37248 3.26244 1.2825C3.34538 1.19251 3.44376 1.12125 3.55195 1.07278C3.66015 1.0243 3.77604 0.999575 3.893 1.00001Z" stroke="var(--clr-text)" stroke-width="2" stroke-miterlimit="2.613" stroke-linecap="round"></path><path d="M19.5811 7.69385C20.0762 7.69385 20.5665 7.79144 21.0239 7.98105C21.4813 8.17066 21.8969 8.44857 22.2468 8.79888C22.5968 9.1492 22.8743 9.56505 23.0634 10.0227C23.2525 10.4803 23.3496 10.9707 23.3491 11.4658" stroke="var(--clr-text)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Fluorescent Imaging</div>
+              <div class="tile-counts end"><span><i>BFI</i><b>00</b><span class="mi info">info</span></span></div>
+              <button type="button" class="emr-btn btn-light sm tile-btn">Images</button></div>
+            <div class="tile"><div class="tile-top"><svg width="21" height="26" viewBox="0 0 21 26" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9.41999 6.51714C9.41999 4.85918 8.07617 3.51514 6.41849 3.51514C4.76081 3.51514 3.41699 4.85918 3.41699 6.51714V8.42014C3.41699 10.0781 4.76081 11.4221 6.41849 11.4221C8.07617 11.4221 9.41999 10.0781 9.41999 8.42014V6.51714Z" stroke="var(--clr-text)" stroke-width="1.5" stroke-miterlimit="2.613" stroke-linecap="round"></path><path d="M4.68408 0.75H7.94608" stroke="var(--clr-text)" stroke-width="1.5" stroke-miterlimit="2.613" stroke-linecap="round"></path><path d="M6.69195 11.4619H6.17695C5.37282 11.4619 4.72095 12.1138 4.72095 12.9179C4.72095 13.722 5.37282 14.3739 6.17695 14.3739H6.69195C7.49607 14.3739 8.14795 13.722 8.14795 12.9179C8.14795 12.1138 7.49607 11.4619 6.69195 11.4619Z" stroke="var(--clr-text)" stroke-width="1.5" stroke-miterlimit="2.613" stroke-linecap="round"></path><path d="M9.48389 5.41699H11.9839C16.6289 5.41699 19.8839 8.22999 20.2569 13.11C20.2939 14.6255 19.9104 16.1216 19.1489 17.4324C18.3874 18.7432 17.2777 19.8174 15.9429 20.536" stroke="var(--clr-text)" stroke-width="1.5" stroke-miterlimit="2.613" stroke-linecap="round"></path><path d="M9.46509 9.30622H11.9581C12.5336 9.26822 13.1108 9.34637 13.6554 9.53602C14.2 9.72566 14.7009 10.0229 15.1283 10.4101C15.5557 10.7973 15.9009 11.2665 16.1432 11.7898C16.3856 12.3131 16.5202 12.8798 16.5391 13.4562C16.5003 14.3233 16.2239 15.163 15.7401 15.8836C15.2564 16.6042 14.5839 17.178 13.7961 17.5422" stroke="var(--clr-text)" stroke-width="1.5" stroke-miterlimit="2.613" stroke-linecap="round"></path><path d="M0.75 18.4268H9.483" stroke="var(--clr-text)" stroke-width="1.5" stroke-miterlimit="2.613" stroke-linecap="round"></path><path d="M8.49509 21.3848H3.18709C2.61481 21.425 2.07793 21.6765 1.68077 22.0905C1.28361 22.5045 1.05454 23.0513 1.03809 23.6248V24.7448H10.3161" stroke="var(--clr-text)" stroke-width="1.5" stroke-miterlimit="2.613" stroke-linecap="round"></path><path d="M15.9401 21.3848H17.5111C18.0834 21.425 18.6203 21.6765 19.0174 22.0905C19.4146 22.5045 19.6437 23.0513 19.6601 23.6248V24.7448H10.3811" stroke="var(--clr-text)" stroke-width="1.5" stroke-miterlimit="2.613" stroke-linecap="round"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M8.87598 24.7488H15.918V20.8628C15.9153 19.9298 15.5435 19.0357 14.8838 18.376C14.224 17.7162 13.33 17.3444 12.397 17.3418H11.934C11.1239 17.3442 10.3477 17.667 9.77496 18.2398C9.20218 18.8126 8.87934 19.5888 8.87697 20.3988L8.87598 24.7488Z" stroke="var(--clr-text)" stroke-width="1.5" stroke-miterlimit="2.613" stroke-linecap="round"></path></svg>Biopsy</div>
+              <div class="tile-counts end"><span><i>BX</i><b>00</b><span class="mi info">info</span></span></div></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="wound-foot">
+        <div class="wound-nav">
+          <button type="button" class="emr-btn btn-light md"><span class="mi">west</span>Previous Wound</button>
+          <button type="button" class="emr-btn btn-light md">Next Wound<span class="mi">east</span></button>
+        </div>
+        <button type="button" class="emr-btn btn-main sm">Finalize</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Vëda tab (existing, right edge) -->
+  <button type="button" class="edge-tab veda" aria-label="Open Vëda"><svg aria-hidden="true" id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 146.79 104.7"> <defs> <style> .cls-1 { fill: var(--clr-white); } </style> </defs> <path class="cls-1" d="M79.94,23.02h-13.5c-.58,0-1.05.51-1.05,1.14v58.01c0,.62.48,1.13,1.06,1.13h13.5c.58,0,1.05-.51,1.05-1.14V24.16c0-.63-.47-1.14-1.06-1.14ZM76.35,57.2c0,.68-.45,1.23-1,1.23h-4.33c-.55,0-1-.55-1-1.23v-9.5c0-.68.45-1.23,1-1.23h4.33c.55,0,1,.55,1,1.23v9.5Z"></path> <path class="cls-1" d="M43.62,46.42v13.5c0,.58.48,1.06,1.07,1.07h13.67v-15.63h-13.68c-.59,0-1.07.48-1.07,1.07Z"></path> <path class="cls-1" d="M101.69,45.35h-13.67v15.63h13.68c.59,0,1.07-.48,1.07-1.07v-13.5c0-.59-.48-1.07-1.07-1.07Z"></path> <path class="cls-1" d="M73.19,1.63c-28.46,0-51.53,23.07-51.53,51.53,0,9.67,2.67,18.72,7.3,26.45-2.07-1.46-4.05-3.04-5.88-4.77-3.45-3.26-6.05-6.87-7.94-10.72.81-1.21,1.28-2.67,1.28-4.23,0-3.21-1.98-5.96-4.79-7.1-.15-1-.27-2.02-.35-3.04,3.34-1.15,5.74-4.31,5.74-8.04,0-3.29-1.87-6.14-4.6-7.56.2-.94.42-1.87.66-2.8.37.04.75.07,1.14.07,5.41,0,9.79-4.38,9.79-9.79s-4.38-9.79-9.79-9.79-9.79,4.38-9.79,9.79c0,3.41,1.74,6.41,4.39,8.16-.4,1.14-.77,2.29-1.12,3.44-4.32.41-7.7,4.04-7.7,8.47,0,3.49,2.11,6.49,5.12,7.8-.02,1.2,0,2.4.06,3.6-2.43,1.28-4.08,3.83-4.08,6.77,0,4.12,3.25,7.47,7.33,7.64,8,19.3,27.9,30.76,47.47,35.17,3.85.85,7.76,1.43,11.73,1.69,1.83.2,3.68.3,5.56.3,28.46,0,51.53-23.07,51.53-51.53S101.65,1.63,73.19,1.63ZM14.22,16.62c2.77,0,5.02,2.25,5.02,5.02s-2.25,5.02-5.02,5.02-5.02-2.25-5.02-5.02,2.25-5.02,5.02-5.02ZM4.14,41.72c0-2.41,1.96-4.37,4.37-4.37s4.37,1.96,4.37,4.37-1.96,4.37-4.37,4.37-4.37-1.96-4.37-4.37ZM8.76,63.83c-2.17,0-3.93-1.76-3.93-3.93s1.76-3.93,3.93-3.93,3.93,1.76,3.93,3.93-1.76,3.93-3.93,3.93ZM109.75,59.92c0,4.44-3.61,8.06-8.06,8.06h-13.68v14.2c0,4.5-3.63,8.16-8.07,8.16h-13.51c-4.44,0-8.06-3.66-8.07-8.15v-14.2h-13.68c-4.44,0-8.05-3.62-8.05-8.06v-13.5c0-4.44,3.61-8.06,8.05-8.06h13.68v-14.2c0-4.49,3.62-8.15,8.06-8.16h13.51c4.44,0,8.06,3.66,8.07,8.15v14.21h13.68c4.44,0,8.06,3.61,8.06,8.06v13.5Z"></path> <rect class="cls-1" x="133.48" y="61.95" width="10.35" height="10.35" rx=".72" ry=".72"></rect> <rect class="cls-1" x="136.44" y="43.33" width="10.35" height="10.35" rx=".72" ry=".72"></rect> <rect class="cls-1" x="132.9" y="26.72" width="9.26" height="9.26" rx=".72" ry=".72"></rect> <rect class="cls-1" x="124.72" y="11.88" width="8.52" height="8.52" rx=".72" ry=".72"></rect> <rect class="cls-1" x="114.53" width="6.99" height="6.99" rx=".72" ry=".72"></rect> </svg></button>
+  <!-- Option B: second tab stacked under Vëda, same size and style -->
+  <button type="button" class="edge-tab launch-b" data-open-panel aria-label="Patient List" aria-expanded="false" aria-controls="patient-panel" title="Patient List"><span class="mi">groups</span></button>
+
+  <!-- Floating Patient List panel -->
+  <aside class="panel" id="patient-panel" role="dialog" aria-label="Patient List" hidden>
+    <div class="panel-bar">
+      <h2>Patient List</h2>
+      <div class="panel-bar-actions">
+        <button type="button" class="bar-btn" data-expand aria-label="Expand panel"><span class="mi">fullscreen</span></button>
+        <button type="button" class="bar-btn" data-close-panel aria-label="Close panel"><span class="mi">close</span></button>
+      </div>
+    </div>
+    <div class="facility">
+        <p class="fac-name"><span class="mi">apartment</span>Concordia Nursing And Rehabilitation</p>
+        <p class="fac-meta">Level of Care: SNF | DDP Status: YES | Total Patients: 29 | New Patients: 03</p>
+    </div>
+    <div class="panel-body">
+      <div class="filters">
+        <label class="lbl" for="pl-search">Patient</label>
+        <input id="pl-search" class="emr-input" type="search" placeholder="Search..">
+        <label class="lbl" for="pl-status">Active Status</label>
+        <div class="select"><select id="pl-status" class="emr-input"><option>Active</option><option>Inactive</option><option>All</option></select><span class="mi">expand_more</span></div>
+      </div>
+      <table class="emr-table" id="pl-table">
+        <thead>
+          <tr>
+            <th><button type="button" data-sort="0">Last Name<span class="mi">unfold_more</span></button></th>
+            <th><button type="button" data-sort="1">First Name<span class="mi">unfold_more</span></button></th>
+            <th><button type="button" data-sort="2">Room<span class="mi">unfold_more</span></button></th>
+            <th><button type="button" data-sort="3">Visit Status<span class="mi">unfold_more</span></button></th>
+            <th><button type="button" data-sort="4">Last Visit<span class="mi">unfold_more</span></button></th>
+            <th><button type="button" data-sort="5">Last Visit<span class="mi">unfold_more</span></button></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Bates</td><td>Evie</td><td>402</td><td><span class="pill red">Incomplete</span></td><td>02/13/2023</td><td>02/13/2023</td></tr>
+          <tr><td>Rodgers</td><td>Jenna</td><td>100</td><td><span class="pill red">Incomplete</span></td><td>02/13/2023</td><td>02/13/2023</td></tr>
+          <tr><td>Watson</td><td>Rohan</td><td>548</td><td></td><td>02/13/2023</td><td>02/13/2023</td></tr>
+          <tr><td>Adams</td><td>Carson</td><td>243</td><td></td><td>02/13/2023</td><td>02/13/2023</td></tr>
+          <tr><td>Ahmed</td><td>Hazel</td><td>521</td><td></td><td>02/13/2023</td><td>02/13/2023</td></tr>
+          <tr><td>Schwartz</td><td>Ridge</td><td>247</td><td><span class="pill yellow">On Hold</span></td><td>02/13/2023</td><td>02/13/2023</td></tr>
+          <tr><td>Hayden</td><td>Edwin</td><td>444</td><td><span class="pill green">Pending Sync</span></td><td>02/13/2023</td><td>02/13/2023</td></tr>
+          <tr><td>Carey</td><td>Wesson</td><td>210</td><td><span class="pill green">Pending Sync</span></td><td>02/13/2023</td><td>02/13/2023</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </aside>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
