@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patient Portal – 3rd party tools access (prototype v2)</title>
+<style>
+/* Variables: the Patient Portal CSS is not in the workspace, so these are descriptive names
+   read from the screenshots (share-with-claude/). Listed for Vaibhav to map to production. */
+:root{
+  --clr-topbar:#223547;          /* top strip and footer */
+  --clr-nav-active:#0a6ebd;      /* active nav item, primary buttons */
+  --clr-card-header:#428bca;     /* card header bar */
+  --clr-text:#333333;
+  --clr-text-muted:#6b7280;
+  --clr-border:#d5dbe1;
+  --clr-row-bg:#f6f7f8;
+  --clr-link:#0a6ebd;
+  --clr-success:#1e7b34;         /* no production variable known */
+  --clr-success-bg:#e6f4ea;
+  --clr-error:#b3261e;           /* no production variable known; 6.5:1 on white */
+  --clr-error-bg:#fdecea;
+  --clr-white:#ffffff;
+  --clr-info-bg:#eef5fb;
+  --font-main:"Open Sans",Arial,Helvetica,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font-main);color:var(--clr-text);font-size:14px;line-height:1.45;background:var(--clr-white);display:flex;flex-direction:column;min-height:100vh}
+a{color:var(--clr-link)}
+.topbar{background:var(--clr-topbar);height:29px;color:#5fb0f0;font-size:12px;letter-spacing:.5px}
+.wrap{width:1560px;max-width:calc(100% - 48px);margin:0 auto}
+.topbar .wrap{text-align:right;line-height:29px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:76px}
+.logo{display:block;line-height:0}
+.logo img{height:38px;width:auto;display:block}
+nav ul{list-style:none;margin:0;padding:0;display:flex}
+nav a{display:block;padding:18px 14px;font-size:14px;letter-spacing:1px;text-transform:uppercase;text-decoration:none;color:#2c5f8a}
+nav a[aria-current="page"]{background:var(--clr-nav-active);color:var(--clr-white)}
+nav a:hover:not([aria-current]){background:var(--clr-info-bg)}
+main{flex:1;padding:16px 0 56px}
+.col{width:730px;max-width:100%;margin:0 auto}
+.crumb{font-size:13px;color:var(--clr-text-muted);margin:0 0 14px -12px}
+.crumb a{color:var(--clr-text);text-decoration:none}
+.card{border:1px solid var(--clr-card-header);border-radius:3px;margin-bottom:24px;background:var(--clr-white)}
+.card>h2{margin:0;background:var(--clr-card-header);color:var(--clr-white);font-weight:400;font-size:16px;padding:12px 15px;text-transform:uppercase}
+.card .body{padding:15px}
+.banner{background:var(--clr-card-header);color:var(--clr-white);padding:10px 15px;font-size:14px;line-height:1.55}
+.records{text-align:center;padding:16px 15px 28px}
+.records .ic{width:120px;height:120px;border:4px solid #ddd;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;color:#ccc}
+.records h3{margin:0 0 6px;font-weight:400;font-size:24px;color:var(--clr-link);text-transform:uppercase}
+.records p{margin:0}
+.records a{text-decoration:none;color:inherit;display:block}
+.records .ic svg{width:60px;height:60px}
+#homecards:has(#card-3p:not(.hidden)){grid-template-columns:1fr 1fr!important}
+.records{padding:24px}
+/* Home tiles: bordered, with a button-style label and hover, so both read as clickable */
+.tile{border:1px solid var(--clr-border);border-radius:4px;padding:24px 16px 22px;display:flex!important;flex-direction:column;align-items:center;background:var(--clr-white);transition:border-color .15s,box-shadow .15s}
+.tile p{margin-bottom:18px}
+.tile .go{margin-top:auto;display:inline-block;background:var(--clr-nav-active);color:var(--clr-white);padding:9px 20px;border-radius:3px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;font-size:13px}
+.tile .go:after{content:" \203A";font-size:16px;line-height:1}
+.tile:hover{border-color:var(--clr-nav-active);box-shadow:0 3px 12px rgba(10,110,189,.22);cursor:pointer}
+.tile:hover h3{text-decoration:underline}
+.tile:hover .go{filter:brightness(.9)}
+.tile:hover .ic{border-color:var(--clr-card-header);color:var(--clr-card-header)}
+.ic-img{border:0!important;border-radius:0}
+.ic-img img{display:block;width:120px;height:120px}
+.tile:hover .ic-img img{filter:brightness(0) saturate(100%) invert(51%) sepia(55%) saturate(700%) hue-rotate(176deg)}
+.tile:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+/* My Records page (rebuilt from 04-myRecords.png; buttons do nothing in the prototype) */
+.rec{text-align:center;padding:26px 15px 30px}
+.rec h3{margin:0 0 12px;font-weight:400;font-size:22px;color:#1a85c9}
+.rec .sm{font-size:12px;color:#666;margin:0 0 20px}
+.sbtn{display:inline-block;background:#0a84c6;color:#fff;border:0;border-radius:3px;padding:7px 13px;font:inherit;margin:0 6px}
+.dbtn{display:inline-block;background:#5bc0de;color:#fff;border:0;border-radius:3px;padding:8px 13px;font:inherit;margin:0 10px 12px;width:100px} /* light blue: contrast is low in production too */
+.homegrid{display:grid;gap:24px}
+.homegrid.two{grid-template-columns:1fr 1fr;width:1000px;max-width:100%;margin:0 auto}
+.homegrid.two .banner-row{grid-column:1/-1}
+.homegrid .card{margin:0}
+/* existing card: patient record access (reproduced from screenshot) */
+.vis{border:1px solid var(--clr-border)}
+.vis .t{background:var(--clr-row-bg);padding:12px 9px;font-weight:700;color:#666;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.vis table{width:100%;border-collapse:collapse}
+.vis td{border-top:1px solid var(--clr-border);padding:8px 9px;font-weight:700;color:#666;background:var(--clr-row-bg)}
+.vis td+td{font-weight:400;background:var(--clr-white);color:#555}
+.vis td:last-child{width:100px;color:#777}
+.note{color:#666;margin:16px 0 4px}
+/* new card */
+.lead{margin:0 0 4px;font-weight:600}
+.intro{margin:0 0 16px;font-size:15px;line-height:1.55}
+.help{font-size:13px;color:var(--clr-text-muted);margin:0 0 16px}
+.field{margin-bottom:16px}
+label,.lbl{display:block;font-weight:700;margin-bottom:4px}
+.inputwrap{position:relative}
+input[type=text],input[type=password]{width:100%;height:40px;border:1px solid #8a949e;border-radius:3px;padding:0 44px 0 10px;font:inherit;color:var(--clr-text);background:var(--clr-white)}
+input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+input[disabled]{background:var(--clr-row-bg);color:#555;border-color:var(--clr-border)}
+.invalid input{border-color:var(--clr-error)}
+.hint{font-size:13px;color:var(--clr-text-muted);margin:4px 0 0}
+.err{display:none;font-size:13px;color:var(--clr-error);margin:4px 0 0;font-weight:600}
+.invalid .err{display:flex;gap:6px;align-items:flex-start}
+.err:before{content:"!";flex:none;width:16px;height:16px;border-radius:50%;background:var(--clr-error);color:#fff;font-size:11px;text-align:center;line-height:16px;font-weight:800;margin-top:1px}
+.toggle{position:absolute;right:2px;top:2px;height:36px;width:40px;border:0;background:none;cursor:pointer;color:#555;font-size:12px}
+.toggle:hover{color:var(--clr-link)}
+.lock{position:absolute;right:12px;top:11px;color:#666}
+.rules{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;font-size:13px}
+.rules li{color:var(--clr-text-muted);display:flex;gap:6px}
+.rules li:before{content:"○";width:14px}
+.rules li.ok{color:var(--clr-success)}
+.rules li.ok:before{content:"✓";font-weight:800}
+.rules li.bad{color:var(--clr-error);font-weight:600}
+.rules li.bad:before{content:"✕";font-weight:800}
+[tabindex="-1"]:focus{outline:none}
+.invalid .hint{display:none} /* the error replaces the hint in the same space */
+.field .inputwrap,.field .rules{max-width:380px} /* field width follows the expected input */
+.consent{display:flex;gap:10px;align-items:flex-start;margin:4px 0 4px}
+.consent input{width:18px;height:18px;margin:2px 0 0;flex:none}
+.consent label{font-weight:400;margin:0}
+.invalid.consent-wrap .err{margin-left:28px}
+.placeholder{}  /* placeholder copy: no highlight */
+.btns{display:flex;gap:10px;margin-top:18px;align-items:center;flex-wrap:wrap}
+.btn{font:inherit;font-weight:600;text-transform:uppercase;letter-spacing:.5px;font-size:13px;height:40px;padding:0 20px;border-radius:3px;border:1px solid var(--clr-nav-active);cursor:pointer;background:var(--clr-nav-active);color:var(--clr-white)}
+.btn.outline{background:var(--clr-white);color:var(--clr-nav-active)}
+.btn:hover:not(:disabled){filter:brightness(.92)}
+.btn:disabled{background:#c9d3dc;border-color:#c9d3dc;color:#fff;cursor:not-allowed}
+.textbtn{background:none;border:0;font:inherit;color:#555;text-decoration:underline;cursor:pointer;padding:8px 4px}
+.textbtn.danger{color:var(--clr-error)} /* Turn off access: red, 6.5:1 on white */
+.notice{background:var(--clr-info-bg);border-left:4px solid var(--clr-nav-active);padding:10px 12px;margin:0 0 16px;border-radius:0 3px 3px 0}
+.missing{font-size:13px;color:var(--clr-text-muted);margin:8px 0 0}
+.status{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--clr-success);margin:0 0 14px}
+.status i{width:20px;height:20px;border-radius:50%;background:var(--clr-success);color:#fff;font-style:normal;text-align:center;line-height:20px;font-size:13px}
+.kv{border:1px solid var(--clr-border);display:flex;margin-bottom:12px}
+.kv div{padding:9px 12px}
+.kv .k{background:var(--clr-row-bg);font-weight:700;width:160px;border-right:1px solid var(--clr-border)}
+.kv .v{flex:1;display:flex;justify-content:space-between;align-items:center}
+.kv .v button{border:0;background:none;color:var(--clr-link);cursor:pointer;font:inherit;text-decoration:underline}
+.spin{width:36px;height:36px;border:4px solid #cfe0ef;border-top-color:var(--clr-nav-active);border-radius:50%;animation:s 1s linear infinite;margin:6px auto 12px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.center{text-align:center;padding:18px 0}
+.msg{display:flex;gap:10px;padding:10px 12px;border-radius:3px;margin-bottom:14px;align-items:flex-start;justify-content:space-between}
+.msg.ok{background:var(--clr-success-bg);color:#14532d;border:1px solid #9ad0a8}
+.msg.bad{background:var(--clr-error-bg);color:#7a1a14;border:1px solid #e5a29d}
+.msg button{border:0;background:none;font-size:18px;cursor:pointer;line-height:1;color:inherit}
+.modal-bg{position:fixed;inset:0;background:rgba(20,30,40,.55);display:none;place-items:center;z-index:20}
+.modal-bg.show{display:grid}
+.modal{background:var(--clr-white);border-radius:4px;width:480px;max-width:calc(100% - 32px);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.modal h3{margin:0;padding:14px 18px;background:var(--clr-card-header);color:#fff;font-weight:400;font-size:16px;border-radius:4px 4px 0 0}
+.modal .mb{padding:18px}
+.modal .btns{justify-content:flex-end;margin-top:20px}
+footer{background:var(--clr-topbar);color:#5fb0f0;font-size:11px;height:82px}
+footer .wrap{text-align:right;line-height:82px}
+/* prototype panel (outside the page) */
+.proto{position:fixed;right:12px;bottom:12px;width:260px;background:#fff;border:1px solid #9aa5b1;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.25);font-size:12px;z-index:30}
+.proto summary{cursor:pointer;padding:8px 10px;font-weight:700;background:#eef1f4;border-radius:6px}
+.proto .pb{padding:10px;display:grid;gap:8px}
+.proto{max-height:calc(100vh - 24px);overflow:auto}
+.proto .gl{display:block;font-weight:700;margin-bottom:4px}
+.proto .opts{display:grid;gap:4px}
+#p-pages{grid-template-columns:repeat(2,1fr)}
+.proto .opts button{font:inherit;font-size:12px;padding:6px 8px;text-align:left;background:#fff;border:1px solid #9aa5b1;border-radius:4px;cursor:pointer;color:#223}
+#p-pages button{text-align:center}
+.proto .opts button:hover{background:#eef5fb}
+.proto .opts button.on{background:var(--clr-nav-active);border-color:var(--clr-nav-active);color:#fff;font-weight:700}
+.proto label{font-weight:700;margin:0;font-size:12px}
+.proto p{margin:0;color:#555}
+.proto .chk{display:flex;gap:6px;align-items:center}
+.proto .chk input{width:auto;height:auto;padding:0}
+.hidden{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">&#9742; Contact Us (305) 614-3344</div></div>
+<header><div class="wrap">
+  <a class="logo" href="#" data-go="home" aria-label="Vohra Wound Physicians">
+    <img src="assets/vohra-logo.png" alt="Vohra Wound Physicians">
+  </a>
+  <nav aria-label="Main"><ul>
+    <li><a href="#" data-go="home" id="nav-home">Home</a></li>
+    <li><a href="#" data-go="account" id="nav-account">My Account</a></li>
+    <li><a href="#" data-dead>Pay your bills</a></li>
+    <li><a href="#" data-dead>Education &#9662;</a></li>
+    <li><a href="#" data-dead>Log out</a></li>
+  </ul></nav>
+</div></header>
+
+<main><div class="col">
+
+<!-- HOME -->
+<section id="page-home" aria-label="Home">
+  <div class="homegrid" id="homegrid">
+    <div class="banner-row card" style="margin:0">
+      <div class="banner"><b>Patient:</b> Test Singh<br><b>Logged in as:</b> patient@example.com</div>
+      <div class="homegrid-inner" style="display:grid;grid-template-columns:1fr;gap:0">
+        <div class="records" id="homecards" style="display:grid;gap:24px;grid-template-columns:1fr">
+          <a href="#" data-go="records" id="card-records" class="tile">
+            <div class="ic ic-img"><img src="assets/records-icon.png" alt="" width="120" height="120"></div>
+            <h3>My Records</h3>
+            <p>Access your medical history, such as a visit or wound information and procedures.</p>
+            <span class="go">View my records</span>
+          </a>
+          <a href="#" data-go="account-new" id="card-3p" class="tile hidden">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="7" height="12" rx="1.5"/><rect x="14" y="6" width="7" height="12" rx="1.5"/><path d="M10 12h4"/></svg></div>
+            <h3>3rd party tools</h3>
+            <p>Choose which apps can read your medical information.</p>
+            <span class="go">Manage access</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MY RECORDS (rebuilt from 04-myRecords.png; static) -->
+<section id="page-records" class="hidden" aria-label="My Records">
+  <p class="crumb"><a href="#" data-go="home">Home</a> &gt; My Records</p>
+  <div class="card" style="margin:0">
+    <div class="banner"><b>Patient:</b> Test Singh<br><b>Logged in as:</b> patient@example.com</div>
+    <div class="rec">
+      <h3>Continuity of Care Document</h3>
+      <p style="margin:0 0 36px"><button class="sbtn" type="button" data-dead>View</button><button class="sbtn" type="button" data-dead>Download</button></p>
+      <h3>Physician Notes</h3>
+      <p class="sm">Click to download the physician note for a given Date of Service.</p>
+      <div><button class="dbtn" type="button" data-dead>11/25/2025</button><button class="dbtn" type="button" data-dead>11/20/2025</button><button class="dbtn" type="button" data-dead>11/12/2025</button><button class="dbtn" type="button" data-dead>11/10/2025</button><button class="dbtn" type="button" data-dead>10/04/2025</button><br><button class="dbtn" type="button" data-dead>08/01/2025</button><button class="dbtn" type="button" data-dead>07/01/2025</button><button class="dbtn" type="button" data-dead>06/04/2025</button><button class="dbtn" type="button" data-dead>06/03/2025</button><button class="dbtn" type="button" data-dead>06/02/2025</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- MY ACCOUNT -->
+<section id="page-account" class="hidden" aria-label="My Account">
+  <p class="crumb"><a href="#" data-go="home">Home</a> &gt; My Account</p>
+
+  <div class="card"><h2>Patient record access</h2><div class="body">
+    <div class="vis">
+      <div class="t"><span>Patient record for Test Singh is visible to:</span><span aria-hidden="true">&#128100;+</span></div>
+      <table>
+        <tr><td>Test Singh</td><td>patient@example.com</td><td>&#128065; &#9998;</td></tr>
+        <tr><td>Test Singh</td><td>patient@example.com</td><td>&#128465;</td></tr>
+        <tr><td>Test Singh</td><td>patient@example.com</td><td>&#128465;</td></tr>
+      </table>
+    </div>
+    <p class="note">Note: Max 5 users are allowed.</p>
+  </div></div>
+
+  <div class="card" id="newcard"><h2>3rd party tools access</h2>
+    <div class="body" id="newbody" aria-live="polite"></div>
+  </div>
+</section>
+
+</div></main>
+
+<footer><div class="wrap">&copy; VOHRA Post-Acute Physicians Copyright 2015. All Rights Reserved.</div></footer>
+
+<!-- Turn off pop-up -->
+<div class="modal-bg" id="m-off" role="presentation">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-off-t">
+    <h3 id="m-off-t">Turn off 3rd party access?</h3>
+    <div class="mb">
+      <p style="margin:0">Tools that are already connected will stop working. You can turn access on again later and keep the same username.</p>
+      <div class="btns"><button class="btn outline" id="off-cancel" type="button">Cancel</button><button class="btn" id="off-ok" type="button">Turn off access</button></div>
+    </div>
+  </div>
+</div>
+<!-- Consent pop-up -->
+<div class="modal-bg" id="m-consent" role="presentation">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-c-t">
+    <h3 id="m-c-t">3rd party access consent</h3>
+    <div class="mb">
+      <p style="margin:0"><span class="placeholder">Placeholder text. The final consent wording will be provided by the stakeholder.</span> By turning this on you agree that Vohra can make your medical information available to 3rd party tools that you choose to connect, using the username and password you create here. You can turn access off at any time.</p>
+      <div class="btns"><button class="btn" id="consent-close" type="button">Close</button></div>
+    </div>
+  </div>
+</div>
+<!-- Permanent username pop-up (first time only) -->
+<div class="modal-bg" id="m-user" role="presentation">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-u-t">
+    <h3 id="m-u-t">Use this username for good?</h3>
+    <div class="mb">
+      <p style="margin:0">Your username will be <b id="u-name"></b>. You cannot change it later, even if you turn access off and on again.</p>
+      <div class="btns"><button class="btn outline" id="u-change" type="button">Change it</button><button class="btn" id="u-ok" type="button">Use this username</button></div>
+    </div>
+  </div>
+</div>
+<!-- Discard pop-up -->
+<div class="modal-bg" id="m-discard" role="presentation">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-d-t">
+    <h3 id="m-d-t">Discard what you entered?</h3>
+    <div class="mb">
+      <p style="margin:0">Your changes have not been saved.</p>
+      <div class="btns"><button class="btn outline" id="disc-keep" type="button">Keep editing</button><button class="btn" id="disc-ok" type="button">Discard</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Prototype panel: demo only, not part of the design -->
+<details class="proto" open>
+  <summary>Prototype controls</summary>
+  <div class="pb">
+    <div><span class="gl">Page</span>
+      <div class="opts" id="p-pages">
+        <button type="button" data-page="home">Home</button>
+        <button type="button" data-page="account">My Account</button>
+      </div>
+    </div>
+    <div><span class="gl">3rd party card on My Account</span>
+      <div class="opts" id="p-states">
+        <button type="button" data-state="first">1. Not turned on (first time)</button>
+        <button type="button" data-state="returning">2. Not turned on (returning)</button>
+        <button type="button" data-state="progress">3. Turning on&hellip;</button>
+        <button type="button" data-state="enrolled">4. Turned on</button>
+        <button type="button" data-state="changepw">4b. Change password</button>
+        <button type="button" data-state="optout">5. Turning off&hellip;</button>
+        <button type="button" data-state="error">6. Error</button>
+        <button type="button" data-state="taken">7. Username already used</button>
+        <button type="button" data-state="pwdone">8. Password updated</button>
+      </div>
+    </div>
+    <label class="chk"><input type="checkbox" id="p-fail"> Make the next save fail</label>
+  </div>
+</details>
+
+<script>
+(function(){
+  var TAKEN=['janedoe','patient1'];
+  var DEFAULT_USER='patient@example.com'; // the patient's email, pre-filled and editable (Vishal)
+  var S={state:'first',page:'account',user:'',since:'',flash:null,failNext:false,form:null};
+  var $=function(id){return document.getElementById(id)};
+  var body=$('newbody');
+  var EYE_ON='Show',EYE_OFF='Hide';
+
+  function today(){return new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+  var NOTES={
+    home:'My Records and the new Connect 3rd party tools are now two bordered tiles with a button, so both read as clickable. The new tile shows only until access is turned on.',
+    records:'No change. Rebuilt from today’s page so you can click through from Home.',
+    account:'My Account has a new card below Patient record access. It changes with the patient’s status.'
+  };
+
+  function syncPanel(){
+    var i,b=document.querySelectorAll('#p-pages button');
+    for(i=0;i<b.length;i++){var on=b[i].getAttribute('data-page')===S.page;b[i].classList.toggle('on',on);b[i].setAttribute('aria-pressed',on)}
+    b=document.querySelectorAll('#p-states button');
+    for(i=0;i<b.length;i++){var o=b[i].getAttribute('data-state')===S.state;b[i].classList.toggle('on',o);b[i].setAttribute('aria-pressed',o)}
+  }
+
+  function show(page){
+    S.page=page;
+    ['home','records','account'].forEach(function(p){$('page-'+p).classList.toggle('hidden',page!==p)});
+    // Home stays highlighted on My Records, as in production
+    if(page==='home'||page==='records')$('nav-home').setAttribute('aria-current','page');else $('nav-home').removeAttribute('aria-current');
+    if(page==='account')$('nav-account').setAttribute('aria-current','page');else $('nav-account').removeAttribute('aria-current');
+    syncPanel();
+    window.scrollTo(0,0);
+  }
+
+  // The CMS link is a proposed page (the CMS Interoperability and Patient Access rule); to be confirmed.
+  // v2: one plain paragraph replaces the intro line, the FHIR text and the blue note.
+  var INTRO='<p class="intro">You can let apps and websites you trust see your medical information from Vohra. To do this, create a <b>separate username and password</b> below. They are not the ones you use to sign in to this portal. '+
+            '<a href="https://www.cms.gov/initiatives/burden-reduction/overview/interoperability/policies-regulations/cms-interoperability-patient-access-final-rule-cms-9115-f" target="_blank" rel="noopener">Learn more at CMS.gov<span class="sr"> (opens in a new tab)</span></a></p>';
+  // Turned-on card: shorter version, no CMS link.
+  var INTRO_ON='<p class="intro">Access is on. Apps you connect can see your medical information. Sign in to them with the username and password you created here, not your Patient Portal login.</p>';
+
+  var CONSENT='<div class="consent-wrap field" id="f-consent"><div class="consent"><input type="checkbox" id="consent" aria-describedby="e-consent"><label for="consent"><span class="placeholder">I agree to make my medical information available to 3rd party tools that I choose to connect.</span> <a href="#" id="c-read">Read more</a></label></div><p class="err" id="e-consent"></p></div>';
+  var ERRB='<div class="msg bad" role="alert"><span><b>We could not finish this.</b> Your information was not changed. Try again.<br><span class="placeholder">Wording depends on which step failed; to confirm.</span><br>If it keeps happening, call (305) 614-3344.</span></div>';
+  function isRet(){return S.state==='returning'||(S.state==='error'&&S.draftRet)}
+
+  var RULES=[
+    ['len','8 to 32 characters',function(p){return p.length>=8&&p.length<=32}],
+    ['up','One uppercase letter',function(p){return /[A-Z]/.test(p)}],
+    ['lo','One lowercase letter',function(p){return /[a-z]/.test(p)}],
+    ['num','One number',function(p){return /[0-9]/.test(p)}],
+    ['nosp','No special characters',function(p){return /^[A-Za-z0-9]*$/.test(p)}]
+  ];
+
+  function pwField(id,label,withRules){
+    return '<div class="field" id="f-'+id+'"><label for="'+id+'">'+label+'</label>'+
+      '<div class="inputwrap"><input type="password" id="'+id+'" autocomplete="new-password" maxlength="64" aria-describedby="e-'+id+(withRules?' r-'+id:'')+'">'+
+      '<button type="button" class="toggle" data-t="'+id+'" aria-label="Show password">'+EYE_ON+'</button></div>'+
+      (withRules?'<p class="hint" id="hp-'+id+'">This is not your Patient Portal password. Do not reuse it.</p>':'')+
+      (withRules?'<ul class="rules" id="r-'+id+'">'+RULES.map(function(r){return '<li data-r="'+r[0]+'">'+r[1]+'</li>'}).join('')+'</ul>':'')+
+      '<p class="err" id="e-'+id+'"></p></div>';
+  }
+
+  function flash(){
+    if(!S.flash)return '';
+    return '<div class="msg '+S.flash.k+'" role="status"><span>'+esc(S.flash.t)+'</span><button type="button" id="fl-x" aria-label="Dismiss">&times;</button></div>';
+  }
+
+  function render(){
+    var st=S.state,h='';
+    S.pwBlur=false;
+    syncPanel();
+    if(st==='first'||st==='returning'||st==='error'||st==='taken'){
+      var ret=isRet();
+      h=flash()+INTRO+CONSENT+
+      '<div class="field" id="f-user"><label for="user">Username</label><div class="inputwrap">'+
+        '<input type="text" id="user" autocomplete="off" maxlength="64" value="'+esc(ret?(S.user||DEFAULT_USER):DEFAULT_USER)+'"'+(ret?' disabled':'')+' aria-describedby="h-user e-user">'+
+        (ret?'<span class="lock" aria-hidden="true">&#128274;</span>':'')+'</div>'+
+        '<p class="hint" id="h-user">'+(ret?'This is the username you used before. It stays the same.':'We filled in your email. You can change it, but not after you turn this on.')+'</p>'+
+        '<p class="err" id="e-user"></p></div>'+
+      pwField('pw','Password',true)+
+      pwField('pw2','Confirm password',false)+
+      (st==='error'?ERRB:'')+
+      '<div class="btns"><button class="btn" id="go" type="button" disabled>Turn on</button></div>'+
+      '<p class="missing" id="missing"></p>';
+    }else if(st==='progress'){
+      h=INTRO+'<div class="center" role="status"><div class="spin"></div><p style="margin:0;font-weight:700">Turning on access to your information. This can take a moment.</p><p class="help" style="margin-top:4px">Please keep this page open.</p></div>';
+    }else if(st==='optout'){
+      h='<div class="center" role="status"><div class="spin"></div><p style="margin:0;font-weight:700">Turning off access&hellip;</p></div>';
+    }else if(st==='enrolled'){
+      h=flash()+INTRO_ON+'<p class="status"><i aria-hidden="true">&#10003;</i>On since '+esc(S.since)+'</p>'+
+      '<div class="kv"><div class="k">Username</div><div class="v"><span id="u-show">'+esc(S.user)+'</span><button type="button" id="copy">Copy</button></div></div>'+
+      '<p class="help"><span class="placeholder">Your most recent visit information was shared.</span></p>'+
+      '<div class="btns"><button class="btn outline" id="chg" type="button">Change password</button><button class="textbtn danger" id="off" type="button">Turn off access</button></div>';
+    }else if(st==='changepw'){
+      h='<div class="kv"><div class="k">Username</div><div class="v"><span>'+esc(S.user)+'</span></div></div>'+
+      pwField('pw','New password',true)+pwField('pw2','Confirm new password',false)+
+      '<div class="msg bad hidden" id="srv" role="alert"><span>We could not finish this. Your information was not changed. Try again.</span></div>'+
+      '<div class="btns"><button class="btn" id="go" type="button" disabled>Save password</button><button class="btn outline" id="cancel" type="button">Cancel</button></div>'+
+      '<p class="missing" id="missing"></p>';
+    }
+    body.innerHTML=h;
+    if((st==='error'||st==='taken')&&S.draft){ /* keep what the patient typed after a failure */
+      if(!S.draftRet||st==='taken')$('user').value=S.draft.user;
+      $('pw').value=S.draft.pw;$('pw2').value=S.draft.pw2;$('consent').checked=true;
+    }
+    $('card-3p').classList.toggle('hidden',st==='enrolled'||st==='changepw'||st==='progress'||st==='optout');
+    wire();
+    if(S.moveFocus){S.moveFocus=false;var ft=body.querySelector(".center,.msg,.status");if(ft){ft.setAttribute("tabindex","-1");ft.focus({preventScroll:true})}}
+  }
+
+  function setErr(id,msg){
+    var f=$('f-'+id);if(!f)return;
+    f.classList.toggle('invalid',!!msg);
+    $('e-'+id).textContent=msg||'';
+  }
+
+  function validate(final){
+    var isChange=S.state==='changepw',ret=isRet();
+    var pw=$('pw').value,pw2=$('pw2').value,missing=[];
+    var ok=true;
+    // rules checklist: neutral until met; red only when more typing cannot fix it, or after the field was left
+    RULES.forEach(function(r){
+      var li=body.querySelector('[data-r="'+r[0]+'"]');if(!li)return;
+      var pass=r[2](pw);
+      var unfixable=(r[0]==='nosp')||(r[0]==='len'&&pw.length>32);
+      li.className=pw.length===0&&!S.pwBlur?'':(pass?'ok':((unfixable||S.pwBlur||final)?'bad':''));
+    });
+    var pwOk=RULES.every(function(r){return r[2](pw)});
+    if(!pwOk){ok=false;missing.push('a valid password')}
+    setErr('pw',final&&!pw?'Enter a password.':'');
+    if(pw2.length||final){
+      if(pw2!==pw){setErr('pw2','The passwords do not match.');ok=false;if(missing.indexOf('matching passwords')<0)missing.push('matching passwords')}
+      else setErr('pw2','');
+    }else if(pwOk){ok=false;missing.push('matching passwords')}
+    if(!isChange){
+      var u=$('user').value.trim();
+      if(!ret){
+        if(!u){ok=false;missing.unshift('a username');if(final)setErr('user','Enter a username.')}
+        else if(!/^[A-Za-z0-9._@+-]{4,64}$/.test(u)){ok=false;setErr('user','Use 4 to 64 letters, numbers or . _ @ + -');missing.unshift('a valid username')}
+        else if(TAKEN.indexOf(u.toLowerCase())>-1){ok=false;setErr('user','This username is already used. Please enter another one.');missing.unshift('another username')}
+        else setErr('user','');
+      }
+      if(!$('consent').checked){ok=false;missing.push('your agreement');if(final){$('f-consent').classList.add('invalid');$('e-consent').textContent='Tick the box to continue.'}}
+      else{$('f-consent').classList.remove('invalid');$('e-consent').textContent=''}
+    }
+    $('go').disabled=!ok;
+    $('missing').textContent=ok?'':'To continue, add '+missing.join(', ')+'.';
+    return ok;
+  }
+
+  function dirty(){
+    var f=['user','pw','pw2'].some(function(i){var e=$(i);return e&&!e.disabled&&e.value});
+    return f||($('consent')&&$('consent').checked);
+  }
+
+  function modal(id,on){
+    var m=$(id);m.classList.toggle('show',on);
+    if(on){var b=m.querySelector('.btn');b.focus()}
+  }
+
+  // A failure keeps the patient in place: turn-on returns to the filled form with a banner,
+  // turn-off returns to the enrolled card with a message.
+  function run(next,okState,onOk,failState,failMsg){
+    S.moveFocus=true;
+    S.state=next;render();
+    setTimeout(function(){
+      if(S.failNext){
+        S.failNext=false;$('p-fail').checked=false;
+        if(failState!=='error')S.flash={k:'bad',t:failMsg};
+        S.state=failState;render();return;
+      }
+      onOk&&onOk();S.state=okState;render();
+    },1800);
+  }
+  function startOn(){
+    var ret=isRet();
+    var nu=ret?(S.user||'patient.test'):$('user').value.trim();
+    S.draft={user:nu,pw:$('pw').value,pw2:$('pw2').value};S.draftRet=ret;
+    S.user=nu;
+    run('progress','enrolled',function(){S.since=today();S.flash={k:'ok',t:'3rd party access is on.'}},'error');
+  }
+
+  function wire(){
+    var fx=$('fl-x');if(fx)fx.onclick=function(){S.flash=null;render()};
+    var tg=body.querySelectorAll('.toggle');
+    for(var i=0;i<tg.length;i++)tg[i].onclick=function(){
+      var inp=$(this.getAttribute('data-t'));var show=inp.type==='password';
+      inp.type=show?'text':'password';this.textContent=show?EYE_OFF:EYE_ON;this.setAttribute('aria-label',show?'Hide password':'Show password');
+    };
+    var go=$('go');
+    if(go){
+      var ins=body.querySelectorAll('input');
+      for(var j=0;j<ins.length;j++){ins[j].addEventListener('input',function(){validate(false)});ins[j].addEventListener('change',function(){validate(false)})}
+      validate(false);
+      var pwEl=$('pw');if(pwEl)pwEl.addEventListener('blur',function(){if(this.value){S.pwBlur=true;validate(false)}});
+      var u=$('user');if(u&&!u.disabled)u.addEventListener('blur',function(){if(this.value.trim())validate(false)});
+      go.onclick=function(){
+        if(!validate(true))return;
+        if(S.state==='changepw'){
+          go.disabled=true;go.textContent='Saving…';
+          setTimeout(function(){
+            if(S.failNext){S.failNext=false;$('p-fail').checked=false;go.textContent='Save password';go.disabled=false;$('srv').classList.remove('hidden');return}
+            S.flash={k:'ok',t:'Your password was updated.'};S.moveFocus=true;S.state='enrolled';render();
+          },900);
+        }else if(isRet()||S.confirmedUser===$('user').value.trim()){
+          startOn();
+        }else{
+          // first time: the username is permanent, so confirm it first
+          $('u-name').textContent=$('user').value.trim();
+          modal('m-user',true);
+        }
+      };
+      var cn=$('cancel');
+      if(cn)cn.onclick=function(){if(dirty())modal('m-discard',true);else{S.state='enrolled';render()}};
+    }
+    var cr=$('c-read');if(cr)cr.onclick=function(e){e.preventDefault();modal('m-consent',true)};
+    var chg=$('chg');if(chg)chg.onclick=function(){S.flash=null;S.state='changepw';render();$('pw').focus()};
+    var off=$('off');if(off)off.onclick=function(){modal('m-off',true)};
+    var cp=$('copy');if(cp)cp.onclick=function(){this.textContent='Copied';var b=this;setTimeout(function(){b.textContent='Copy'},1200)};
+  }
+
+  // pop-ups
+  $('off-cancel').onclick=function(){modal('m-off',false);var o=$('off');o&&o.focus()};
+  $('off-ok').onclick=function(){
+    modal('m-off',false);
+    run('optout','returning',function(){S.flash={k:'ok',t:'3rd party access is off.'}},'enrolled','We could not turn off access. Nothing was changed. Try again.');
+  };
+  $('u-change').onclick=function(){modal('m-user',false);var u=$('user');u&&u.focus()};
+  $('u-ok').onclick=function(){modal('m-user',false);S.confirmedUser=$('user').value.trim();startOn()};
+  $('consent-close').onclick=function(){modal('m-consent',false);var c=$('consent');c&&c.focus()};
+  $('disc-keep').onclick=function(){modal('m-discard',false)};
+  $('disc-ok').onclick=function(){modal('m-discard',false);if(S.state==='changepw')S.state='enrolled';render()};
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Tab'){var open=document.querySelector('.modal-bg.show .modal');if(open){var fs=open.querySelectorAll('button,a[href],input');if(fs.length){var first=fs[0],last=fs[fs.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}}
+    if(e.key==='Escape'){['m-off','m-consent','m-discard','m-user'].forEach(function(id){modal(id,false)})}
+  });
+
+  // nav
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('[data-go],[data-dead]');if(!a)return;
+    e.preventDefault();
+    var g=a.getAttribute('data-go');if(!g)return;
+    show(g==='account-new'?'account':g);
+    if(g==='account-new'){var c=$('newcard');c.scrollIntoView({block:'center'})}
+  });
+
+  // panel
+  document.querySelector('.proto').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    var pg=b.getAttribute('data-page'),v=b.getAttribute('data-state');
+    if(pg){show(pg);return}
+    if(v){
+      S.flash=null;
+      if(v==='enrolled'||v==='changepw'){S.user=S.user||'patient.test';S.since=S.since||today()}
+      if(v==='error'){S.draft={user:'newuser1',pw:'Abcdef12',pw2:'Abcdef12'};S.draftRet=false}
+      if(v==='taken'){S.draft={user:'janedoe',pw:'Abcdef12',pw2:'Abcdef12'};S.draftRet=false}
+      if(v==='pwdone'){S.user=S.user||'patient.test';S.since=S.since||today();S.flash={k:'ok',t:'Your password was updated.'};S.moveFocus=true;v='enrolled'}
+      S.state=v;show('account');render();
+      if(v==='taken'){var tu=$('user');if(tu){tu.focus();tu.scrollIntoView({block:'center'})}}
+    }
+  });
+  $('p-fail').onchange=function(){S.failNext=this.checked};
+
+  show('home');render(); // opens on Home so the new tile is noticed
+})();
+</script>
+</body>
+</html>
