@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Bulk Assignment of Facilities — Prototype V4</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ap-shared.css">
+<style>
+  /* ── Page frame ── */
+  .wrap { margin: 0 30px; }
+  .page-header { padding-left: 30px; padding-right: 30px; }
+  .page-actions { display: flex; gap: 10px; align-items: flex-start; align-self: flex-start; margin-top: 10px; }
+  .staged { color: var(--text-blue-dark); }
+  .staged:empty { display: none; }
+  .page-title { margin-top: 12px; }
+  .banner-clin {
+    margin: 0 30px 14px; padding: 0; display: flex; align-items: baseline; gap: 14px; font-size: 13px; color: var(--text-blue-dark);
+  }
+  .banner-clin__name { font-family: 'Roboto Condensed', sans-serif; font-size: 18px; font-weight: 700; }
+  .banner-clin__meta { color: var(--gra-text-2); }
+  .panel { background: #fff; border-radius: 4px; box-shadow: 0 0 4px rgba(0,0,0,.18); }
+  .req-note { font-size: 12px; color: var(--gra-text-2); margin: 0 30px 10px; }
+
+  /* ── Step 3: results + selected side panel ── */
+  .s3 { margin: 0 30px; display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-areas: "list work"; gap: 14px; align-items: start; }
+  .s3 > #results { grid-area: work; }
+  .s3 > .side { grid-area: list; }
+  .side { position: sticky; top: 12px; display: flex; flex-direction: column; max-height: calc(100vh - 24px); }
+  .side__head { display: flex; align-items: baseline; gap: 10px; padding: 12px 16px 8px; border-bottom: 1px solid var(--gra-01); }
+  .side__head .h2 { font-size: 18px; }
+  .side__head .link-btn { margin-left: auto; font-size: 13px; }
+  .side__list { list-style: none; overflow-y: auto; flex: 1; min-height: 60px; }
+  .side__list li { display: flex; align-items: center; gap: 8px; padding: 7px 10px 7px 16px; border-bottom: 1px solid var(--gra-02); }
+  .side__list li:hover { background: var(--blue-ligh-14); }
+  .side__name { font-size: 13px; font-weight: 500; line-height: 1.3; }
+  .side__meta { font-size: 12px; color: var(--gra-text-1); }
+  .side__list button { margin-left: auto; flex-shrink: 0; border: none; background: none; width: 24px; height: 24px; border-radius: 12px; cursor: pointer; font-size: 17px; line-height: 1; color: var(--gra-text-2); }
+  .side__list button:hover { background: var(--blue-ligh-09); color: var(--blu); }
+  .side__empty { padding: 18px 16px; font-size: 13px; color: var(--gra-text-2); }
+  .side__foot { padding: 12px 16px; border-top: 1px solid var(--gra-01); display: flex; flex-direction: column; gap: 8px; }
+  .side__foot .btns { display: flex; gap: 10px; }
+  .side__foot .btn { flex: 1; justify-content: center; }
+  .side__foot .btn--primary { flex: 2; }
+  .fcms { font-size: 12px; color: var(--gra-text-1); font-weight: 400; }
+
+  /* ── Step 4, Option 3: list on the left, one facility at a time ── */
+  .split { margin: 0 30px; display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-areas: "list work"; gap: 14px; align-items: start; }
+  .split > .flist { grid-area: list; }
+  .split > .cards { grid-area: work; }
+  .flist { position: sticky; top: 12px; max-height: calc(100vh - 120px); display: flex; flex-direction: column; }
+  .flist__head { padding: 12px 14px 8px; border-bottom: 1px solid var(--gra-01); }
+  .flist__head .h2 { font-size: 18px; }
+  .flist ol { list-style: none; overflow-y: auto; }
+  .flist li button { display: block; width: 100%; text-align: left; border: none; border-left: 4px solid transparent; background: #fff; padding: 9px 12px; border-bottom: 1px solid var(--gra-02); cursor: pointer; font-family: inherit; }
+  .flist li button:hover { background: var(--blue-ligh-14); }
+  .flist li.cur button { background: var(--blue-ligh-11); border-left-color: var(--blu); }
+  .flist__name { display: block; font-size: 13px; font-weight: 500; color: var(--text-dark); line-height: 1.3; }
+  .flist__st { display: block; font-size: 12px; margin-top: 2px; color: var(--gra-text-2); }
+  .flist__st.ok { color: #12804a; }
+  .flist__st.need { color: #7a5200; }
+  .flist__st.bad { color: var(--red-text); font-weight: 500; }
+  .split .cards { margin: 0; }
+  .navrow { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+  .navrow span { font-size: 13px; color: var(--gra-text-2); }
+
+
+  /* ── Step 3: search + results ── */
+  .filters { margin: 0; box-shadow: none; border-radius: 4px 4px 0 0; padding: 16px 24px 12px; align-items: flex-end; flex-wrap: wrap; }
+  .filters .input, .filters .select { width: 200px; }
+  .filters .select { width: 170px; }
+  .res-bar { display: flex; align-items: center; gap: 14px; padding: 10px 24px; border-bottom: 1px solid var(--gra-01); font-size: 13px; color: var(--gra-text-2); }
+  .res-bar b { color: var(--text-dark); }
+  .res-bar .spacer { margin-left: auto; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.t--fixed { table-layout: fixed; }
+  table.t--fixed col:nth-child(1) { width: 56px; } table.t--fixed col:nth-child(3) { width: 180px; } table.t--fixed col:nth-child(4) { width: 90px; } table.t--fixed col:nth-child(5) { width: 120px; } table.t--fixed col:nth-child(6) { width: 64px; } table.t--fixed col:nth-child(7) { width: 170px; } table.t--fixed col:nth-child(8) { width: 120px; }
+  @media (max-width: 1399px) {
+    table.t--fixed col:nth-child(3) { width: 130px; } table.t--fixed col:nth-child(4) { width: 70px; } table.t--fixed col:nth-child(5) { width: 100px; } table.t--fixed col:nth-child(6) { width: 52px; } table.t--fixed col:nth-child(7) { width: 130px; } table.t--fixed col:nth-child(8) { width: 90px; }
+    .filters .input { width: 200px; } .filters .select { width: 150px; }
+  }
+  table.t th { text-align: left; font-size: 12px; font-weight: 700; color: var(--gra-text-1); text-transform: uppercase; letter-spacing: .4px; padding: 9px 10px; border-bottom: 1px solid var(--gra-01); background: #fff; position: sticky; top: 0; z-index: 1; }
+  table.t td { padding: 9px 10px; border-bottom: 1px solid var(--gra-02); vertical-align: middle; }
+  table.t tr.row { cursor: pointer; }
+  table.t tr.row:hover td { background: var(--blue-ligh-14); }
+  table.t tr.row.sel td { background: var(--blue-ligh-11); }
+  table.t tr.row.dis { cursor: default; }
+  table.t tr.row.dis td { color: var(--gra-text-1); background: #fff; }
+  table.t td.c-chk, table.t th.c-chk { padding-left: 24px; padding-right: 0; }
+  table.t--fixed th:last-child, table.t--fixed td:last-child { padding-right: 24px; }
+  input[type=checkbox], input[type=radio] { accent-color: var(--blu); width: 16px; height: 16px; cursor: pointer; }
+  input:disabled { cursor: not-allowed; }
+  .fname { font-weight: 500; color: var(--text-dark); }
+  .tag--assigned { background: var(--gra-02); color: var(--gra-text-2); margin-left: 8px; }
+  .muted { color: var(--gra-text-1); }
+  .empty { padding: 36px 16px; text-align: center; color: var(--gra-text-2); }
+  .empty b { display: block; font-family: 'Roboto Condensed', sans-serif; font-size: 18px; color: var(--text-dark); margin-bottom: 4px; }
+  #app { display: flex; flex-direction: column; min-height: 100vh; padding-bottom: 0; }
+  #app > :nth-last-child(2):not(.bar) { margin-bottom: 32px; }
+  #app > .bar { margin-top: auto; }
+  #app > .bar + .ap-footer { margin-top: 0; }
+  .s3, .split { margin-bottom: 24px; }
+  #app > .ap-footer { margin-top: auto; }
+  .scroll { min-height: 260px; }
+
+  /* ── Sticky bars (selection tray / submit bar) ── */
+  .bar { position: sticky; bottom: 0; z-index: 30; margin: 14px 0 0; background: #fff; border-top: 1px solid var(--blue-ligh-08); box-shadow: 0 -3px 10px rgba(1,67,120,.12); padding: 10px 30px; display: flex; align-items: center; gap: 14px; }
+  .bar__main { flex: 1; min-width: 0; }
+  .bar__title { font-family: 'Roboto Condensed', sans-serif; font-size: 15px; font-weight: 700; }
+  .bar__hint { font-size: 12px; color: var(--gra-text-2); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; max-height: 58px; overflow-y: auto; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; background: var(--blue-ligh-11); border: 1px solid var(--blue-ligh-08); color: var(--text-blue-dark); border-radius: 12px; padding: 2px 4px 2px 10px; font-size: 12px; }
+  .chip button { border: none; background: none; width: 18px; height: 18px; border-radius: 9px; cursor: pointer; font-size: 15px; line-height: 1; color: var(--gra-text-2); }
+  .chip button:hover { background: var(--blue-ligh-09); color: var(--blu); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn:disabled:hover { background: var(--blu); }
+
+  /* ── Step 4: form fields ── */
+  .h2 { font-family: 'Roboto Condensed', sans-serif; font-size: 19px; font-weight: 700; color: var(--blu); }
+
+  .fld { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .fld legend, .fld > label { white-space: nowrap; }
+  .fld legend, .fld > label, .lbl { font-size: 12px; font-weight: 700; color: var(--text-label); padding: 0; }
+  .opt { font-weight: 400; color: var(--gra-text-2); }
+  fieldset { border: none; padding: 0; margin: 0; min-width: 0; }
+  .radios { display: flex; gap: 12px; align-items: center; height: 34px; }
+  .radios label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+  .radios label.off { color: var(--gra-text-1); cursor: not-allowed; }
+  .fld .input { width: 100%; }
+  textarea.input { height: 34px; padding: 7px 10px; resize: vertical; min-height: 34px; font-family: 'Roboto', sans-serif; }
+  .cnt { font-size: 12px; color: var(--gra-text-1); text-align: right; }
+
+  /* ── Step 4: facility cards ── */
+  .cards { margin: 0 30px; display: flex; flex-direction: column; gap: 14px; }
+  .fac__head { display: flex; align-items: center; gap: 12px; padding: 11px 18px; background: var(--blu); color: #fff; border-radius: 4px 4px 0 0; }
+  .fac__name { font-family: 'Roboto Condensed', sans-serif; font-size: 17px; font-weight: 700; }
+  .fac__meta { font-size: 12px; color: var(--blue-ligh-09); }
+  .fac__acts { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .hbtn { height: 28px; padding: 0 12px; border: 1px solid rgba(255,255,255,.7); background: transparent; color: #fff; border-radius: 4px; font-family: "Roboto Condensed", sans-serif; font-size: 12px; cursor: pointer; }
+  .hbtn[data-tip] { position: relative; }
+  .hbtn[data-tip]::after { content: attr(data-tip); position: absolute; top: 125%; right: 0; background: #3a3a3a; color: #fff; font-family: "Roboto", sans-serif; font-size: 12px; white-space: nowrap; padding: 5px 10px; border-radius: 4px; opacity: 0; pointer-events: none; z-index: 20; }
+  .hbtn[data-tip]:hover::after, .hbtn[data-tip]:focus::after { opacity: 1; }
+  .hbtn:hover { background: rgba(255,255,255,.15); border-color: #fff; }
+  .hbtn[aria-disabled="true"] { color: rgba(255,255,255,.6); border-color: rgba(255,255,255,.4); cursor: not-allowed; }
+  .hbtn[aria-disabled="true"]:hover { background: transparent; border-color: rgba(255,255,255,.4); }
+  .fac__acts .link-btn { color: #fff; font-family: "Roboto", sans-serif; font-size: 12px; font-weight: 400; text-decoration: underline; }
+  .fac__acts .link-btn:hover { background: rgba(255,255,255,.15); }
+  .fac__acts .link-btn[aria-disabled="true"] { opacity: .65; cursor: not-allowed; }
+  .fac__acts .link-btn[aria-disabled="true"]:hover { background: none; }
+  .fac__acts .info { color: #fff; margin-left: -8px; }
+  .fac__acts .copyok { font-size: 12px; }
+  .radios .info { margin-left: -10px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .fac__body { display: grid; grid-template-columns: minmax(570px, 1fr) minmax(430px, 45%); gap: 0; }
+  .fac__form .fld { justify-content: flex-end; }
+  .fac__form .fld > label, .fac__form .fld legend { white-space: normal; }
+  @media (max-width: 1439px) { .fac__body { grid-template-columns: minmax(0, 1fr); } .fac__clin { border-left: none; border-top: 1px solid var(--gra-02); border-radius: 0; } }
+  .fac__form { padding: 14px 18px; display: grid; grid-template-columns: 185px repeat(2, minmax(160px, 240px)); gap: 12px 14px; align-content: start; }
+  .fac__form .span3 { grid-column: 1 / -1; }
+  .fac__form input[type=date] { max-width: none; }
+  .fac__form .fld.span3 { max-width: none; }
+  .fac__clin { padding: 14px 18px; border-left: 1px solid var(--gra-02); background: var(--blue-ligh-14); border-radius: 0; }
+  .fac__clin h4 { font-family: 'Roboto Condensed', sans-serif; font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 6px; }
+  table.ct { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff; border: 1px solid var(--gra-01); }
+  table.ct th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; color: var(--gra-text-1); padding: 6px 8px; border-bottom: 1px solid var(--gra-01); }
+  table.ct td { padding: 6px 8px; border-bottom: 1px solid var(--gra-02); vertical-align: middle; }
+  table.ct tr:last-child td { border-bottom: none; }
+  table.ct td.act, table.ct th.act { text-align: right; white-space: nowrap; }
+  table.ct tr.gone td { background: #f7f9fb; color: var(--gra-text-1); }
+  table.ct tr.gone .cn { text-decoration: line-through; }
+  .why { font-size: 12px; color: var(--gra-text-2); }
+  .btn--tiny { height: 24px; padding: 0 9px; font-size: 12px; }
+  .btn--text-danger { height: 24px; padding: 0 9px; border: 1px solid color-mix(in srgb, var(--red-text) 40%, #fff); background: #fff; border-radius: 4px; font-family: "Roboto Condensed", sans-serif; font-size: 12px; font-weight: 600; color: var(--red-text); cursor: pointer; }
+  .btn--text-danger:hover { border-color: var(--red-text); background: #fff; }
+  .no-clin { font-size: 12.5px; color: var(--gra-text-2); background: #fff; border: 1px dashed var(--gra-01); padding: 10px; border-radius: 3px; }
+  .hint { font-size: 12px; color: var(--gra-text-2); line-height: 1.4; }
+  .err { font-size: 12px; color: var(--red-text); display: flex; gap: 4px; align-items: flex-start; }
+  .err::before { content: "!"; flex-shrink: 0; width: 13px; height: 13px; border-radius: 50%; background: var(--red-text); color: #fff; font-size: 10px; font-weight: 700; text-align: center; line-height: 13px; margin-top: 1px; }
+  .input.bad { border-color: var(--red-text); background: var(--red-soft); }
+  .diff { font-size: 10px; font-weight: 700; font-family: 'Roboto Condensed', sans-serif; color: #7a5200; background: #fff1d0; border-radius: 3px; padding: 0 5px; margin-left: 6px; text-transform: none; }
+  .fac--fail .fac__head { background: #9d2020; }
+  .fac--saved { background: #fff; display: flex; align-items: center; gap: 12px; padding: 10px 18px; border-left: 4px solid var(--green); font-size: 13px; }
+  .fac--saved b { font-family: 'Roboto Condensed', sans-serif; font-size: 15px; }
+  .failmsg { grid-column: 1 / -1; background: var(--red-soft); border: 1px solid #f3b9b9; color: var(--red-text); padding: 8px 12px; font-size: 12.5px; border-radius: 3px; }
+  .alert { margin: 0 30px 14px; padding: 12px 16px; border-radius: 4px; font-size: 13px; }
+  .alert h3 { font-family: 'Roboto Condensed', sans-serif; font-size: 17px; margin-bottom: 4px; }
+  .alert--err { background: var(--red-soft); border: 1px solid #f3b9b9; color: var(--text-dark); }
+  .alert--err h3 { color: var(--red-text); }
+  .alert--err a { color: var(--red-text); }
+  .alert--ok { background: #e6f9ee; border: 1px solid #a8e3c2; }
+  .alert--ok h3 { color: #12804a; }
+  .alert--warn { background: #fff8e6; border: 1px solid #f0d78a; }
+  .alert ul { margin: 4px 0 0 18px; }
+  .alert:focus { outline: 2px solid var(--blu); }
+
+  /* (i) pending-visits tooltip */
+  .info { position: relative; display: inline-flex; vertical-align: -2px; margin-left: 5px; color: var(--blu); cursor: help; }
+  .info svg { width: 14px; height: 14px; }
+  .info::after { content: attr(data-tip); position: absolute; bottom: 125%; left: 50%; transform: translateX(-50%); background: #3a3a3a; color: #fff; font-size: 12px; white-space: nowrap; padding: 5px 10px; border-radius: 4px; opacity: 0; pointer-events: none; z-index: 40; transition: opacity .12s; }
+  .info:hover::after, .info:focus::after { opacity: 1; }
+  .info:focus { outline: 2px solid var(--blu); border-radius: 50%; }
+
+  /* ── Done ── */
+  .done-table { margin: 0 30px; }
+
+  /* ── Prototype panel (demo only) ── */
+  .proto-btn { position: fixed; right: 16px; bottom: 118px; z-index: 70; background: #2f3c48; color: #fff; border: none; border-radius: 18px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,.3); }
+  .proto { position: fixed; right: 16px; bottom: 158px; z-index: 70; width: 300px; background: #fff; border: 1px solid #2f3c48; border-radius: 6px; box-shadow: 0 8px 28px rgba(0,0,0,.3); display: none; max-height: calc(100vh - 180px); overflow-y: auto; }
+  .proto.open { display: block; }
+  .proto__head { background: #2f3c48; color: #fff; padding: 8px 12px; font-size: 12px; font-weight: 700; }
+  .proto__sec { padding: 8px 12px 4px; font-size: 11px; font-weight: 700; color: var(--gra-text-2); text-transform: uppercase; letter-spacing: .4px; }
+  .proto button.sc { display: block; width: 100%; text-align: left; border: none; background: none; padding: 6px 12px; font-size: 12.5px; cursor: pointer; color: var(--text-dark); }
+  .proto button.sc:hover { background: var(--blue-ligh-11); }
+  .proto button.sc small { display: block; color: var(--gra-text-1); font-size: 11px; }
+  .proto__foot { padding: 8px 12px; border-top: 1px solid var(--gra-01); font-size: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .proto__foot label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .proto__note { font-size: 11px; color: var(--gra-text-1); padding: 0 12px 8px; }
+
+  .pchg { display: flex; align-items: center; gap: 10px; font-size: 14px; margin-bottom: 8px; }
+  .pchg .pill { border: 1px solid var(--gra-01); border-radius: 12px; padding: 3px 12px; background: #fff; }
+  .pchg .pill--new { border-color: var(--blu); background: var(--blue-ligh-11); color: var(--text-blue-dark); font-weight: 700; }
+  .pchg .arrow { color: var(--gra-text-2); }
+  .pos-new { color: var(--text-blue-dark); font-weight: 700; }
+  .pos-old { color: var(--gra-text-1); text-decoration: line-through; margin-right: 4px; font-weight: 400; }
+  table.ct tr.chg td { background: var(--blue-ligh-14); }
+  .actwrap { display: inline-flex; gap: 6px; justify-content: flex-end; }
+  .btn--tiny:disabled, .btn--tiny[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+  .btn--tiny[aria-disabled="true"]:hover { background: #fff; }
+  .modal { width: 480px; }
+  .toast--act { display: flex; align-items: center; gap: 16px; }
+  .toast--act.show { pointer-events: auto; }
+  .toast--act button { background: none; border: none; color: #fff; font-weight: 700; font-size: 13px; text-decoration: underline; cursor: pointer; font-family: inherit; }
+  .modal--wide { width: 560px; }
+  .rev { padding: 8px 0; border-bottom: 1px solid var(--gra-02); }
+  .rev:last-child { border-bottom: none; }
+  .rev__com { font-size: 12px; color: var(--gra-text-2); margin-top: 2px; }
+  .rev__fac { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+  .rev ul { list-style: none; font-size: 13px; display: flex; flex-direction: column; gap: 3px; }
+  .legend { margin-top: 10px; font-size: 12px; color: var(--gra-text-2); display: flex; align-items: center; justify-content: end; gap: 6px; }
+  .modal__body { padding: 14px 22px 8px; }
+  .modal .select { width: 100%; }
+  .modal__foot { justify-content: flex-end; }
+  .modal__foot .btn:first-child { margin-right: 0; }
+
+  /* ── V4: Steps 1 and 2 (Clinician Profile, as today) ── */
+  .psearch { margin: 0 30px 14px; padding: 16px 24px; display: flex; align-items: flex-end; gap: 40px; }
+  .psearch__t { font-family: 'Roboto Condensed', sans-serif; font-size: 19px; font-weight: 700; color: var(--blu); padding-bottom: 6px; min-width: 150px; }
+  .psearch .select { width: 250px; }
+  .psearch__btns { display: flex; gap: 10px; }
+  .pinfo { margin: 0 30px 14px; padding: 14px 24px; display: grid; grid-template-columns: 1.3fr 1fr 2fr 1fr 1fr 1fr; gap: 16px; align-items: start; }
+  .pinfo__v { font-size: 13px; font-weight: 500; color: var(--text-dark); }
+  .pinfo__v--name { font-family: 'Roboto Condensed', sans-serif; font-size: 18px; font-weight: 700; color: var(--blu); }
+  .pinfo__l { font-size: 12px; color: var(--gra-text-1); margin-top: 2px; }
+  .psec { margin: 0 30px 14px; padding: 0; overflow: hidden; }
+  .psec__bar { display: flex; align-items: center; gap: 10px; background: var(--blu); color: #fff; padding: 10px 18px; }
+  .psec__bar h2 { font-family: 'Roboto Condensed', sans-serif; font-size: 17px; font-weight: 700; margin-right: auto; }
+  .psec table.t td:first-child, .psec table.t th:first-child { padding-left: 18px; }
+  .psec table.t td:last-child, .psec table.t th:last-child { padding-right: 18px; }
+  .psec table.t th { position: static; }
+  .psec table.t td.c-chk, .psec table.t th.c-chk { padding-left: 18px; width: 44px; }
+  .hbtn--fill { background: #fff; color: var(--blu); border-color: #fff; font-weight: 600; }
+  .hbtn--fill:hover { background: var(--blue-ligh-11); border-color: #fff; }
+  .hbtn--icon { width: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+  .psec__foot { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px; font-size: 12px; color: var(--gra-text-2); }
+  .pager { display: flex; gap: 4px; }
+  .pager span { min-width: 28px; height: 26px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--gra-01); border-radius: 3px; color: var(--blu); }
+  .pager span.on { background: var(--blu); border-color: var(--blu); color: #fff; }
+  .perpage { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px 0; font-size: 12px; color: var(--gra-text-2); }
+  .perpage .select { min-width: 64px; height: 28px; }
+  .tdwrap { white-space: normal; }
+
+  /* ── V4: Step 4 view toggle and trash icon ── */
+  .vtoggle { display: inline-flex; align-items: center; gap: 10px; align-self: flex-end; font-size: 12px; color: var(--gra-text-2); }
+  .vtoggle__g { display: inline-flex; }
+  .vtoggle__b { height: 30px; padding: 0 14px; border: 1px solid var(--blue-ligh-08); background: #fff; color: var(--text-blue-dark); font-family: "Roboto Condensed", sans-serif; font-size: 13px; cursor: pointer; }
+  .vtoggle__b:first-child { border-radius: 4px 0 0 4px; }
+  .vtoggle__b:last-child { border-radius: 0 4px 4px 0; border-left: none; }
+  .vtoggle__b:hover:not(.on) { background: var(--blue-ligh-11); }
+  .vtoggle__b.on { background: var(--blu); border-color: var(--blu); color: #fff; }
+  .fac { scroll-margin-top: 12px; }
+  /* selected card (All facilities view): darker banner, navy ring and a light-blue halo, so it stands out at a glance */
+  .fac--cur { box-shadow: 0 0 0 3px var(--text-blue-dark), 0 0 0 8px var(--blue-ligh-08), 0 8px 20px rgba(1,67,120,.22); }
+  .fac--cur .fac__head { background: var(--text-blue-dark); }
+  .fac--fail.fac--cur .fac__head { background: #9d2020; }
+
+  /* ── V4 audit fixes ── */
+  /* clinician strip: value over label, same pattern as the Clinician Profile (Step 2) */
+  .banner-clin { margin: 0 30px 14px; padding: 12px 24px; display: flex; align-items: flex-start; gap: 56px; background: #fff; border-radius: 4px; box-shadow: 0 0 4px rgba(0,0,0,.18); }
+  .banner-clin__v { font-size: 13px; font-weight: 500; color: var(--text-dark); line-height: 22px; }
+  .banner-clin__l { font-size: 12px; color: var(--gra-text-1); margin-top: 2px; }
+  /* list panel: progress and view toggle live with the list */
+  .flist__prog { margin-top: 8px; font-size: 13px; color: var(--gra-text-2); }
+  .flist__prog.done { color: #12804a; }
+  .meter { height: 4px; border-radius: 2px; background: var(--gra-02); margin-top: 6px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--blu); border-radius: 2px; }
+  .flist__prog.done .meter i { background: #12804a; }
+  .vtoggle { display: flex; width: 100%; align-self: auto; margin-top: 12px; }
+  .vtoggle__g { display: flex; width: 100%; }
+  .vtoggle__b { flex: 1; }
+  .flist__chg { display: block; font-size: 12px; margin-top: 1px; color: var(--text-blue-dark); }
+  /* status pill in the card banner */
+  /* banner columns: name | status | actions, so every status pill starts at the same place and can be scanned down the page */
+  .fac__head { display: grid; grid-template-columns: minmax(0, 1fr) 250px 230px; gap: 12px; align-items: center; }
+  .fac__head .fac__acts { margin-left: 0; justify-content: flex-end; }
+  .fac__head .spill { justify-self: start; max-width: 100%; white-space: normal; line-height: 1.3; }
+  .spill { font-size: 12px; font-weight: 500; padding: 2px 10px; border-radius: 12px; white-space: nowrap; }
+  .spill--ok { background: #e6f9ee; color: #12804a; }
+  .spill--need { background: #fff1d0; color: #7a5200; }
+  .spill--bad { background: var(--red-soft); color: var(--red-text); }
+  /* previous / next inside the card */
+  .fac__foot { display: flex; align-items: center; gap: 12px; padding: 10px 18px; border-top: 1px solid var(--gra-02); font-size: 13px; color: var(--gra-text-2); }
+  .fac__foot .grow { margin-left: auto; }
+  /* disabled banner button: readable, dashed so it still reads as unavailable */
+  .hbtn[aria-disabled="true"] { color: rgba(255,255,255,.85); border-color: rgba(255,255,255,.5); border-style: dashed; }
+  .hbtn[aria-disabled="true"]:hover { border-color: rgba(255,255,255,.5); }
+  table.ct td:first-child { min-width: 150px; }
+  /* just assigned (profile) */
+  tr.just td { background: var(--blue-ligh-14); }
+  .tag--just { margin-left: 8px; background: #e6f9ee; color: #12804a; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<button class="proto-btn" id="protoBtn" aria-expanded="false">Prototype</button>
+<div class="proto" id="proto">
+  <div class="proto__head">Prototype controls · not part of the design</div>
+  <div class="proto__sec">Steps 1 and 2 · As today</div>
+  <button class="sc" data-sc="s1">Step 1 · Search clinician<small>Pick a clinician, then Search</small></button>
+  <button class="sc" data-sc="s2">Step 2 · Clinician profile<small>Assign New Facility starts Step 3</small></button>
+  <div class="proto__sec">Step 3 · Select facilities</div>
+  <button class="sc" data-sc="s3">Start of the flow<small>Empty selection, all facilities listed</small></button>
+  <button class="sc" data-sc="corp">Corporate name + state + clinician<small>Keystone Senior Care, PA, Ruiz</small></button>
+  <button class="sc" data-sc="s3none">Search with no results<small>Shows the empty state</small></button>
+  <div class="proto__sec">Step 4 · Manage the assignment</div>
+  <button class="sc" data-sc="allcards">All facilities view<small>Every facility card on one page</small></button>
+  <button class="sc" data-sc="mixed">Mixed facilities<small>Primary taken, none, secondary only</small></button>
+  <button class="sc" data-sc="noprimary">No Primary assigned<small>Secondary is allowed, Primary not forced</small></button>
+  <button class="sc" data-sc="primarytaken">Primary already assigned<small>Primary is disabled, with the reason</small></button>
+  <button class="sc" data-sc="secondaryonly">Secondary clinicians only<small>Several secondaries, no Primary</small></button>
+  <button class="sc" data-sc="copyvalues">Apply values to all facilities<small>Primary and start date entered on the first facility; the applied line is shown</small></button>
+  <button class="sc" data-sc="review">Review before Submit<small>Deassign and position change staged; Submit opens the review pop-up</small></button>
+  <button class="sc" data-sc="deassign">Primary deassigned<small>Primary enabled after Deassign</small></button>
+  <button class="sc" data-sc="poschange">Position changes<small>Primary to Secondary and Secondary to Primary, staged</small></button>
+  <button class="sc" data-sc="errors">Submit with errors<small>Error summary and inline messages</small></button>
+  <button class="sc" data-sc="partial">Partial failure on Submit<small>Some save, some stay on the page</small></button>
+  <div class="proto__foot">
+    <label><input type="checkbox" id="failMode"> Next Submit: 2 facilities fail</label>
+    <button class="btn btn--sm" id="resetAll">Reset prototype</button>
+  </div>
+  <div class="proto__note">Scenarios jump to the step with the facilities already set up.</div>
+</div>
+
+<div class="modal-scrim" id="scrim">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal__head">
+      <div>
+        <div class="modal__title" id="mTitle">Deassign clinician</div>
+        <div class="modal__desc" id="mDesc"></div>
+      </div>
+      <button class="modal__close" id="mClose" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal__body">
+      <div class="fld">
+        <label for="mReason">Reason for deassignment</label>
+        <select class="select" id="mReason">
+          <option value="">Select a reason</option>
+          <option>Fired by Facility</option><option>Fired by Vohra</option><option>Logistics</option>
+          <option>Relocation</option><option>Resigned</option><option>My Mistake</option>
+        </select>
+        <div class="hint" id="mHint">Select a reason to continue.</div>
+      </div>
+    </div>
+    <div class="modal__foot">
+      <button class="btn" id="mCancel">Keep assigned</button>
+      <button class="btn btn--primary" id="mOk" disabled>Deassign</button>
+    </div>
+  </div>
+</div>
+<div class="modal-scrim" id="scrim2">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+    <div class="modal__head">
+      <div>
+        <div class="modal__title" id="pTitle">Change position</div>
+        <div class="modal__desc" id="pDesc"></div>
+      </div>
+      <button class="modal__close" id="pClose" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal__body">
+      <div class="pchg" id="pChg"></div>
+      <div class="hint" id="pNote"></div>
+    </div>
+    <div class="modal__foot">
+      <button class="btn" id="pCancel">Cancel</button>
+      <button class="btn btn--primary" id="pOk">Change position</button>
+    </div>
+  </div>
+</div>
+<div class="modal-scrim" id="scrim3">
+  <div class="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="rTitle">
+    <div class="modal__head">
+      <div>
+        <div class="modal__title" id="rTitle">Review this assignment</div>
+        <div class="modal__desc" id="rDesc"></div>
+      </div>
+      <button class="modal__close" id="rClose" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal__body" id="rBody"></div>
+    <div class="modal__foot">
+      <button class="btn" id="rCancel">Keep editing</button>
+      <button class="btn btn--primary" id="rOk">Confirm and assign</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="toast toast--act" id="undotoast" role="status"><span id="undoMsg"></span><button id="undoBtn">Undo</button></div>
+
+<script>
+/* ═══════════ Data (placeholder, not real clinicians or facilities) ═══════════ */
+const TODAY = '2026-12-03';
+const ME = 'Blom DO,Aaron';
+const C = (name, pos, pend = 0) => ({ name, pos, pend });
+const FAC = [
+  { id: 1,  name: 'ALF-Victorian Manor Assisted Living Facility', cms: '', type: 'ALF', city: 'Hollywood', st: 'FL', clin: [C('Eyma-Heywood MD,Valerie', 'Secondary')] },
+  { id: 2,  name: 'Ambler Extended Care Center', cms: 'Ambler Extended Care Center', type: 'SNF', city: 'Ambler', st: 'PA', clin: [C('Patel NP,Rohan', 'Primary', 2), C('Jha,Amit_J', 'Secondary')] },
+  { id: 3,  name: 'Bryn Mawr Extended Care', cms: '', type: 'SNF', city: 'Bryn Mawr', st: 'PA', clin: [C('Okafor DO,Ben', 'Primary')] },
+  { id: 4,  name: 'Cadia Healthcare', cms: '', type: 'LTAC', city: 'East', st: 'AK', clin: [] },
+  { id: 5,  name: 'Cedar Haven', cms: 'Cedar Haven Nursing', type: 'SNF', city: 'Lebanon', st: 'PA', clin: [C('Chen PA,David', 'Primary', 1), C('Ruiz NP,Marta', 'Secondary'), C('Smith MD,Laura', 'Secondary', 3)] },
+  { id: 6,  name: 'Chestnut Nursing and Rehabilitation Center', cms: '', type: 'SNF', city: 'Philadelphia', st: 'PA', clin: [C('Ruiz NP,Marta', 'Secondary'), C('Fulginiti,Test John', 'Secondary')] },
+  { id: 7,  name: 'Colonial Manor Nursing Center', cms: '', type: 'SNF', city: 'Cleburne', st: 'TX', clin: [] },
+  { id: 8,  name: 'Cornwall Manor', cms: 'Cornwall Manor', type: 'SNF', city: 'Cornwall', st: 'PA', clin: [C('Smith MD,Laura', 'Primary')] },
+  { id: 9,  name: 'Florida Living Nursing Center', cms: '', type: 'SNF', city: 'Apopka', st: 'FL', clin: [C('Okafor DO,Ben', 'Primary', 1), C('PrajapatiBabu,Babu', 'Secondary'), C(ME, 'Secondary')], mine: true },
+  { id: 10, name: 'Glades West Rehabilitation Care', cms: '', type: 'SNF', city: 'Miami', st: 'FL', clin: [C('Patel NP,Rohan', 'Secondary', 2)] },
+  { id: 11, name: 'Harbor View at Doylestown', cms: '', type: 'SNF', city: 'Doylestown', st: 'PA', clin: [] },
+  { id: 12, name: 'Hialeah Shores Nursing and Rehab Center', cms: '', type: 'SNF', city: 'Miami', st: 'FL', clin: [C('Eyma-Heywood MD,Valerie', 'Primary'), C(ME, 'Secondary')], mine: true },
+  { id: 13, name: 'Lehigh Valley Home Visits', cms: '', type: 'HOMEVISIT', city: 'Allentown', st: 'PA', clin: [C('Chen PA,David', 'Primary'), C(ME, 'Secondary')], mine: true },
+  { id: 14, name: 'Lifequest Nursing Center', cms: '', type: 'SNF', city: 'Richlandtown', st: 'PA', clin: [C(ME, 'Secondary'), C('Jha,Amit_J', 'Secondary')], mine: true },
+  { id: 15, name: 'Lima Estates', cms: '', type: 'SNF', city: 'Lima', st: 'PA', clin: [] },
+  { id: 16, name: 'Miami Shores Nursing & Rehab', cms: '', type: 'SNF', city: 'Miami', st: 'FL', clin: [C('Ruiz NP,Marta', 'Primary', 2)] },
+  { id: 17, name: 'Mt Vernon Place Care Center', cms: '', type: 'SNF', city: 'Mt Vernon', st: 'MO', clin: [] },
+  { id: 18, name: 'Oak Hill Care Center', cms: '', type: 'SNF', city: 'Jones', st: 'OK', clin: [C(ME, 'Secondary'), C('Smith MD,Laura', 'Secondary')], mine: true },
+  { id: 19, name: 'The Pines at Philadelphia Rehabilitation and Healthcare Center', cms: '', type: 'SNF', city: 'Philadelphia', st: 'PA', clin: [C('Fulginiti,Test John', 'Primary')] },
+  { id: 20, name: 'Redwood', cms: '', type: 'ALF', city: 'Area', st: 'AK', clin: [C(ME, 'Primary', 1)], mine: true },
+  { id: 21, name: 'Southampton Estates', cms: '', type: 'SNF', city: 'Southampton', st: 'PA', clin: [C(ME, 'Secondary')], mine: true },
+  { id: 22, name: 'Wesley Village', cms: '', type: 'SNF', city: 'Pittston', st: 'PA', clin: [C('Okafor DO,Ben', 'Primary'), C(ME, 'Secondary')], mine: true },
+  { id: 23, name: 'Ridgewater at Waterman Village', cms: '', type: 'ALF', city: 'Mount Dora', st: 'FL', clin: [] },
+];
+const STATES = [...new Set(FAC.map(f => f.st))].sort();
+/* Corporate names are invented for the demo (a facility can have none) */
+const CORP = { 1: 'Gulf Coast Living', 2: 'Keystone Senior Care', 3: 'Keystone Senior Care', 4: 'Northern Lights Health', 5: 'Keystone Senior Care', 6: 'Keystone Senior Care', 7: 'Sunbelt Health Partners', 9: 'Gulf Coast Living', 10: 'Gulf Coast Living', 11: 'Keystone Senior Care', 12: 'Gulf Coast Living', 13: 'Keystone Senior Care', 14: 'Keystone Senior Care', 16: 'Gulf Coast Living', 17: 'Sunbelt Health Partners', 18: 'Sunbelt Health Partners', 19: 'Keystone Senior Care', 21: 'Keystone Senior Care', 22: 'Keystone Senior Care', 23: 'Gulf Coast Living' };
+FAC.forEach(f => { f.corp = CORP[f.id] || ''; });
+const CORPS = [...new Set(FAC.map(f => f.corp).filter(Boolean))].sort();
+const CLINS = [ME, 'Chen PA,David', 'Okafor DO,Ben', 'Ruiz NP,Marta'];
+/* A successful Submit changes the demo data (the facilities appear on the Clinician Profile and are "Already assigned" in Step 3). "Reset prototype" and the scenarios put it back. */
+const FAC0 = JSON.stringify(FAC), JUST = new Set();
+function resetData() { FAC.splice(0, FAC.length, ...JSON.parse(FAC0)); JUST.clear(); }
+function commit(ids) {
+  ids.forEach(id => { const f = byId(id), r = S.rows[id];
+    f.clin = f.clin.filter(c => !r.de[c.name]); f.clin.forEach(c => { if (r.ch[c.name]) c.pos = r.ch[c.name]; });
+    f.clin.push(C(ME, r.pos)); f.mine = true; JUST.add(id); });
+}
+const byId = id => FAC.find(f => f.id === id);
+
+/* ═══════════ State ═══════════ */
+let S;
+function reset(keepFail) {
+  S = { view: 'search', layout: (S && S.layout) || 'one', clin: '', sel: new Set(), filt: { name: '', corp: '', st: '', phys: '' }, rows: {},
+        applied: null, copied: null, showErrors: false, failMode: keepFail ? S.failMode : false, notice: null };
+}
+reset();
+const row = id => S.rows[id] || (S.rows[id] = { pos: '', start: '', end: '', comments: '', de: {}, ch: {}, status: 'open', err: '' });
+
+/* ═══════════ Helpers ═══════════ */
+const $ = s => document.querySelector(s);
+const dn = s => String(s).replace(/,(?=\S)/g, ', ');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const fmt = iso => iso ? `${iso.slice(5, 7)}/${iso.slice(8)}/${iso.slice(0, 4)}` : '—';
+const pendLabel = n => n === 0 ? 'No Pending Visits' : plural(n, 'Pending Visit');
+const INFO = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="7.2" y="7" width="1.6" height="5" fill="currentColor"/><circle cx="8" cy="4.8" r="1" fill="currentColor"/></svg>';
+const info = n => `<span class="info" tabindex="0" role="img" aria-label="${pendLabel(n)}" data-tip="${pendLabel(n)}">${INFO}</span>`;
+const tip = t => `<span class="info" tabindex="0" role="img" aria-label="${esc(t)}" data-tip="${esc(t)}">${INFO}</span>`;
+/* position of a listed clinician after the staged changes: deassigned = none, changed = the new position */
+const effPos = (f, c) => row(f.id).de[c.name] ? null : (row(f.id).ch[c.name] || c.pos);
+const holder = f => f.clin.find(c => effPos(f, c) === 'Primary');
+/* why a Secondary clinician can't be moved to Primary right now ('' when allowed) */
+const promoteBlock = f => { const h = holder(f); return h ? 'Primary is taken.' : (row(f.id).pos === 'Primary' ? `${dn(ME).split(', ')[1] || dn(ME)} is being set as Primary.` : ''); };
+let toastT;
+function toast(msg, ms, ok) { const t = $('#toast'); t.textContent = (ok ? '✓ ' : '') + msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 3200); }
+
+/* Undo for "Remove from this assignment": restores the facility in its old place with everything entered for it */
+let undoT;
+function showUndo(msg) { $('#undoMsg').textContent = msg; $('#undotoast').classList.add('show'); clearTimeout(undoT); undoT = setTimeout(hideUndo, 9000); }
+function hideUndo() { $('#undotoast').classList.remove('show'); clearTimeout(undoT); }
+function undoRemove() {
+  const x = S.removed; if (!x) return;
+  const ids = [...S.sel]; ids.splice(Math.min(x.idx, ids.length), 0, x.id); S.sel = new Set(ids);
+  if (x.row) S.rows[x.id] = x.row;
+  S.cur = x.id; S.removed = null; hideUndo();
+  if (S.view !== 'assign') { S.view = 'assign'; render(); } else { paint(); if (S.showErrors) showSummary(); }
+}
+function chrome(crumb) {
+  const chev = '<svg viewBox="0 0 12 12"><path d="M1.5 4l4.5 4.5L10.5 4" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>';
+  const nav = [['DASHBOARD'], ['OFFICE ADMIN', 1], ['CODING AND BILLING', 1], ['DEVICE MANAGEMENT'], ['UC VOHRA', 1], ['FORMS', 1], ['ADMIN', 1], ['REPORTS', 1], ['ADVANCED', 1]]
+    .map(([t, c]) => `<a href="#">${t}${c ? ' ' + chev : ''}</a>`).join('');
+  return `<header class="ap-header"><div class="ap-logo"><img src="vohra-logo-white-vhsmdc.svg" alt="Vohra VHSMDC, Medical Documentation &amp; Coding"></div>
+    <nav class="ap-nav">${nav}</nav>
+    <div class="ap-session"><div class="ap-session__time">29 : 56<small><span>MIN</span><span>SEC</span></small></div>
+      <div class="ap-session__user"><svg viewBox="0 0 24 24" fill="#cfe2f3"><circle cx="12" cy="12" r="11"/><circle cx="12" cy="9.5" r="4" fill="#01427c"/><path d="M4.8 19a8.5 8.5 0 0 1 14.4 0A10.6 10.6 0 0 1 12 23a10.6 10.6 0 0 1-7.2-4z" fill="#01427c"/></svg><svg viewBox="0 0 12 12"><path d="M1.5 4l4.5 4.5L10.5 4" stroke="#cfe2f3" stroke-width="1.8" fill="none"/></svg></div></div></header>
+    <div class="ap-crumb"><a href="#">DASHBOARD</a>&nbsp;&gt;&nbsp;<a href="#">OFFICE ADMIN</a>&nbsp;&gt;&nbsp;<a href="#">CRM WORKLIST</a>&nbsp;&gt;&nbsp;${crumb ? `<a href="#" data-act="toprofile">CRM MANAGE CLINICIAN ASSIGNMENTS</a>&nbsp;&gt;&nbsp;${crumb}` : 'CRM MANAGE CLINICIAN ASSIGNMENTS'}</div>`;
+}
+const clinBanner = `<div class="banner-clin"><div><div class="banner-clin__name">${esc(dn(ME))}</div><div class="banner-clin__l">Clinician</div></div><div><div class="banner-clin__v">215-432-2134</div><div class="banner-clin__l">Phone</div></div><div><div class="banner-clin__v">Active</div><div class="banner-clin__l">Status</div></div></div>`;
+
+/* ═══════════ Render: shell ═══════════ */
+function render() {
+  hideUndo();
+  const app = $('#app');
+  const foot = '<footer class="ap-footer">&copy; 2026 VOHRA. All rights reserved. VHS(R) Medical Documentation &amp; Coding. Version: 1.1.40</footer>';
+  if (S.view === 'search') app.innerHTML = chrome(null) + viewSearch() + foot;
+  else if (S.view === 'profile') app.innerHTML = chrome(null) + viewProfile() + foot;
+  else if (S.view === 'select') app.innerHTML = chrome('ASSIGN FACILITIES') + viewSelect() + foot;
+  else app.innerHTML = chrome('MANAGE CLINICIAN ASSIGNMENT') + viewAssign() + '<footer class="ap-footer">&copy; 2026 VOHRA. All rights reserved. VHS(R) Medical Documentation &amp; Coding. Version: 1.1.40</footer>';
+  if (S.view === 'select') { renderResults(); renderTray(); }
+  window.scrollTo(0, 0);
+}
+
+/* ═══════════ Steps 1 and 2: Clinician Profile (works as today; only the styling follows the V3 prototype) ═══════════ */
+function searchPanel() {
+  return `<div class="panel psearch"><h2 class="psearch__t">Search Clinician</h2>
+    <div class="field"><label class="field-label" for="clinSel">Clinician Name</label>
+      <select class="select" id="clinSel"><option value="">Select an Option</option>${CLINS.map(c => `<option value="${esc(c)}" ${S.clin === c ? 'selected' : ''}>${esc(dn(c))}</option>`).join('')}</select></div>
+    <div class="psearch__btns"><button class="btn btn--primary" id="psearch" data-act="psearch" ${S.clin ? '' : 'disabled'}>Search</button><button class="btn" data-act="preset">Reset Search</button></div></div>`;
+}
+function viewSearch() {
+  return `<div class="page-header"><div><h1 class="page-title">Clinician Profile</h1></div>
+    <div class="page-actions"><button class="btn" data-act="inert">Cancel</button></div></div>${searchPanel()}`;
+}
+function viewProfile() {
+  const mine = FAC.filter(f => f.mine).sort((a, b) => a.name.localeCompare(b.name));
+  const facs = mine.map(f => { const c = f.clin.find(x => x.name === ME);
+    return `<tr class="${JUST.has(f.id) ? 'just' : ''}"><td class="c-chk"><input type="checkbox" aria-label="${esc(f.name)}"></td><td class="fname">${esc(f.name)}${JUST.has(f.id) ? '<span class="tag tag--just">Just assigned</span>' : ''}</td><td>${c.pos}</td><td>${f.type}</td><td>${esc(f.city)}</td><td>${f.st}</td><td>Active</td><td>${f.id % 3 === 0 ? 'Yes' : 'No'}</td><td>${f.id % 4 === 0 ? 'Yes' : 'No'}</td><td class="act" style="text-align:right"><button class="btn--text-danger" data-act="inert">Deassign</button></td></tr>`; }).join('');
+  const hist = [['08/01/2026', '08/31/2026', '1 Zource Living Care1', 'Clinician,Test'], ['04/29/2026', '04/30/2026', '1 Zource Living Care1', 'ClinicianLeader,Shamji'], ['04/16/2026', '04/23/2026', 'Alf Atrium Senior Living of Princeton', 'Honkers,Sid Clinician_Leaders'], ['04/16/2026', '04/23/2026', 'ALF - River to River Community of Marion', 'Honkers,Sid Clinician_Leaders'], ['04/16/2026', '04/23/2026', 'ALF Bedford Court Healthcare Center+', 'Honkers,Sid Clinician_Leaders']]
+    .map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${esc(r[2])}</td><td>${esc(dn(r[3]))}</td></tr>`).join('');
+  return `<div class="page-header"><div><h1 class="page-title">Clinician Profile</h1></div>
+    <div class="page-actions"><button class="btn" data-act="pcancel">Cancel</button></div></div>
+  ${searchPanel()}
+  <div class="panel pinfo">
+    <div><div class="pinfo__v pinfo__v--name">${esc(dn(ME))}</div><div class="pinfo__l">Clinician</div></div>
+    <div><div class="pinfo__v">215-432-2134</div><div class="pinfo__l">Phone</div></div>
+    <div><div class="pinfo__v">2133 Forncroft Lane Chester Springs, PA 19425</div><div class="pinfo__l">Address</div></div>
+    <div><div class="pinfo__v">xxxx</div><div class="pinfo__l">Email</div></div>
+    <div><div class="pinfo__v">Active</div><div class="pinfo__l">Status</div></div>
+    <div><div class="pinfo__v">Yes</div><div class="pinfo__l">DDP Status</div></div></div>
+  <section class="panel psec"><div class="psec__bar"><h2>Pending Vacations</h2><button class="hbtn" aria-disabled="true">Assign Vacation</button></div>
+    <table class="t"><thead><tr><th>Start Date</th><th>End Date</th><th>Last Edited On</th><th>Reason</th><th>Submitted On</th><th>Approved On</th><th style="text-align:right">Action</th></tr></thead><tbody>
+      <tr><td>08/01/2026</td><td>08/31/2026</td><td>08/10/2026</td><td class="tdwrap">Emergency Leave (Any sudden leave such as Physician not well, Family Member Not Well, Vehicle Broke down, etc.)</td><td>08/10/2026</td><td></td>
+        <td style="text-align:right"><span class="actwrap"><button class="btn btn--tiny" disabled>Preview</button><button class="btn btn--tiny" disabled>Submit</button><button class="btn btn--tiny" disabled>Cancel</button></span></td></tr></tbody></table></section>
+  <section class="panel psec" id="assignedSec"><div class="psec__bar"><h2>Assigned Facilities</h2><button class="hbtn hbtn--fill" data-act="newfac">Assign New Facility</button><button class="hbtn" data-act="inert">Bulk Deassignment</button></div>
+    <table class="t"><thead><tr><th class="c-chk"></th><th>Friendly Name</th><th>Clinician Type</th><th>Type</th><th>City</th><th>State</th><th>Status</th><th>DDP</th><th>Telemed</th><th style="text-align:right">Action</th></tr></thead><tbody>${facs}</tbody></table></section>
+  <section class="panel psec"><div class="psec__bar"><h2>Vacation History</h2></div>
+    <div class="perpage"><select class="select" aria-label="Records per page"><option>5</option></select> Records Per Page</div>
+    <table class="t"><thead><tr><th>Start Date</th><th>End Date</th><th>Facility Name</th><th>Covering Physician</th></tr></thead><tbody>${hist}</tbody></table>
+    <div class="psec__foot"><span>Showing 1 to 5 of 49 Records</span><div class="pager"><span>Previous</span><span class="on">1</span><span>2</span><span>3</span><span>&hellip;</span><span>10</span><span>Next</span></div></div></section>`;
+}
+
+/* ═══════════ Step 3: select facilities ═══════════ */
+function viewSelect() {
+  return `
+  <div class="page-header"><div>
+    <h1 class="page-title">Assign facilities</h1>
+    <p class="page-desc">Select the facilities to assign to this clinician. Your selection is kept while you search.</p></div>
+    <div class="page-actions" id="s3acts"></div></div>
+  ${clinBanner}
+  <div class="s3"><div class="panel" id="results"><div class="filters">
+    <div class="field"><label class="field-label" for="fName">Facility name</label><input class="input" id="fName" value="${esc(S.filt.name)}" placeholder="Type to search"></div>
+    <div class="field"><label class="field-label" for="fCorp">Corporate name</label><input class="input" id="fCorp" list="corpList" value="${esc(S.filt.corp)}" placeholder="Type or select" autocomplete="off"><datalist id="corpList">${CORPS.map(c => `<option value="${esc(c)}"></option>`).join('')}</datalist></div>
+    <div class="field"><label class="field-label" for="fSt">State</label><select class="select" id="fSt"><option value="">All states</option>${STATES.map(s => `<option ${S.filt.st === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+    <div class="field"><label class="field-label" for="fPhys">Assigned clinician</label><input class="input" id="fPhys" value="${esc(S.filt.phys)}" placeholder="Clinician name"></div>
+    <div class="field--btn"><button class="link-btn" data-act="resetf">Reset filters</button></div>
+  </div><div id="resbody"></div></div><aside class="panel side" id="tray" aria-label="Selected facilities"></aside></div>`;
+}
+function filtered() {
+  const { name, corp, st, phys } = S.filt, n = name.trim().toLowerCase(), co = corp.trim().toLowerCase(), p = phys.trim().toLowerCase();
+  return FAC.filter(f => (!n || (f.name + ' ' + f.cms).toLowerCase().includes(n)) && (!co || f.corp.toLowerCase().includes(co)) && (!st || f.st === st) && (!p || f.clin.some(c => c.name.toLowerCase().includes(p))));
+}
+function renderResults() {
+  const list = filtered(), able = list.filter(f => !f.mine), nSel = able.filter(f => S.sel.has(f.id)).length;
+  const all = able.length > 0 && nSel === able.length;
+  const filtering = !!(S.filt.name.trim() || S.filt.corp.trim() || S.filt.st || S.filt.phys.trim());   // "Select all results" only makes sense once the list is narrowed; the header checkbox covers the full list
+  $('#resbody').innerHTML = `
+    <div class="res-bar"><span>Showing <b>${list.length}</b> of ${FAC.length} active facilities</span>
+      <span class="spacer"></span>
+      ${filtering ? `<button class="link-btn" data-act="selall" ${able.length ? '' : 'disabled'}>${all ? 'Deselect' : 'Select'} all ${able.length} ${able.length === 1 ? 'result' : 'results'}</button>` : ''}</div>
+    ${list.length ? `<div class="scroll"><table class="t t--fixed"><colgroup><col><col><col><col><col><col><col><col></colgroup><thead><tr>
+      <th class="c-chk"><input type="checkbox" id="hchk" aria-label="Select all ${able.length} results" ${all ? 'checked' : ''}></th>
+      <th>Friendly name</th><th>Corporate name</th><th>Type</th><th>City</th><th>State</th><th>Primary clinician</th><th>Secondary clinicians</th></tr></thead><tbody>
+      ${list.map(f => { const p = f.clin.find(c => c.pos === 'Primary'), sc = f.clin.filter(c => c.pos === 'Secondary').length, on = S.sel.has(f.id) || f.mine;
+        return `<tr class="row ${f.mine ? 'dis' : ''} ${on && !f.mine ? 'sel' : ''}" data-id="${f.id}">
+          <td class="c-chk"><input type="checkbox" data-chk="${f.id}" aria-label="${esc(f.name)}" ${on ? 'checked' : ''} ${f.mine ? 'disabled' : ''}></td>
+          <td class="fname">${esc(f.name)}${f.mine ? '<span class="tag tag--assigned">Already assigned</span>' : ''}${f.cms && f.cms !== f.name ? `<div class="fcms">CMS name: ${esc(f.cms)}</div>` : ''}</td>
+          <td>${f.corp ? esc(f.corp) : '<span class="muted">—</span>'}</td><td>${f.type}</td><td>${esc(f.city)}</td><td>${f.st}</td>
+          <td>${p ? esc(dn(p.name)) : '<span class="muted">None</span>'}</td><td>${sc ? sc : '<span class="muted">0</span>'}</td></tr>`; }).join('')}
+      </tbody></table></div>`
+    : `<div class="empty"><b>No facilities found</b>Try different filters, or <button class="link-btn" data-act="resetf">reset the filters</button>.${S.sel.size ? ` Your selection (${S.sel.size}) is kept.` : ""}</div>`}`;
+  const h = $('#hchk'); if (h) h.indeterminate = nSel > 0 && !all;
+}
+function renderTray() {
+  const ids = [...S.sel], n = ids.length;
+  $('#tray').innerHTML = `
+    <div class="side__head"><h2 class="h2">Selected (${n})</h2><button class="link-btn" data-act="clearsel" ${n ? '' : 'disabled'}>Clear all</button></div>
+    ${n ? `<ol class="side__list">${ids.map(id => { const f = byId(id); return `<li><div><div class="side__name">${esc(f.name)}</div><div class="side__meta">${f.type} · ${esc(f.city)}, ${f.st}</div></div><button data-unsel="${id}" aria-label="Remove ${esc(f.name)}">&times;</button></li>`; }).join('')}</ol>`
+        : '<div class="side__empty">No facilities selected. Select facilities in the list to add them here.</div>'}
+`;
+  $('#s3acts').innerHTML = `<button class="btn" data-act="toprofile">Cancel</button><button class="btn btn--primary" data-act="continue" ${n ? '' : 'disabled'}>Continue</button>`;
+}
+
+/* ═══════════ Step 4: manage the assignment ═══════════ */
+function viewAssign() {
+  const ids = [...S.sel], open = ids.filter(id => row(id).status !== 'saved'), saved = ids.filter(id => row(id).status === 'saved');
+  return `
+  <div class="page-header"><div>
+    <h1 class="page-title">Manage clinician assignment</h1>
+    <p class="page-desc">Set the position and start date for each facility. All fields are required unless marked optional. Nothing is saved until you submit.</p>
+    <p class="page-desc staged" id="submitbar">${submitBar()}</p></div>
+    <div class="page-actions"><button class="btn" data-act="toprofile">Cancel</button><button class="btn" data-act="back" title="Your entries are kept">Back to facilities</button><button class="btn btn--primary" data-act="submit">Submit</button></div></div>
+  ${clinBanner}
+  <div id="summary"></div>
+  ${S.notice ? `<div class="alert ${S.notice.cls}" tabindex="-1" id="notice"><h3>${S.notice.title}</h3>${S.notice.body}</div>` : ''}
+  ${assignBody()}`;
+}
+/* Step 4 body: a facility list on the left, one facility at a time on the right */
+function statusOf(id) {
+  const r = row(id);
+  if (r.status === 'saved') return { t: 'Assigned', c: 'ok' };
+  if (r.status === 'failed') return { t: 'Not saved: review', c: 'bad' };
+  const e = fieldErrs(r), cls = S.showErrors ? 'bad' : 'need';
+  const need = [e.pos && 'position', e.start && 'start date'].filter(Boolean);   // everything still missing, not only the first item
+  if (need.length) return { t: 'Needs ' + need.join(' and ') + (e.end ? '; check the end date' : ''), c: e.end ? 'bad' : cls };
+  if (e.end) return { t: 'Check the end date', c: 'bad' };
+  return { t: `Ready · ${r.pos} · from ${fmt(r.start)}`, c: 'ok' };
+}
+function flistHtml() {
+  const ids = [...S.sel];
+  const { n, total } = readyInfo(), done = total > 0 && n === total;
+  const prog = total ? `<div class="flist__prog ${done ? 'done' : ''}" role="status">${done ? `&#10003; ${total === 1 ? 'Ready to submit' : `All <b>${total}</b> ready to submit`}` : `<b>${n} of ${total}</b> ready`}<div class="meter" aria-hidden="true"><i style="width:${Math.round(100 * n / total)}%"></i></div></div>` : '';
+  return `<div class="flist__head"><h2 class="h2">Facilities (${ids.length})</h2>${prog}${viewToggle()}</div><ol>${ids.map(id => { const f = byId(id), s = statusOf(id), nDe = Object.keys(row(id).de).length, nCh = Object.keys(row(id).ch).length;
+    const chg = [nDe ? plural(nDe, 'deassign') : '', nCh ? plural(nCh, 'position change') : ''].filter(Boolean).join(' · ');
+    return `<li class="${id === S.cur ? 'cur' : ''}"><button data-cur="${id}" ${id === S.cur ? 'aria-current="true"' : ''}><span class="flist__name">${esc(f.name)}</span><span class="flist__st ${s.c}">${s.c === 'ok' ? '&#10003; ' : ''}${s.t}</span>${chg ? `<span class="flist__chg">${chg}</span>` : ''}</button></li>`; }).join('')}</ol>`;
+}
+function viewToggle() {
+  const b = (k, t) => `<button class="vtoggle__b ${S.layout === k ? 'on' : ''}" data-layout="${k}" aria-pressed="${S.layout === k}">${t}</button>`;
+  return `<div class="vtoggle"><div class="vtoggle__g" role="group" aria-label="Facility view">${b('one', 'One facility at a time')}${b('all', 'All facilities')}</div></div>`;
+}
+function markCur() {
+  document.querySelectorAll('.fac--cur').forEach(el => el.classList.remove('fac--cur'));
+  const el = $('#fac-' + S.cur); if (S.layout === 'all' && el) el.classList.add('fac--cur');
+}
+function cardsHtml() {
+  const ids = [...S.sel];
+  if (S.layout === 'all') return ids.map(id => card(id)).join('');
+  return card(S.cur) + (row(S.cur).status === 'saved' ? `<div class="navrow">${navButtons()}</div>` : '');   // a saved facility is a one-line card: its Previous / Next sit below it
+}
+function navButtons() {
+  const ids = [...S.sel], i = ids.indexOf(S.cur);
+  return `<button class="btn btn--sm" data-nav="-1" ${i <= 0 ? 'disabled' : ''}>&larr; Previous facility</button><span>Facility ${i + 1} of ${ids.length}</span><button class="btn btn--sm" data-nav="1" ${i >= ids.length - 1 ? 'disabled' : ''}>Next facility &rarr;</button>`;
+}
+function readyInfo() {
+  const open = [...S.sel].filter(id => row(id).status !== 'saved');
+  return { n: open.filter(id => { const e = fieldErrs(row(id)); return !e.pos && !e.start && !e.end; }).length, total: open.length };
+}
+function assignBody() {
+  if (!S.sel.has(S.cur)) S.cur = [...S.sel][0];
+  return `<div class="split"><div class="cards" id="cards">${cardsHtml()}</div><aside class="panel flist" id="flist" aria-label="Selected facilities">${flistHtml()}</aside></div>`;
+}
+function paint() {   // re-draw the facility area, the list (Option 3) and the submit bar, keeping the page where it is
+  if (!S.sel.has(S.cur)) S.cur = [...S.sel][0];
+  $('#cards').innerHTML = cardsHtml();
+  $('#flist').innerHTML = flistHtml();
+  $('#submitbar').innerHTML = submitBar();
+}
+function submitBar() {   // the line under the description: how many facilities are ready, then the staged changes to other clinicians
+  const open = [...S.sel].filter(id => row(id).status !== 'saved'), nDe = open.reduce((a, id) => a + Object.keys(row(id).de).length, 0), nCh = open.reduce((a, id) => a + Object.keys(row(id).ch).length, 0);
+  const parts = [nDe ? `<b>${plural(nDe, 'clinician')}</b> will be deassigned` : '', nCh ? `<b>${plural(nCh, 'clinician')}</b> will change position` : ''].filter(Boolean);
+  return parts.length ? parts.join(' and ') + ' when you submit.' : '';
+}
+function dateErr(r) { return r.start && r.end && r.end < r.start ? 'End date must be on or after the start date.' : ''; }
+function fieldErrs(r) {
+  return { pos: !r.pos ? 'Select a position.' : '', start: !r.start ? 'Enter a start date.' : '', end: dateErr(r) };
+}
+function card(id) {
+  const f = byId(id), r = row(id);
+  if (r.status === 'saved') return `<div class="panel fac--saved" id="fac-${id}"><span style="color:#12804a">&#10003;</span><b>${esc(f.name)}</b><span>Assigned as <b>${r.pos}</b> from ${fmt(r.start)}${r.end ? ' to ' + fmt(r.end) : ''}.</span></div>`;
+  const h = holder(f), e = S.showErrors ? fieldErrs(r) : { pos: '', start: '', end: dateErr(r) && r.end ? dateErr(r) : '' };
+  const ap = S.applied, d = k => ap && ap.from !== id && r[k] !== ap[k] && ap[k] !== '' ? '<span class="diff" title="Different from the values applied from another facility">Differs from applied values</span>' : '';
+  const others = [...S.sel].filter(x => x !== id && row(x).status !== 'saved'), canCopy = others.length > 0 && r.pos && r.start && !dateErr(r);
+  const copyLbl = 'Apply to all facilities';
+  const copyWhy = !r.pos || !r.start ? `Enter ${!r.pos && !r.start ? 'a position and a start date' : !r.pos ? 'a position' : 'a start date'} first.` : 'Fix the end date first.';
+  const copyHdr = S.copied && S.copied.from === id ? `<span class="copyok" role="status">&#10003; Applied to ${facs(S.copied.n)}</span>${S.copied.swapped ? tip(copySwapNote(S.copied.swapped)) : ''}`
+    : canCopy ? `<button class="hbtn" data-copy="${id}">${copyLbl}</button>`
+    : others.length ? `<button class="hbtn" aria-disabled="true" aria-describedby="cpw-${id}" data-tip="${esc(copyWhy)}">${copyLbl}</button><span class="sr-only" id="cpw-${id}">${copyWhy}</span>` : '';
+  const primaryOff = !!h;
+  return `<section class="panel fac ${r.status === 'failed' ? 'fac--fail' : ''} ${S.layout === 'all' && id === S.cur ? 'fac--cur' : ''}" id="fac-${id}" data-id="${id}">
+    <div class="fac__head"><div><div class="fac__name">${esc(f.name)}</div><div class="fac__meta">${f.type} · ${esc(f.city)}, ${f.st}</div></div>${(() => { const s = statusOf(id); return `<span class="spill spill--${s.c}" role="status">${s.c === 'ok' ? '&#10003; Ready' : s.t}</span>`; })()}
+      <div class="fac__acts">${copyHdr}<button class="hbtn hbtn--icon" data-remove="${id}" aria-label="Remove this facility" data-tip="Remove this facility"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V3h4v1.5M4 4.5l.7 8.5h6.6l.7-8.5M6.7 7v4M9.3 7v4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+    <div class="fac__body">
+      <div class="fac__form">
+        ${r.status === 'failed' ? `<div class="failmsg"><b>This assignment wasn’t saved.</b> ${esc(r.err)} Review it and submit again.</div>` : ''}
+        <fieldset class="fld" id="fac-${id}-pos"><legend>Assigned position${d('pos')}</legend>
+          <div class="radios"><label class="${primaryOff ? 'off' : ''}"><input type="radio" name="pos-${id}" value="Primary" data-pos="${id}" ${primaryOff ? `aria-describedby="blk-${id}"` : ""} ${r.pos === 'Primary' ? 'checked' : ''} ${primaryOff ? 'disabled' : ''}>Primary</label>${primaryOff ? tip(`${dn(h.name)} is the Primary clinician here`) : ""}
+            <label><input type="radio" name="pos-${id}" value="Secondary" data-pos="${id}" ${r.pos === 'Secondary' ? 'checked' : ''}>Secondary</label></div>
+          ${primaryOff ? `<span class="sr-only" id="blk-${id}">Primary is not available: ${esc(dn(h.name))} is the Primary clinician here.</span>` : ""}${e.pos ? `<div class="err">${e.pos}</div>` : ""}</fieldset>
+        <div class="fld"><label for="fac-${id}-start">Estimated start date${d('start')}</label><input class="input ${e.start ? 'bad' : ''}" type="date" id="fac-${id}-start" data-f="start" data-id="${id}" value="${r.start}">${e.start ? `<div class="err">${e.start}</div>` : ''}</div>
+        <div class="fld"><label for="fac-${id}-end">Estimated end date <span class="opt">(optional)</span>${d('end')}</label><input class="input ${e.end ? 'bad' : ''}" type="date" id="fac-${id}-end" data-f="end" data-id="${id}" value="${r.end}">${e.end ? `<div class="err">${e.end}</div>` : ''}</div>
+        <div class="fld span3"><label for="fac-${id}-com">Comments <span class="opt">(optional)</span>${d('comments')}</label><textarea class="input" id="fac-${id}-com" data-f="comments" data-id="${id}" rows="2" maxlength="2000">${esc(r.comments)}</textarea><div class="cnt" id="cnt-${id}">${2000 - r.comments.length} characters left</div></div>
+      </div>
+      <div class="fac__clin">
+        <h4>Other assigned clinicians</h4>
+        ${f.clin.length ? `<table class="ct"><thead><tr><th>Name</th><th>Position</th><th class="act">Action</th></tr></thead><tbody>
+          ${f.clin.map((c, ci) => { const g = r.de[c.name], np = r.ch[c.name], blk = !g && !np && c.pos === 'Secondary' ? promoteBlock(f) : '';
+            return `<tr class="${g ? 'gone' : np ? 'chg' : ''}"><td><span class="cn">${esc(dn(c.name))}</span>${info(c.pend)}${g ? `<div class="why">Will be deassigned · ${esc(g)}</div>` : ''}${np ? `<div class="why">Will change to ${np} when you submit</div>` : ''}${blk ? `<div class="why" id="why-${id}-${ci}">${esc(blk)}</div>` : ''}</td>
+            <td>${np ? `<span class="pos-old">${c.pos}</span><span class="pos-new">${np}</span>` : c.pos}</td>
+            <td class="act">${g || np ? `<button class="link-btn" data-undo="${id}|${esc(c.name)}">Undo</button>` : `<span class="actwrap"><button class="btn btn--tiny" data-chg="${id}|${esc(c.name)}" ${blk ? `aria-disabled="true" aria-describedby="why-${id}-${ci}"` : ""}>Change position</button><button class="btn--text-danger" data-deassign="${id}|${esc(c.name)}">Deassign</button></span>`}</td></tr>`; }).join('')}
+          </tbody></table>
+          <div class="legend">${info(0).replace('data-tip="No Pending Visits"', 'data-tip="Pending visits"').replace('aria-label="No Pending Visits"', 'aria-label="Pending visits"')} Pending visits, for reference only. They don’t stop a deassignment.</div>` : '<div class="no-clin">No clinicians are assigned to this facility yet.</div>'}
+      </div>
+    </div>
+    ${S.layout === 'one' ? `<div class="fac__foot">${navButtons()}</div>` : ''}
+  </section>`;
+}
+function redraw(id) { if (S.copied && S.copied.from === id) S.copied = null; const el = $('#fac-' + id); if (el) el.outerHTML = card(id); $('#submitbar').innerHTML = submitBar(); $('#flist').innerHTML = flistHtml(); }
+
+/* ═══════════ Actions ═══════════ */
+/* Copy-forward: the values entered on one facility are used for the other open facilities. Primary only where no Primary exists. */
+const facs = n => n === 1 ? '1 facility' : `${n} facilities`;
+const copySwapNote = n => `${facs(n)} already ${n === 1 ? 'has' : 'have'} a Primary clinician, so ${n === 1 ? 'it was' : 'they were'} set to Secondary.`;
+function copyFrom(id) {
+  const src = row(id), others = [...S.sel].filter(x => x !== id && row(x).status !== 'saved');
+  let swapped = 0;
+  others.forEach(x => {
+    const r = row(x), f = byId(x);
+    if (src.pos) { if (src.pos === 'Primary' && holder(f)) { r.pos = 'Secondary'; swapped++; } else r.pos = src.pos; }
+    if (src.start) r.start = src.start;
+    if (src.end) r.end = src.end;
+    if (src.comments) r.comments = src.comments;
+  });
+  S.applied = { from: id, pos: src.pos, start: src.start, end: src.end, comments: src.comments };
+  S.copied = { from: id, n: others.length, swapped };
+  paint();
+  if (S.showErrors) showSummary();
+  toast(`Applied to ${facs(others.length)}.` + (swapped ? ' ' + copySwapNote(swapped) : ''));
+}
+
+/* Review before Submit: every submit opens a summary of what will be saved (the new assignments and any changes to other clinicians) */
+function reviewList() {
+  return [...S.sel].filter(id => row(id).status !== 'saved').map(id => {
+    const r = row(id), f = byId(id), items = [];
+    items.push(`Assigned as <b>${r.pos}</b>, from ${fmt(r.start)}${r.end ? ' to ' + fmt(r.end) : ''}${r.comments ? `<div class="rev__com">Comment: ${esc(r.comments)}</div>` : ''}`);
+    f.clin.forEach(c => { if (r.de[c.name]) items.push(`<b>${esc(dn(c.name))}</b> (${c.pos}) will be deassigned. <span class="muted">Reason: ${esc(r.de[c.name])}</span>`); else if (r.ch[c.name]) items.push(`<b>${esc(dn(c.name))}</b> will change from ${c.pos} to ${r.ch[c.name]}.`); });
+    return { id, name: f.name, items };
+  });
+}
+function openReview(list) {
+  $('#rDesc').textContent = `${dn(ME)} will be assigned to ${facs(list.length)}. Check what will be saved.`;   // the clinician is named once here, not on every facility
+  $('#rBody').innerHTML = list.map(x => `<div class="rev"><div class="rev__fac">${esc(x.name)}</div><ul>${x.items.map(i => `<li>${i}</li>`).join('')}</ul></div>`).join('');
+  $('#rOk').textContent = list.length === 1 ? 'Assign 1 facility' : `Assign ${list.length} facilities`;
+  $('#scrim3').classList.add('open'); $('#rCancel').focus();
+}
+function errorsList() {
+  const out = [];
+  [...S.sel].forEach(id => { const r = row(id); if (r.status === 'saved') return; const e = fieldErrs(r), n = byId(id).name;
+    if (e.pos) out.push({ id: `fac-${id}-pos`, msg: `${n}: ${e.pos.replace('.', '')}` });
+    if (e.start) out.push({ id: `fac-${id}-start`, msg: `${n}: ${e.start.replace('.', '')}` });
+    if (e.end) out.push({ id: `fac-${id}-end`, msg: `${n}: ${e.end.replace('.', '')}` }); });
+  return out;
+}
+function showSummary() {
+  const errs = errorsList(), s = $('#summary');
+  s.innerHTML = errs.length ? `<div class="alert alert--err" tabindex="-1" id="errsum" role="alert"><h3>Fix these before you submit</h3><ul>${errs.map(e => `<li><a href="#${e.id}" data-jump="${e.id}">${esc(e.msg)}</a></li>`).join('')}</ul></div>` : '';
+  return errs;
+}
+function submit() {
+  S.showErrors = true;
+  const errs0 = errorsList();
+  if (errs0.length) S.cur = +errs0[0].id.split('-')[1];   // jump to the first facility that needs attention
+  paint();
+  const errs = showSummary();
+  if (errs.length) { const el = $('#errsum'); el.focus(); el.scrollIntoView({ block: 'center' }); return; }
+  S.showErrors = false; $('#summary').innerHTML = '';
+  if (!S.reviewed) { openReview(reviewList()); return; }
+  S.reviewed = false;
+  const open = [...S.sel].filter(id => row(id).status !== 'saved');
+  let failIds = [];
+  if (S.failMode) { failIds = open.slice(-2); if (failIds.length === open.length) failIds = open.slice(-1); S.failMode = false; $('#failMode').checked = false; }
+  open.forEach(id => { const r = row(id); if (failIds.includes(id)) { r.status = 'failed'; r.err = 'This facility was changed by another user while you were working.'; } else r.status = 'saved'; });
+  commit(open.filter(id => !failIds.includes(id)));
+  if (!failIds.length) { reset(); S.view = 'profile'; S.clin = ME; render(); toast('Assignment completed', 5000, true); const a = $('#assignedSec'); a && a.scrollIntoView({ block: 'start' }); return; }   // lands on the Clinician Profile, on the Assigned Facilities section, with the new rows marked
+  S.notice = { cls: 'alert--warn', title: `${plural(open.length - failIds.length, 'facility').replace('facilitys', 'facilities')} assigned, ${failIds.length} need your attention`, body: `<p>The saved facilities are marked below. Review the ${failIds.length === 1 ? 'facility' : 'facilities'} that didn’t save and submit again.</p>` };
+  S.cur = failIds[0];
+  render();
+  $('#notice').focus();
+}
+function leave() { reset(); S.view = 'profile'; S.clin = ME; $('#failMode').checked = false; render(); }   // Cancel and the breadcrumb: back to the Clinician Profile, nothing saved
+/* Deassign pop-up */
+let pend = null;
+function openDeassign(id, name) {
+  pend = { id: +id, name }; const f = byId(+id), c = f.clin.find(x => x.name === name);
+  $('#mDesc').textContent = `${dn(name)} (${c.pos}) at ${f.name}. The change is saved when you submit the assignment.`;
+  $('#mReason').value = ''; $('#mOk').disabled = true; $('#mOk').textContent = 'Deassign'; $('#mHint').textContent = 'Select a reason to continue.';
+  $('#scrim').classList.add('open'); $('#mReason').focus();
+}
+function closeModal() { $('#scrim').classList.remove('open'); $('#scrim2').classList.remove('open'); $('#scrim3').classList.remove('open'); pend = null; pchg = null; }
+
+/* Change position pop-up: confirms the switch between Primary and Secondary; saved on Submit like Deassign */
+let pchg = null;
+function openChange(id, name) {
+  const f = byId(+id), c = f.clin.find(x => x.name === name), to = c.pos === 'Primary' ? 'Secondary' : 'Primary';
+  pchg = { id: +id, name, to };
+  $('#pDesc').textContent = `${dn(name)} at ${f.name}. The change is saved when you submit the assignment.`;
+  $('#pChg').innerHTML = `<span class="pill">${c.pos}</span><span class="arrow" aria-hidden="true">&rarr;</span><span class="pill pill--new">${to}</span>`;
+  $('#pNote').textContent = to === 'Secondary' ? `${f.name} will have no Primary clinician. That’s allowed; Primary isn’t required.` : `${dn(name)} will become the Primary clinician at this facility.`;
+  $('#pOk').textContent = `Change to ${to}`; $('#pCancel').textContent = `Keep as ${c.pos}`;
+  $('#scrim2').classList.add('open'); $('#pCancel').focus();
+}
+
+/* ═══════════ Events ═══════════ */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act],[data-remove],[data-deassign],[data-undo],[data-unsel],[data-jump],[data-cur],[data-nav],[data-chg],[data-copy],[data-layout],tr.row');
+  if (!t) return;
+  if (t.dataset.layout) { S.layout = t.dataset.layout; paint(); if (S.showErrors) showSummary(); return; }
+  if (t.dataset.cur) {
+    S.cur = +t.dataset.cur;
+    if (S.layout === 'all') { $('#flist').innerHTML = flistHtml(); markCur(); const el = $('#fac-' + S.cur); el && el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    else paint();
+    return;
+  }
+  if (t.dataset.nav) { const ids = [...S.sel], i = ids.indexOf(S.cur) + +t.dataset.nav; if (ids[i] !== undefined) { S.cur = ids[i]; paint(); } return; }
+  if (t.dataset.copy) { copyFrom(+t.dataset.copy); return; }
+  if (t.dataset.chg && t.getAttribute('aria-disabled') === 'true') return;
+  if (t.dataset.chg) { const [id, ...n] = t.dataset.chg.split('|'); openChange(id, n.join('|')); return; }
+  if (t.matches('[data-jump]')) { e.preventDefault(); S.cur = +t.dataset.jump.split('-')[1]; paint(); const el = $('#' + t.dataset.jump); if (el) { el.scrollIntoView({ block: 'center' }); const inp = el.matches('input,textarea') ? el : el.querySelector('input'); inp && inp.focus(); } return; }
+  if (t.dataset.unsel) { S.sel.delete(+t.dataset.unsel); renderResults(); renderTray(); return; }
+  if (t.dataset.remove) {
+    const id = +t.dataset.remove, ids = [...S.sel], name = byId(id).name;
+    S.removed = { id, idx: ids.indexOf(id), row: S.rows[id] };
+    S.sel.delete(id); delete S.rows[id]; if (S.copied && S.copied.from === id) S.copied = null;
+    if (!S.sel.size) { S.view = 'select'; render(); showUndo(`${name} removed. No facilities left. Back at the facility list.`); }
+    else { paint(); if (S.showErrors) showSummary(); showUndo(`${name} removed from this assignment.`); }
+    return;
+  }
+  if (t.dataset.deassign) { const [id, ...n] = t.dataset.deassign.split('|'); openDeassign(id, n.join('|')); return; }
+  if (t.dataset.undo) { const [id, ...n] = t.dataset.undo.split('|'), name = n.join('|'), r = row(+id); delete r.de[name]; delete r.ch[name]; if (r.pos === 'Primary' && holder(byId(+id))) r.pos = ''; redraw(+id); return; }
+  if (t.matches('tr.row')) { if (e.target.closest('input')) return; const id = +t.dataset.id; if (byId(id).mine) return; S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id); renderResults(); renderTray(); return; }
+  switch (t.dataset.act) {
+    case 'selall': { const able = filtered().filter(f => !f.mine), all = able.every(f => S.sel.has(f.id)); able.forEach(f => all ? S.sel.delete(f.id) : S.sel.add(f.id)); renderResults(); renderTray(); break; }
+    case 'clearsel': S.sel.clear(); renderResults(); renderTray(); break;
+    case 'resetf': S.filt = { name: '', corp: '', st: '', phys: '' }; $('#fName').value = ''; $('#fCorp').value = ''; $('#fSt').value = ''; $('#fPhys').value = ''; renderResults(); break;
+    case 'psearch': if (S.clin !== ME) { toast('This prototype only has data for ' + dn(ME) + '.'); break; } S.view = 'profile'; render(); break;
+    case 'preset': S.clin = ''; S.view = 'search'; render(); break;
+    case 'pcancel': S.view = 'search'; S.clin = ''; render(); break;
+    case 'newfac': S.view = 'select'; render(); break;
+    case 'inert': toast('Not part of this prototype.'); break;
+    case 'continue': S.view = 'assign'; S.notice = null; render(); break;
+    case 'back': S.view = 'select'; S.notice = null; render(); break;
+    case 'submit': submit(); break;
+    case 'toprofile': e.preventDefault(); leave(); break;
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'hchk') { const able = filtered().filter(f => !f.mine); able.forEach(f => t.checked ? S.sel.add(f.id) : S.sel.delete(f.id)); renderResults(); renderTray(); return; }
+  if (t.dataset.chk) { const id = +t.dataset.chk; t.checked ? S.sel.add(id) : S.sel.delete(id); renderResults(); renderTray(); return; }
+  if (t.id === 'fSt') { S.filt.st = t.value; renderResults(); return; }
+  if (t.id === 'clinSel') { S.clin = t.value; $('#psearch').disabled = !t.value; return; }
+  if (t.dataset.pos) { const id = +t.dataset.pos; row(id).pos = t.value; redraw(id); const r = document.querySelector(`input[name="pos-${id}"][value="${t.value}"]`); r && r.focus(); return; }
+  if (t.dataset.f === 'start' || t.dataset.f === 'end') { const id = +t.dataset.id; row(id)[t.dataset.f] = t.value; const active = t.id; redraw(id); const el = $('#' + active); el && el.focus(); return; }
+  if (t.id === 'mReason') { $('#mOk').disabled = !t.value; $('#mHint').textContent = t.value ? '' : 'Select a reason to continue.' }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'fName') { S.filt.name = t.value; renderResults(); }
+  else if (t.id === 'fCorp') { S.filt.corp = t.value; renderResults(); }
+  else if (t.id === 'fPhys') { S.filt.phys = t.value; renderResults(); }
+  else if (t.dataset.f === 'comments') { const id = +t.dataset.id; row(id).comments = t.value; $('#cnt-' + id).textContent = `${2000 - t.value.length} characters left`; }
+});
+$('#mClose').onclick = $('#mCancel').onclick = $('#pClose').onclick = $('#pCancel').onclick = closeModal;
+$('#scrim').addEventListener('click', e => { if (e.target.id === 'scrim') closeModal(); });
+$('#scrim2').addEventListener('click', e => { if (e.target.id === 'scrim2') closeModal(); });
+$('#scrim3').addEventListener('click', e => { if (e.target.id === 'scrim3') closeModal(); });
+$('#undoBtn').onclick = undoRemove;
+$('#rClose').onclick = $('#rCancel').onclick = closeModal;
+$('#rOk').onclick = () => { S.reviewed = true; closeModal(); submit(); S.reviewed = false; };
+$('#pOk').onclick = () => {
+  if (!pchg) return;
+  const { id, name, to } = pchg, r = row(id); r.ch[name] = to;
+  if (r.pos === 'Primary' && holder(byId(id))) r.pos = '';   // a new Primary was staged: the clinician being assigned can't also be Primary
+  closeModal(); redraw(id);
+  const btn = document.querySelector(`[data-undo^="${id}|"]`); btn && btn.focus();
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+/* "All facilities" view: working in a card makes it the current one in the list on the left */
+function selectFromCard(e) {
+  if (S.view !== 'assign' || S.layout !== 'all') return;
+  const c = e.target.closest && e.target.closest('.fac'); if (!c) return;
+  const id = +c.dataset.id; if (!id || id === S.cur) return;
+  S.cur = id; $('#flist').innerHTML = flistHtml(); markCur();
+}
+document.addEventListener('focusin', selectFromCard);
+document.addEventListener('click', selectFromCard);   // clicking anywhere on a card selects it, not only a field
+$('#mOk').onclick = () => {
+  if (!pend || !$('#mReason').value) return;
+  const r = row(pend.id); r.de[pend.name] = $('#mReason').value; const id = pend.id; closeModal(); redraw(id);
+  const btn = document.querySelector(`[data-undo^="${id}|"]`); btn && btn.focus();
+};
+
+/* ═══════════ Prototype panel & scenarios ═══════════ */
+const SCEN = {
+  s1:            { view: 'search' },
+  s2:            { view: 'profile', setup: () => { S.clin = ME; } },
+  corp:          { view: 'select', setup: () => { S.filt.corp = 'Keystone Senior Care'; S.filt.st = 'PA'; S.filt.phys = 'Ruiz'; } },
+  allcards:      { sel: [2, 4, 6, 11, 5, 7], setup: () => { S.layout = 'all'; row(4).pos = 'Secondary'; row(4).start = TODAY; } },
+  s3:            { view: 'select' },
+  s3none:        { view: 'select', setup: () => { S.filt.name = 'zzz'; } },
+  mixed:         { sel: [1, 2, 4, 5, 6, 11] },
+  noprimary:     { sel: [4, 7, 11, 6] },
+  primarytaken:  { sel: [2, 3, 5, 8] },
+  secondaryonly: { sel: [1, 6, 10] },
+  copyvalues:    { sel: [4, 2, 6, 11, 5], setup: () => { row(4).pos = 'Primary'; row(4).start = TODAY; } },
+  review:        { sel: [2, 4, 6], setup: () => { row(2).de['Patel NP,Rohan'] = 'Resigned'; row(2).pos = 'Primary'; row(2).start = TODAY; row(4).pos = 'Secondary'; row(4).start = TODAY; row(6).ch['Ruiz NP,Marta'] = 'Primary'; row(6).pos = 'Secondary'; row(6).start = TODAY; } },
+  deassign:      { sel: [2, 5, 4], setup: () => { row(2).de['Patel NP,Rohan'] = 'Resigned'; row(2).pos = 'Primary'; } },
+  poschange:     { sel: [2, 6, 5], setup: () => { row(2).ch['Patel NP,Rohan'] = 'Secondary'; row(2).pos = 'Primary'; row(6).ch['Ruiz NP,Marta'] = 'Primary'; row(6).pos = 'Secondary'; } },
+  errors:        { sel: [4, 7, 11], setup: () => { row(4).pos = 'Secondary'; row(7).start = '2026-12-10'; row(7).end = '2026-12-01'; row(7).pos = 'Secondary'; }, submit: true },
+  partial:       { sel: [2, 4, 6, 7, 11], setup: () => { S.failMode = true; [2, 4, 6, 7, 11].forEach(id => { const r = row(id); r.pos = 'Secondary'; r.start = TODAY; }); } },
+};
+function loadScenario(k) {
+  const sc = SCEN[k], keep = S.failMode; resetData(); reset(); S.failMode = keep; S.layout = 'one'; S.clin = ME;
+  if (sc.sel) { S.sel = new Set(sc.sel); S.cur = sc.sel[0]; S.view = 'assign'; } else S.view = sc.view;
+  sc.setup && sc.setup();
+  $('#failMode').checked = S.failMode;
+  render(); if (sc.submit) submit();
+}
+$('#protoBtn').onclick = () => { const o = $('#proto').classList.toggle('open'); $('#protoBtn').setAttribute('aria-expanded', o); };
+$('#proto').addEventListener('click', e => { const b = e.target.closest('[data-sc]'); if (b) loadScenario(b.dataset.sc); });
+$('#failMode').onchange = e => { S.failMode = e.target.checked; };
+$('#resetAll').onclick = () => { resetData(); reset(); $('#failMode').checked = false; render(); };
+
+/* ?s=<scenario> opens a scenario directly (for quick links and checks), e.g. index.html?s=allcards */
+const q = new URLSearchParams(location.search).get('s');
+if (q && SCEN[q]) loadScenario(q); else render();
+</script>
+</body>
+</html>
