@@ -179,9 +179,8 @@ h1, h2, h3 { font-weight: var(--fw-medium); }
 .launch-a, .launch-b { display: none; }
 body[data-launcher="a"] .launch-a, body[data-launcher="b"] .launch-b { display: inline-flex; }
 body[data-launcher="c"] .launch-c { display: grid; }
-.launch-a[aria-expanded="true"], .launch-b[aria-expanded="true"] { background: var(--clr-link-light-02); color: var(--clr-white); }
+.launch-a[aria-expanded="true"], .launch-b[aria-expanded="true"] { border-color: var(--clr-link); background: var(--clr-link-light-03); }
 .launch-c[aria-expanded="true"] { background: var(--clr-link-dark); }
-.emr-btn.sm .mi { font-size: 16px; }
 /* ---------- Floating Patient List panel (Figma 261002-EMR-FLOATING-PATIENT-MENU, node 3:294) ---------- */
 .panel { position: absolute; top: 190px; right: 30px; width: 572px; height: 782px; background: var(--clr-white); border-radius: var(--radius-xlg); box-shadow: var(--boxshadow-xlg); z-index: 20; display: flex; flex-direction: column; overflow: hidden; }
 .panel[hidden] { display: none; }
@@ -196,7 +195,7 @@ body[data-launcher="c"] .launch-c { display: grid; }
 .fac-name { display: flex; align-items: center; gap: 8px; font-size: var(--font-xlg); font-weight: var(--fw-bold); color: var(--clr-blue); line-height: 1.2; }
 .fac-name .mi { font-size: 24px; }
 .panel-body { padding: 16px 20px 20px; overflow-y: auto; flex: 1; }
-.filters { display: grid; grid-template-columns: auto 200px; justify-content: start; align-items: center; gap: 10px; margin-bottom: 16px; }
+.filters { display: grid; grid-template-columns: auto 100px; justify-content: start; align-items: center; gap: 10px; margin-bottom: 16px; }
 .emr-input { height: 28px; padding: .2em .5em; border: 1px solid var(--clr-blue-light-10); border-radius: var(--radius-md); background: var(--clr-white); font-family: var(--font-sans); font-size: var(--font-reg); letter-spacing: .05em; color: var(--clr-text); width: 100%; }
 .emr-input:hover, .emr-input:focus { border-bottom-color: var(--clr-link); box-shadow: var(--boxshadow); outline: none; }
 .emr-input::placeholder { color: var(--clr-text-gray); }
