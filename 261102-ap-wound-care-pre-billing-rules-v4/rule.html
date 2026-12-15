@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Wound Care Pre-Billing Audit Rule — Prototype v4</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="builder.css">
+  <style>
+    .top { flex-wrap: wrap; border-radius: 0; }
+    .end-save { align-self: flex-end; height: 34px; }
+    .end-save[hidden] { display: none; }
+    .top .input:disabled { cursor: not-allowed; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="page-header">
+    <h1 class="page-title">Wound Care Pre-Billing Audit Rule</h1>
+    <div class="page-actions"><a class="btn" href="rules.html" id="back"></a></div>
+  </div>
+
+  <section class="form-card">
+    <div class="info-bar" id="endBar"></div>
+    <div class="top">
+      <div class="field f-name"><label class="field-label" for="name">Rule name</label><input class="input" id="name" disabled></div>
+      <div class="field f-date"><label class="field-label" for="start">Start date</label><input class="input" id="start" disabled></div>
+      <div class="field f-date"><label class="field-label" for="end">End date</label><input class="input" type="date" id="end"><label class="nend" id="noEndLbl"><input type="checkbox" id="noEnd"> No end date</label><div class="field-error" id="endErr"></div></div>
+      <div class="field"><span class="field-label" id="stLabel">Status</span>
+        <div class="status-box"><span class="pill" id="stPill" aria-labelledby="stLabel"></span></div></div>
+      <button class="btn btn--primary end-save" id="saveEnd" type="button" hidden>Save end date</button>
+    </div>
+
+    <div class="hold">
+      <h2>When to hold a visit</h2>
+      <p id="intro"></p>
+      <div class="cards" id="cards"></div>
+    </div>
+  </section>
+</main>
+
+<script src="shared.js"></script>
+<script>
+  mountChrome('Rule');
+  $('back').innerHTML = ICON.back + ' Back';
+  const rules = loadRules();
+  const r = rules.find(x => x.id === +new URLSearchParams(location.search).get('id')) || rules[0];
+
+  $('name').value = r.name; $('start').value = fmtDate(r.start);
+  const s = summarize(r);
+  $('intro').innerHTML = `A visit is held only when it matches <b>all ${s.length}</b> criteria below. Where a criteria lists several values, a visit that matches any one of them counts as a match.`;
+  $('cards').innerHTML = s.map(x => `<div class="card"><div class="card__head"><span class="card__title">${esc(x.name)}${x.n !== null ? `<small>(${x.n})</small>` : ''}</span></div>
+    <div class="card__body">${x.sections.map(([label, vals]) => `<div class="ro-sec">${label ? `<b>${esc(label)}</b>` : ''}<div class="chips">${vals.map(v => `<span class="chip chip--ro">${esc(v)}</span>`).join('')}</div></div>`).join('')}</div></div>`).join('');
+
+  /* v3: no status switch. Status is a label; the End date is the only editable field, and only while the rule is Active.
+     The end date is the day the rule is deactivated, so the earliest choice is tomorrow (background rules may be running today). */
+  const MIN = tomorrowIso();
+  const draft = () => $('noEnd').checked ? '' : $('end').value;
+  function render() {
+    const on = ruleActive(r), st = ruleState(r);
+    $('stPill').className = 'pill ' + STATE_PILL[st]; $('stPill').textContent = STATE_LABEL[st];
+    $('cards').classList.toggle('cards--off', !on);
+    $('end').value = r.end; $('noEnd').checked = !r.end; $('end').min = MIN; $('end').disabled = !on || !r.end;
+    $('noEnd').disabled = !on; $('noEndLbl').style.display = on ? '' : 'none';
+    /* Top bar: blue tip while the rule can still be deactivated or extended; grey note once it has ended */
+    $('endBar').className = 'info-bar' + (on ? '' : ' info-bar--off');
+    $('endBar').innerHTML = ICON.info + (on
+      ? '<span>To deactivate a rule, set an end date. <span class="earliest">Earliest date: tomorrow.</span></span>'
+      : `<span>This rule ended on ${fmtDate(r.end)} and can’t be turned on again. To use it again, create a new rule.</span>`);
+    changed();
+  }
+  function changed() { $('saveEnd').hidden = !ruleActive(r) || draft() === r.end; }
+  function setErr(m) { $('endErr').textContent = m; $('end').classList.toggle('input--error', !!m); }
+  $('noEnd').addEventListener('change', () => { $('end').disabled = $('noEnd').checked; if ($('noEnd').checked) { $('end').value = ''; setErr(''); } changed(); });
+  $('end').addEventListener('input', () => { setErr(''); changed(); });
+  $('saveEnd').addEventListener('click', () => {
+    const d = draft();
+    if (!$('noEnd').checked && !d) { setErr('Select an end date or check No end date.'); return; }
+    if (d && d < MIN) { setErr('Choose tomorrow or a later date. A rule can’t be deactivated on the same day, because background rules may be running.'); return; }
+    if (d && d < r.start) { setErr('End date must be on or after the start date.'); return; }
+    const extend = !d || (r.end && d > r.end);
+    const body = !d ? 'This rule will have <b>no end date</b> and stays active until a new end date is set.'
+      : extend ? `This rule will stay active until <b>${fmtDate(d)}</b>, then be deactivated. After that date it can’t be turned on again.`
+      : `This rule will be deactivated on <b>${fmtDate(d)}</b> and can’t be turned on again. Visits it already held stay on hold.`;
+    openModal({ title: 'Set end date', small: true, body: `<p style="line-height:1.5">${body}</p>`,
+      foot: '<button class="btn" id="mNo" type="button">Cancel</button><button class="btn btn--primary" id="mYes" type="button">Set end date</button>' });
+    $('mNo').addEventListener('click', closeModal);
+    $('mYes').addEventListener('click', () => { r.end = d; saveRules(rules); closeModal(); render(); toast(d ? 'End date set to ' + fmtDate(d) + '.' : 'End date removed.'); });
+  });
+  render();
+
+  mountProto('<div><b>Same as v3.</b> Only the Final review pop-up on Create Rule changed in v4. What v3 changed on this page: The status switch is gone. <b>Status</b> is a label: Active, Ending soon (deactivates within 5 days) or Inactive, in the same colors as the rules list. On an Inactive rule the criteria tiles turn grey as well. A blue bar at the top, the same as on the rules list, says <b>“To deactivate a rule, set an end date.”</b> The earliest date is tomorrow; the date can also be moved later or removed while the rule is Active. On an Inactive rule the bar is grey and says the rule ended.</div><small>Saving an end date asks for confirmation. An ended rule keeps its end date, can’t be edited and can’t be turned on again. Try rule 5 (ended) and rule 2 (ends next year).</small>');
+</script>
+</body>
+</html>

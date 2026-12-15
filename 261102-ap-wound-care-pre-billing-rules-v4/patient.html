@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Patient Profile — Prototype v4</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .ph { margin: 0 30px; background: #fff; border-radius: 4px; box-shadow: 0 0 4px rgba(0,0,0,.18); padding: 40px 30px; text-align: center; color: var(--gra-text-2); line-height: 1.6; }
+    .ph h2 { font-family: 'Roboto Condensed', sans-serif; font-weight: 400; font-size: 28px; color: var(--blu); margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="page-header"><h1 class="page-title">Patient Profile</h1></div>
+  <div class="ph">
+    <h2 id="who">Patient</h2>
+    <p>Placeholder page. In the Admin Portal this opens the existing Patient Profile, with the patient’s documents.<br>You can close this tab to return to Review Visit.</p>
+  </div>
+</main>
+<script src="shared.js"></script>
+<script>
+  mountChrome('Patient Profile');
+  $('who').textContent = new URLSearchParams(location.search).get('name') || 'Patient';
+</script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Review Visit — Wound Care Pre-Billing Audit — Prototype v4</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .layout { margin: 0 30px; display: grid; grid-template-columns: 560px 1fr; gap: 18px; align-items: start; }
+    .card { background: #fff; border-radius: 4px; box-shadow: 0 0 4px rgba(0,0,0,.18); }
+    .side { padding: 20px 22px 24px; }
+    .who { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+    .who h2 { font-family: 'Roboto Condensed', sans-serif; font-weight: 400; font-size: 28px; color: var(--blu); line-height: 1.1; }
+    .who small { font-size: 12px; color: var(--gra-text-2); display: block; }
+    .status-select { min-width: 190px; font-weight: 500; }
+    .status-select.pill--pending { background: #e3e8fb; color: #3b4aa8; } .status-select.pill--needs { background: #fdf0dc; color: #a56a00; } .status-select.pill--released { background: var(--green-soft); color: var(--green); }
+    .sec { font-family: 'Roboto Condensed', sans-serif; font-size: 16px; color: var(--blu); border-bottom: 1px solid var(--blu); padding-bottom: 3px; margin: 22px 0 10px; }
+    .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .facts a { color: var(--blu); text-decoration: none; } .facts a:hover { text-decoration: underline; }
+    .facts b { display: block; font-weight: 500; font-size: 14px; } .facts span { font-size: 12px; color: var(--gra-text-2); }
+    .lines { width: 100%; font-size: 13px; }
+    .lines th { font-size: 12px; padding: 6px 6px; border-bottom: 1px solid var(--blue-ligh-09); }
+    .lines td { padding: 6px 6px; vertical-align: top; }
+    .lines tbody tr:nth-child(odd) { background: none; } .lines tbody tr:hover { background: none; }
+    .lines .select { width: 112px; height: 30px; }
+    .lines .input { width: 104px; height: 30px; text-transform: uppercase; }
+    .lines .input::placeholder { text-transform: none; }
+    .lines .select:disabled, .lines .input:disabled { background: var(--gra-02); border-color: var(--gra-02); color: var(--gra-text-2); cursor: not-allowed; }
+    .lines .desc { padding-top: 9px; line-height: 1.35; }
+    .lines .icon-btn { margin-top: 2px; }
+    .tag { display: inline-block; font-family: 'Roboto Condensed', sans-serif; font-size: 10px; font-weight: 700; background: var(--gra-02); color: var(--gra-text-2); padding: 1px 5px; border-radius: 3px; margin: 3px 4px 0 0; }
+    .tag--new { background: var(--blue-ligh-09); color: var(--text-blue-dark); }
+    .lines-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+    .hint { font-size: 12px; color: var(--gra-text-2); margin: 8px 0 0; }
+    .line-msg { font-size: 12px; color: var(--red-text); margin-top: 6px; line-height: 1.5; }
+    .line-msg:empty { display: none; }
+    textarea { width: 100%; height: 120px; border: 1px solid var(--blue-ligh-09); border-radius: 4px; padding: 10px; font: 13px 'Roboto', sans-serif; resize: vertical; }
+    textarea:focus { outline: none; border-color: var(--blu); box-shadow: 0 0 0 2px var(--blue-ligh-11); }
+
+    .viewer { overflow: hidden; }
+    .tabs { display: flex; background: var(--blue-ligh-11); }
+    .tabs button { flex: 1; padding: 13px 6px; border: none; border-bottom: 3px solid transparent; background: none; font: 700 16px 'Roboto Condensed', sans-serif; color: var(--blue-ligh-04); cursor: pointer; }
+    .tabs button:hover { color: var(--blu); }
+    .tabs button:focus-visible { outline: 2px solid var(--blu); outline-offset: -4px; }
+    .tabs button[aria-selected="true"] { background: #fff; color: var(--blu); border-bottom-color: var(--blu); }
+    .bar { background: #6f8aa3; color: #fff; font-size: 13px; padding: 8px 14px; display: flex; justify-content: space-between; }
+    .doc { background: #dde7f1; padding: 18px 40px; height: 560px; overflow-y: auto; }
+    .doc__page { background: #fff; padding: 28px 34px; font-size: 13px; line-height: 1.7; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+    .doc__page h3 { font-size: 15px; margin-bottom: 8px; }
+    .doc__page table { margin-bottom: 14px; } .doc__page td, .doc__page th { padding: 4px 8px; border-bottom: 1px solid var(--gra-01); font-family: 'Roboto', sans-serif; font-size: 13px; }
+    .doc__page tbody tr { background: none !important; }
+    .pdf-line { height: 9px; background: var(--gra-02); border-radius: 2px; margin: 9px 0; }
+    .log { margin: 18px 30px 0; padding: 0 0 18px; }
+    .log h2 { font-family: 'Roboto Condensed', sans-serif; font-weight: 400; font-size: 24px; color: var(--blu); padding: 16px 24px 8px; }
+    .log table { margin: 0 24px; width: calc(100% - 48px); }
+
+    /* Images tab (layout as on the Visit Details page in VHSMDC) */
+    .imgs { display: grid; grid-template-columns: 210px 1fr; height: 596px; }
+    .imgs__list { border-right: 1px solid var(--gra-01); overflow-y: auto; background: #fff; }
+    .imgs__list h3 { font-family: 'Roboto Condensed', sans-serif; font-weight: 400; font-size: 20px; color: var(--blu); padding: 14px 12px 6px; }
+    .imgs__cols { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; padding: 4px 12px; border-bottom: 1px solid var(--gra-01); }
+    .wrow { display: flex; justify-content: space-between; gap: 8px; width: 100%; padding: 9px 12px; border: none; border-bottom: 1px solid var(--gra-01); background: none; font: 13px 'Roboto', sans-serif; color: var(--text-dark); text-align: left; cursor: pointer; }
+    .wrow:hover { background: var(--blue-ligh-11); }
+    .wrow:focus-visible { outline: 2px solid var(--blu); outline-offset: -2px; }
+    .wrow[aria-current="true"] { color: var(--blu); font-weight: 700; background: var(--blue-ligh-14); }
+    .wrow span:last-child { flex-shrink: 0; }
+    .imgs__main { padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .site { font-family: 'Roboto Condensed', sans-serif; font-size: 19px; color: var(--blu); }
+    .imgs__body { display: grid; grid-template-columns: 88px 1fr; gap: 12px; min-height: 0; flex: 1; }
+    .thumbs { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+    .thumbs__scroll { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; scrollbar-width: none; flex: 1; max-height: 392px; }
+    .thumbs__scroll::-webkit-scrollbar { display: none; }
+    .thumb { width: 80px; height: 80px; flex-shrink: 0; border: 2px solid transparent; border-radius: 6px; padding: 0; overflow: hidden; cursor: pointer; background: transparent; }
+    .thumb:hover { border-color: var(--blue-ligh-06); }
+    .thumb[aria-current="true"] { border-color: var(--blu); }
+    .thumb:focus-visible { outline: 2px solid var(--blu); outline-offset: 1px; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tbtn { width: 80px; height: 24px; border: none; border-radius: 4px; background: var(--blue-ligh-09); color: var(--blu); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .tbtn:hover { background: var(--blue-ligh-06); }
+    .tbtn svg { width: 14px; height: 14px; }
+    .stage { position: relative; background: #000; border-radius: 6px; overflow: hidden; aspect-ratio: 4 / 3; width: 100%; align-self: start; }
+    .stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .stage::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 70px; background: linear-gradient(rgba(0,0,0,.6), transparent); z-index: 1; pointer-events: none; }
+    .stage__meta { z-index: 2; position: absolute; top: 8px; left: 10px; right: 44px; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 2px 14px; font-size: 10px; line-height: 1.5; color: #fff; text-shadow: 0 0 3px #000; }
+    .stage__meta b { font-weight: 700; }
+    .stage__expand { z-index: 2; position: absolute; top: 6px; right: 8px; width: 28px; height: 28px; border: none; border-radius: 4px; background: rgba(0,0,0,.45); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .stage__expand:hover { background: rgba(0,0,0,.7); }
+    .stage__expand svg { width: 16px; height: 16px; }
+    .imgs__empty { color: var(--gra-text-2); font-size: 14px; padding: 40px 0; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="page-header">
+    <h1 class="page-title">Review Visit</h1>
+    <div class="page-actions"><a class="btn" href="index.html">Cancel</a><button class="btn btn--primary" id="save" type="button">Save</button></div>
+  </div>
+
+  <div class="layout">
+    <section class="card side">
+      <div class="who"><div><h2 id="clin"></h2><small>Clinician</small></div><div><select class="select status-select" id="status" aria-label="Status"></select><small style="margin-top:3px">Status</small></div></div>
+
+      <h3 class="sec">Visit details</h3>
+      <div class="facts"><div><b id="dos"></b><span>DOS</span></div><div><b><a id="pat" href="patient.html" target="_blank" rel="noopener"></a></b><span>Patient</span></div><div><b id="fac"></b><span>Facility</span></div></div>
+
+      <h3 class="sec">Billing lines</h3>
+      <table class="lines"><thead><tr><th>Line</th><th>CPT code</th><th>Modifier</th><th>Description</th><th><span class="sr">Delete line</span></th></tr></thead><tbody id="lines"></tbody></table>
+      <div class="lines-foot"><button class="link-btn" id="addLine" type="button">+ Add line</button></div>
+      <div class="line-msg" id="lineMsg" role="alert"></div>
+      <p class="hint" id="cptHint">To change CPT codes or modifiers, or to add or delete a line, set the status to <b>Needs CPT update</b>.</p>
+
+      <h3 class="sec">Comment</h3>
+      <textarea id="comment" placeholder="Add a comment about this review." aria-label="Comment"></textarea>
+    </section>
+
+    <section class="card viewer">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div id="viewBody"></div>
+    </section>
+  </div>
+
+  <section class="card log"><h2>Change log</h2>
+    <table><thead><tr><th>Date</th><th>Changed by</th><th>Line</th><th>Field updated</th><th>Old value</th><th>New value</th></tr></thead><tbody id="logRows"></tbody></table>
+  </section>
+</main>
+
+<script src="shared.js"></script>
+<script>
+  mountChrome('Review Visit');
+  const v = VISITS.find(x => x.id === +new URLSearchParams(location.search).get('id')) || VISITS[0];
+  const MAX_MODS = 4;
+  const descOf = c => CPT_DESC[c] || '';
+
+  /* Billing lines: id is stable, so Save can tell a changed line from an added or deleted one */
+  let seq = 0;
+  let lines = v.lines.map(([c, m]) => ({ id: ++seq, orig: c, origMod: m, cpt: c, mod: m }));
+  let saved = lines.map(l => ({ id: l.id, cpt: l.cpt, mod: l.mod }));
+  let errs = {};
+
+  $('clin').textContent = v.clin; $('dos').textContent = v.dos; $('pat').textContent = v.pat; $('pat').href = 'patient.html?name=' + encodeURIComponent(v.pat); $('pat').setAttribute('aria-label', v.pat + ' (opens the patient profile in a new tab)'); $('fac').textContent = v.fac;
+  $('status').innerHTML = STATUSES.map(s => `<option ${s === v.status ? 'selected' : ''}>${s}</option>`).join('');
+
+  const unlocked = () => $('status').value === 'Needs CPT update';
+  function tone() { $('status').className = 'select status-select ' + pillClass($('status').value); }
+
+  /* Modifiers: up to four two-character codes, separated by commas */
+  function parseMods(s) {
+    const parts = s.toUpperCase().split(/[\s,;]+/).filter(Boolean);
+    return { ok: parts.length <= MAX_MODS && parts.every(p => /^[A-Z0-9]{2}$/.test(p)), text: parts.join(', ') };
+  }
+
+  function drawLines() {
+    const u = unlocked();
+    $('lines').innerHTML = lines.map((l, i) => {
+      const tags = (l.orig === null ? '<span class="tag tag--new">New line</span>' : '')
+        + (l.orig !== null && l.cpt !== l.orig ? `<span class="tag">Original ${l.orig}</span>` : '')
+        + (l.orig !== null && l.mod !== l.origMod ? '<span class="tag">Modifier changed</span>' : '');
+      const options = (l.cpt ? '' : '<option value="">Select</option>') + [...new Set([...CPT_ALL, l.cpt].filter(Boolean))].map(c => `<option ${c === l.cpt ? 'selected' : ''}>${c}</option>`).join('');
+      return `<tr data-id="${l.id}"><td>${i + 1}</td>
+        <td><select class="select${errs[l.id] === 'cpt' ? ' select--error' : ''}" data-f="cpt" aria-label="CPT code for line ${i + 1}" ${u ? '' : 'disabled'}>${options}</select></td>
+        <td><input class="input${errs[l.id] === 'mod' ? ' input--error' : ''}" data-f="mod" value="${esc(l.mod)}" maxlength="14" placeholder="e.g. 25, 59" aria-label="Modifier for line ${i + 1}" autocomplete="off" ${u ? '' : 'disabled'}></td>
+        <td class="desc">${esc(descOf(l.cpt)) || '<span class="muted">–</span>'}<br>${tags}</td>
+        <td><button class="icon-btn" type="button" data-del="${l.id}" aria-label="Delete line ${i + 1}" ${u && lines.length > 1 ? '' : 'disabled'}>${ICON.trash}</button></td></tr>`;
+    }).join('');
+    $('addLine').disabled = !u;
+    $('cptHint').style.display = u ? 'none' : '';
+  }
+  const lineOf = el => lines.find(l => l.id === +el.closest('tr').dataset.id);
+  $('lines').addEventListener('change', e => {
+    const l = lineOf(e.target), f = e.target.dataset.f;
+    if (f === 'cpt') { l.cpt = e.target.value; if (errs[l.id] === 'cpt') delete errs[l.id]; }
+    else if (f === 'mod') { const p = parseMods(e.target.value); l.mod = p.text; if (errs[l.id] === 'mod') delete errs[l.id]; if (!p.ok) { l.mod = e.target.value.toUpperCase().trim(); errs[l.id] = 'mod'; } }
+    showLineMsg(); drawLines();
+  });
+  $('lines').addEventListener('click', e => {
+    const b = e.target.closest('[data-del]'); if (!b || b.disabled) return;
+    lines = lines.filter(l => l.id !== +b.dataset.del); delete errs[+b.dataset.del]; showLineMsg(); drawLines(); $('addLine').focus();
+  });
+  $('addLine').addEventListener('click', () => {
+    lines.push({ id: ++seq, orig: null, origMod: '', cpt: '', mod: '' }); drawLines();
+    const s = $('lines').querySelectorAll('select'); s[s.length - 1].focus();
+  });
+  $('status').addEventListener('change', () => { tone(); drawLines(); });
+  function showLineMsg() {
+    $('lineMsg').innerHTML = lines.map((l, i) => errs[l.id] === 'mod' ? `Line ${i + 1}: modifiers are two-character codes, up to ${MAX_MODS}, separated by commas (for example 25, 59).` : errs[l.id] === 'cpt' ? `Line ${i + 1}: select a CPT code, or delete the line.` : '').filter(Boolean).join('<br>');
+  }
+
+  /* ── Viewer tabs: Visit note, Billing note, PPTP (PDF), Images (MLI) ── */
+  const TABS = [['visit', 'Visit note'], ['bill', 'Billing note'], ['pptp', 'PPTP'], ['images', 'Images']];
+  $('tabs').innerHTML = TABS.map(([k, t]) => `<button role="tab" id="t-${k}" data-tab="${k}" aria-selected="false">${t}</button>`).join('');
+  const bar = (name, pages) => `<div class="bar"><span>${name}</span><span>${pages}</span></div>`;
+  const docView = (name, pages, html) => bar(name, pages) + `<div class="doc"><div class="doc__page">${html}</div></div>`;
+  const VIEWS = {
+    visit: () => docView('Visit note.pdf', '1 / 2', `<h3>Wound Care visit note</h3><p><b>Patient:</b> ${esc(v.pat)} &nbsp; <b>DOS:</b> ${v.dos}<br><b>Facility:</b> ${esc(v.fac)} &nbsp; <b>Clinician:</b> ${esc(v.clin)}</p><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p><p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p><p>Curabitur pretium tincidunt lacus. Nulla gravida orci a odio. Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris.</p>`),
+    bill: () => docView('Billing note.pdf', '1 / 1', `<h3>Billing note</h3><p>What will be billed for this visit.</p><table style="width:100%"><thead><tr><th>Line</th><th>CPT</th><th>Modifier</th><th>Description</th></tr></thead><tbody>${saved.map((l, i) => `<tr><td>${i + 1}</td><td>${l.cpt}</td><td>${l.mod || '–'}</td><td>${esc(descOf(l.cpt))}</td></tr>`).join('')}</tbody></table><p class="muted">Placeholder document. Shows the last saved billing lines.</p>`),
+    pptp: () => docView('PPTP.pdf', '1 / 1', `<h3>PPTP</h3><p><b>Patient:</b> ${esc(v.pat)} &nbsp; <b>DOS:</b> ${v.dos}</p><div class="pdf-line" style="width:92%"></div><div class="pdf-line" style="width:78%"></div><div class="pdf-line" style="width:96%"></div><div class="pdf-line" style="width:64%"></div><div class="pdf-line" style="width:88%"></div><div class="pdf-line" style="width:72%"></div><div class="pdf-line" style="width:94%"></div><div class="pdf-line" style="width:55%"></div><p class="muted" style="margin-top:18px">Placeholder PDF. The PPTP file for this visit opens here.</p>`),
+    images: () => imagesView()
+  };
+  let current = 'visit';
+  function tab(k) { current = k; TABS.forEach(([t]) => $('t-' + t).setAttribute('aria-selected', t === k)); $('viewBody').innerHTML = VIEWS[k](); if (k === 'images') bindImages(); }
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) tab(b.dataset.tab); });
+
+  /* ── Images (MLI): placeholder pictures, not patient images ── */
+  const WOUNDS = [['1 - End-Stage Skin Failure, Left, Shin', 5], ['2 - Chronic Ulcer, Right, Heel', 2], ['3 - Diabetic Foot Ulcer, Left, Ankle', 3], ['4 - Surgical Wound, Upper', 2], ['5 - Acute Burn, Right, Forearm', 0], ['6 - Infected Surgical Site, Left, Knee', 2], ['Unmatched Images', 4]];
+  function svgImg(kind, seed) {
+    const f = kind === 'fluor', sx = 190 + (seed * 23) % 40, sy = 150 + (seed * 17) % 30, rx = 120 + (seed * 11) % 40, ry = 70 + (seed * 7) % 30;
+    const svg = f
+      ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#7dff6a"/><stop offset=".6" stop-color="#27a93a"/><stop offset="1" stop-color="#0c3a14"/></radialGradient><radialGradient id="r" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff3b2f"/><stop offset="1" stop-color="#8a1010"/></radialGradient></defs><rect width="400" height="300" fill="#050806"/><ellipse cx="${sx}" cy="${sy}" rx="${rx}" ry="${ry}" fill="url(#g)"/><ellipse cx="${sx + 30}" cy="${sy - 6}" rx="${28 + seed * 4}" ry="${22 + seed * 3}" fill="url(#r)"/></svg>`
+      : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><radialGradient id="s" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#e8c4a8"/><stop offset="1" stop-color="#b98c70"/></radialGradient><radialGradient id="w" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#a3151c"/><stop offset=".7" stop-color="#c9444a"/><stop offset="1" stop-color="#e8a0a0"/></radialGradient></defs><rect width="400" height="300" fill="url(#s)"/><ellipse cx="${sx}" cy="${sy}" rx="${60 + seed * 6}" ry="${46 + seed * 4}" fill="url(#w)"/></svg>`;
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  }
+  const imgState = { wound: 0, img: 0 };
+  const woundImages = w => Array.from({ length: WOUNDS[w][1] }, (_, i) => ({ kind: (i + w) % 2 ? 'photo' : 'fluor', seed: i + w + 1, time: `13:${String(30 + i * 3).padStart(2, '0')}:25`, date: 'Apr 9, 2025' }));
+  function imagesView() {
+    const [name] = WOUNDS[imgState.wound], list = woundImages(imgState.wound), im = list[imgState.img] || null;
+    const parts = v.pat.split(' ');
+    const site = imgState.wound === WOUNDS.length - 1 ? 'Unmatched images' : 'Site ' + name;
+    const stage = im ? `<div class="stage"><img src="${svgImg(im.kind, im.seed)}" alt="${im.kind === 'fluor' ? 'Fluorescence' : 'Standard'} wound image ${imgState.img + 1} of ${list.length} (placeholder)">
+        <div class="stage__meta"><span><b>First Name:</b> ${esc(parts[0])}<br><b>Last Name:</b> ${esc(parts.slice(1).join(' '))}<br><b>Patient DOB:</b> 01/01/1950</span><span><b>Wound:</b> ${imgState.wound + 1}<br><b>Image Date:</b> ${im.date}</span><span><b>Image Time:</b> ${im.time}<br><b>Image Type:</b> ${im.kind === 'fluor' ? 'Fluorescence' : 'Standard'}</span></div>
+        <button class="stage__expand" type="button" id="expand" aria-label="Enlarge image">${ICON.expand}</button></div>` : '<div class="imgs__empty">There are no images for this wound.</div>';
+    return `<div class="imgs"><div class="imgs__list"><h3>Images</h3><div class="imgs__cols"><span>Wound(s)</span><span># Of Images</span></div>
+      ${WOUNDS.map(([n, c], i) => `<button class="wrow" type="button" data-w="${i}" ${i === imgState.wound ? 'aria-current="true"' : ''}><span>${esc(n)}</span><span>${c}</span></button>`).join('')}</div>
+      <div class="imgs__main"><div class="site">${esc(site)}</div>
+      <div class="imgs__body">${list.length ? `<div class="thumbs"><button class="tbtn" type="button" id="tUp" aria-label="Previous images">${ICON.up}</button><div class="thumbs__scroll" id="tScroll">${list.map((x, i) => `<button class="thumb" type="button" data-i="${i}" aria-label="Image ${i + 1} of ${list.length}" ${i === imgState.img ? 'aria-current="true"' : ''}><img src="${svgImg(x.kind, x.seed)}" alt=""></button>`).join('')}</div><button class="tbtn" type="button" id="tDown" aria-label="Next images">${ICON.down}</button></div>` : '<div></div>'}${stage}</div></div></div>`;
+  }
+  function bindImages() {
+    const body = $('viewBody');
+    body.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => { imgState.wound = +b.dataset.w; imgState.img = 0; $('viewBody').innerHTML = imagesView(); bindImages(); const n = $('viewBody').querySelector(`[data-w="${imgState.wound}"]`); if (n) n.focus(); }));
+    body.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => { imgState.img = +b.dataset.i; const top = $('tScroll').scrollTop; $('viewBody').innerHTML = imagesView(); bindImages(); $('tScroll').scrollTop = top; const n = $('viewBody').querySelector(`[data-i="${imgState.img}"]`); if (n) n.focus({ preventScroll: true }); }));
+    if ($('tUp')) { $('tUp').addEventListener('click', () => $('tScroll').scrollBy({ top: -176, behavior: 'smooth' })); $('tDown').addEventListener('click', () => $('tScroll').scrollBy({ top: 176, behavior: 'smooth' })); }
+    if ($('expand')) $('expand').addEventListener('click', () => {
+      const im = woundImages(imgState.wound)[imgState.img];
+      openModal({ title: 'Image (placeholder)', body: `<img src="${svgImg(im.kind, im.seed)}" alt="Enlarged wound image (placeholder)" style="width:100%;border-radius:4px;display:block">`, foot: '<button class="btn btn--primary" id="mOk" type="button">Close</button>' });
+      $('mOk').addEventListener('click', closeModal);
+    });
+  }
+  tab('visit');
+
+  /* ── Change log ── */
+  const today = '07/15/26';
+  const rows = [];
+  const dash = s => s || '–';
+  function drawLog() { $('logRows').innerHTML = rows.length ? rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td></tr>`).join('') : '<tr><td colspan="6" class="muted" style="padding:14px 10px">No changes yet.</td></tr>'; }
+  let savedStatus = v.status;
+  function validateLines() {
+    errs = {};
+    lines.forEach(l => { if (!l.cpt) errs[l.id] = 'cpt'; else if (!parseMods(l.mod).ok) errs[l.id] = 'mod'; });
+    showLineMsg(); drawLines();
+    const bad = lines.find(l => errs[l.id]);
+    if (bad) { const r = $('lines').querySelector(`tr[data-id="${bad.id}"] ${errs[bad.id] === 'cpt' ? 'select' : 'input'}`); if (r) r.focus(); }
+    return !bad;
+  }
+  $('save').addEventListener('click', () => {
+    if (!validateLines()) return;
+    const who = 'John Smith';
+    if ($('status').value !== savedStatus) { rows.push([today, who, '–', 'Status', savedStatus, $('status').value]); savedStatus = $('status').value; }
+    saved.forEach((s, i) => { if (!lines.some(l => l.id === s.id)) rows.push([today, who, i + 1, 'Billing line', `${s.cpt}${s.mod ? ' (' + s.mod + ')' : ''}`, 'Deleted']); });
+    lines.forEach((l, i) => {
+      const s = saved.find(x => x.id === l.id);
+      if (!s) rows.push([today, who, i + 1, 'Billing line', '–', `Added: ${l.cpt}${l.mod ? ' (' + l.mod + ')' : ''}`]);
+      else { if (s.cpt !== l.cpt) rows.push([today, who, i + 1, 'CPT', s.cpt, l.cpt]); if (s.mod !== l.mod) rows.push([today, who, i + 1, 'Modifier', dash(s.mod), dash(l.mod)]); }
+    });
+    saved = lines.map(l => ({ id: l.id, cpt: l.cpt, mod: l.mod }));
+    drawLog(); if (current === 'bill') tab('bill'); toast('Saved');
+  });
+  tone(); drawLines(); drawLog();
+
+  mountProto('<div><b>Same as v3.</b> Only the Final review pop-up on Create Rule changed in v4. What v3 changed on this page: The patient name under Visit details is now a link. It opens the patient profile in a new tab, so the reviewer keeps this visit open while checking other documents.</div><small>The patient profile already exists in the Admin Portal; the page it opens here is a placeholder. Everything in Billing lines unlocks only when the status is <b>Needs CPT update</b>. Try it, then Save to see the change log fill in. Modifiers: up to four two-character codes, separated by commas. The last line can’t be deleted; deleting has no confirmation.</small><small>The PPTP file and the images are placeholders, not patient images.</small>');
+</script>
+</body>
+</html>
