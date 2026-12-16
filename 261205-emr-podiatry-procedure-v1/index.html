@@ -373,7 +373,7 @@ function render() {
   <div class="am-body">
     <div class="pod" id="pod" ${isPod() ? '' : 'hidden'}>
       <div class="frow">
-        <div class="fcol-a"><div class="fg"><label for="prov">Last Seen By</label><input class="fld28" id="prov" type="text" placeholder="Provider name" value="${esc(S.prov)}" autocomplete="off"></div></div>
+        <div class="fcol-a"><div class="fg"><label for="prov">Last Seen By (for active care requirement)</label><input class="fld28" id="prov" type="text" placeholder="Provider name" value="${esc(S.prov)}" autocomplete="off"></div></div>
         <div class="fcol-b"><div class="fg"><label for="seen">Date Last Seen</label><input class="fld28" id="seen" type="date" max="${TODAY}" value="${S.date}"></div></div>
       </div>
       ${msField('find', 'Class Findings', S.find, FINDINGS, !S.find.size)}
