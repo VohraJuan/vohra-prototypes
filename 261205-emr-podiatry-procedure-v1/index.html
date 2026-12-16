@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Podiatry Procedure · Non-Visit Note · Web EMR · V1</title>
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700&family=Asap+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+<style>
+/* Tokens: Web EMR default theme (production names and values, design-systems/css-emr/css-assets/01-variables.css) */
+:root {
+  --clr-blue: #006AB5; --clr-white: #FFFFFF;
+  --clr-blue-light-04: #559DD0; --clr-blue-light-07: #96C4E3; --clr-blue-light-08: #ABD2EB; --clr-blue-light-09: #CAE6FC; --clr-blue-light-10: #DBF0FF;
+  --clr-blue-light-11: #E3F4FF; --clr-blue-light-12: #EDFAFF; --clr-blue-light-13: #F5FCFF; --clr-blue-light-14: #FAFDFF;
+  --clr-blue-dark-01: #0063AB; --clr-blue-dark-06: #014378;
+  --clr-link-dark: #393596; --clr-link: #6764CC; --clr-link-light-01: #A7A5E3; --clr-link-light-02: #C3C2F2; --clr-link-light-03: #E6E6FA; --clr-link-light-04: #F0F0FF;
+  --clr-green: #1DCC68; --clr-yellow: #F2A400; --clr-red: #EC3232; --clr-red-dark: #C12424;
+  --clr-gray: #708BA3; --clr-gray-01: #DEE8F2; --clr-gray-02: #EBF4FA;
+  --clr-text: #014378; --clr-text-gray: #708BA3;
+  --nav: #00508D;                      /* production: --navigation-background */
+  --boxshadow: 0 0 5px rgba(0,70,126,.3);
+  --radius-xlg: 8px; --radius-md: 4px; --radius-sm: 3px;
+  --font-lg: 16px; --font-reg: 14px; --font-sm: 12px;
+  --font-sans: 'Titillium Web', sans-serif;
+  --font-cond: 'Asap Condensed', sans-serif;
+  /* No production variable: the highlight colour of the browser's own select list (Category is a native select in production). Prototype only. */
+  --native-select-highlight: #1565C0;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: var(--font-sans); font-size: 14px; color: var(--clr-text); background: var(--clr-blue-light-12); min-width: 1440px; min-height: 864px; overflow: hidden; position: relative; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.mi { font-family: 'Material Icons Round'; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; -webkit-font-smoothing: antialiased; font-feature-settings: 'liga'; }
+.mo { font-family: 'Material Icons Outlined'; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; font-feature-settings: 'liga'; }
+
+/* ---------- Top bar + sidebar ---------- */
+.topbar { position: absolute; inset: 0 0 auto 0; height: 56px; background: var(--nav); z-index: 3; display: flex; align-items: center; padding: 0 0 0 22px; color: #fff; }
+.topbar img { height: 28px; display: block; }
+.topbar .right { margin-left: auto; display: flex; align-items: center; gap: 18px; padding-right: 26px; font-size: 14px; }
+.topbar .gauge { color: var(--clr-yellow); font-size: 24px; }
+.topbar .sep { width: 1px; height: 26px; background: var(--clr-blue-light-04); opacity: .7; }
+.topbar .timer { display: flex; align-items: center; gap: 7px; } .topbar .timer .mo { color: var(--clr-green); font-size: 20px; }
+.topbar .user { display: flex; align-items: center; gap: 8px; font-weight: 600; } .topbar .user .mi:first-child { font-size: 26px; }
+.sidebar { position: absolute; top: 56px; bottom: 0; left: 0; width: 59px; background: var(--nav); z-index: 2; }
+.sb-top { position: absolute; top: 67px; left: 0; width: 59px; height: 190px; }
+.sb-top img, .sb-bot img { display: block; }
+.sb-bot { position: absolute; bottom: 0; left: 0; width: 59px; height: 190px; }
+.sb-badge { position: absolute; left: 30px; top: 138px; width: 19px; height: 19px; border-radius: 50%; background: var(--clr-red-dark); border: 2px solid #fff; color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; line-height: 1; }
+
+/* ---------- Home page (from 261101 v3, matched to the QA screenshot of 2026-12-16) ---------- */
+.page { position: absolute; top: 56px; left: 59px; right: 0; bottom: 0; display: flex; background: var(--clr-blue-light-12); }
+.main { flex: 1; min-width: 0; background: var(--clr-blue-light-13); border-radius: 8px 0 0 0; position: relative; }
+.main-top { height: 710px; position: relative; padding: 18px 20px 0 27px; }
+.fac { width: 440px; height: 46px; background: #fff; border: 1px solid var(--clr-blue-light-09); border-radius: 6px; box-shadow: 0 0 4px rgba(0,70,126,.12); display: flex; align-items: center; padding: 0 8px 0 15px; gap: 8px; }
+.fac .ico { font-size: 22px; color: var(--clr-blue); align-self: flex-start; margin-top: 7px; }
+.fac .txt { flex: 1; min-width: 0; }
+.fac b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 600; letter-spacing: .02em; color: var(--clr-blue); text-transform: uppercase; line-height: 18px; }
+.fac small { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: var(--clr-text-gray); white-space: nowrap; }
+.fac .go { flex: none; width: 32px; height: 32px; border-radius: 6px; background: var(--clr-link-light-03); color: var(--clr-link); display: grid; place-items: center; font-size: 26px; }
+.toolbar { position: absolute; top: 22px; right: 20px; display: flex; gap: 13px; align-items: center; }
+.btn-outline { font-family: var(--font-cond); font-size: 14px; font-weight: 500; color: var(--clr-link); background: var(--clr-link-light-03); border: 1px solid var(--clr-link-light-02); border-radius: 2px; height: 24px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; cursor: default; }
+.btn-outline .mi, .btn-outline .mo { font-size: 18px; }
+.tabs { position: absolute; top: 80px; left: 27px; right: 0; border-bottom: 1px solid var(--clr-blue-light-07); height: 27px; display: flex; gap: 4px; }
+.tab { height: 27px; padding: 0 14px; display: flex; align-items: center; font-family: var(--font-cond); font-size: 14px; font-weight: 500; color: var(--clr-link); background: var(--clr-link-light-03); border: 1px solid var(--clr-link-light-02); border-bottom: 0; border-radius: 3px 3px 0 0; }
+.tab.on { background: var(--clr-blue-light-13); border-color: var(--clr-blue-light-07); color: var(--clr-blue); font-weight: 600; height: 28px; }
+.filters { position: absolute; top: 114px; left: 27px; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--clr-text-gray); }
+.in { width: 180px; height: 26px; background: #fff; border: 1px solid var(--clr-gray-01); border-radius: 3px; padding: 0 6px; display: flex; align-items: center; color: var(--clr-blue-light-09); font-size: 14px; }
+.sel { width: 149px; height: 26px; background: #fff; border: 1px solid var(--clr-gray-01); border-radius: 3px; padding: 0 6px; display: flex; align-items: center; justify-content: space-between; color: var(--clr-blue-dark-06); font-size: 14px; }
+.sel .mi { color: var(--clr-link); font-size: 20px; }
+.tbl { position: absolute; top: 164px; left: 0; right: 0; font-size: 12px; }
+.tr { display: grid; grid-template-columns: 156px 153px 119px 144px 215px 109px 1fr; height: 31px; align-items: center; padding-left: 28px; }
+.tr.h { color: var(--clr-blue-dark-06); height: 30px; }
+.tr.h span { position: relative; }
+.tr.h .srt::before { content: ''; position: absolute; left: -12px; top: 3px; border: 4px solid transparent; border-bottom: 5px solid var(--clr-blue-light-07); border-top: 0; }
+.tr.h .srt::after { content: ''; position: absolute; left: -12px; top: 10px; border: 4px solid transparent; border-top: 5px solid var(--clr-blue-light-07); border-bottom: 0; }
+.tr .rng { display: inline-block; margin-left: 5px; font-size: 11px; color: var(--clr-link); border: 1px solid var(--clr-link-light-02); border-radius: 2px; padding: 0 6px; background: #fff; }
+.tr.hl { background: var(--clr-blue-light-11); border-top: 1px solid var(--clr-blue-light-07); border-bottom: 1px solid var(--clr-blue-light-07); font-weight: 600; font-size: 14px; color: var(--clr-blue); }
+.tr.r { font-size: 14px; background: var(--clr-blue-light-14); }
+.pill { display: inline-block; font-family: var(--font-cond); font-size: 10px; line-height: 16px; height: 16px; width: 72px; text-align: center; border-radius: 2px; background: #F4A3A3; color: var(--clr-blue-dark-06); font-weight: 400; }
+.cards { position: absolute; left: 0; right: 0; bottom: 0; height: 154px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; padding: 0 20px 26px 27px; align-items: end; }
+.cd { background: #fff; border-radius: 6px; height: 126px; box-shadow: 0 0 4px rgba(0,70,126,.1); padding: 10px 16px; font-size: 12px; }
+.cd h4 { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; letter-spacing: .02em; color: var(--clr-blue); padding-bottom: 6px; border-bottom: 1px solid var(--clr-blue-dark-06); margin-bottom: 8px; } .cd h4 .mo { color: var(--clr-link-light-01); font-size: 20px; }
+.cd .big { display: flex; justify-content: space-around; font-size: 30px; color: var(--clr-blue); }
+.cd .chips { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 6px; margin-top: 4px; } .cd .chips i { height: 16px; border-radius: 2px; font-style: normal; white-space: nowrap; font-size: 10px; text-align: center; line-height: 16px; font-family: var(--font-cond); color: var(--clr-blue-dark-06); }
+.cd .lk { font-family: var(--font-cond); font-weight: 500; font-size: 11px; color: var(--clr-link-dark); line-height: 14px; }
+.cd .sbtn { float: right; margin-top: -4px; background: var(--clr-link); color: #fff; font-family: var(--font-cond); font-size: 12px; padding: 0 10px; height: 20px; line-height: 20px; border-radius: 2px; border: 1px solid var(--clr-link-dark); }
+
+/* Right panel */
+.rpanel { width: 430px; flex: none; background: #fff; position: relative; }
+.pt { height: 205px; padding: 22px 18px 0 28px; position: relative; }
+.pt h2 { font-size: 16px; font-weight: 600; letter-spacing: .03em; color: var(--clr-blue); text-transform: uppercase; }
+.mv { position: absolute; right: 18px; top: 22px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--clr-text-gray); }
+.mv i { width: 56px; height: 20px; border-radius: 10px; background: var(--clr-gray); color: #fff; font-style: normal; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: flex-end; padding: 0 8px 0 0; position: relative; }
+.mv i::before { content: ''; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+.fx { display: grid; grid-template-columns: 1.1fr .9fr .9fr 1fr; gap: 12px 6px; margin-top: 34px; }
+.fx div { font-size: 14px; font-weight: 600; color: var(--clr-blue-dark-06); line-height: 17px; }
+.fx small { display: block; font-size: 12px; font-weight: 400; color: var(--clr-text-gray); }
+.fx .mi { font-size: 14px; color: var(--clr-link); }
+.rest { background: var(--clr-blue-light-13); position: absolute; top: 205px; left: 0; right: 0; bottom: 0; padding: 28px 18px 0 28px; }
+.row-4col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+/* Vertical action buttons: production 04-buttons.css (.emr-btn-vertical). SVGs are from the QA markup (2026-12-16). */
+.emr-btn-vertical { display: flex; flex-direction: column; justify-content: center; align-items: center; margin: 0; background: none; border: none; outline: none; font-family: var(--font-cond); letter-spacing: .03em; line-height: 1; cursor: pointer; transition: transform .015s, box-shadow .15s; }
+.emr-btn-vertical:hover { transform: scale(1.02); box-shadow: 0 0 5px rgba(0,70,126,.3); }
+.emr-btn-vertical.btn-md { row-gap: 4px; border-radius: var(--radius-sm); padding: .5em .3em; font-size: var(--font-reg); }
+.emr-btn-vertical.btn-main { background-color: var(--clr-link); border: 1px solid var(--clr-link-dark); color: var(--clr-white); }
+.emr-btn-vertical.btn-light { background-color: var(--clr-link-light-03); border: 1px solid var(--clr-link-light-02); color: var(--clr-link); }
+button.emr-btn-vertical.btn-light:disabled { background-color: var(--clr-gray-02); border: 1px solid var(--clr-gray-01); color: var(--clr-gray); cursor: default; }
+button.emr-btn-vertical.btn-light:disabled:hover { transform: none; box-shadow: none; }
+.emr-icon { display: flex; align-items: center; justify-content: center; height: 24px; }
+.emr-icon svg { height: 22px; width: auto; display: block; }
+/* icon colours: the QA SVGs carry #5450b1 inline; on the solid button they read white (prototype stand-in for the production override) */
+.btn-main .emr-icon svg * { fill: var(--clr-white); stroke: var(--clr-white); }
+.btn-main .emr-icon svg path[fill="none"] { fill: none; }
+.btn-light:disabled .emr-icon svg { opacity: .5; }
+.oth { margin-top: 8px; height: 32px; background: var(--clr-link-light-03); border: 1px solid var(--clr-link-light-02); border-radius: 2px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-family: var(--font-cond); font-weight: 500; font-size: 14px; color: var(--clr-link); }
+.fld { margin-top: 18px; } .fld .l { display: flex; justify-content: space-between; font-size: 14px; color: var(--clr-blue-dark-06); } .fld .l .mi { color: var(--clr-link); font-size: 18px; }
+.fld .b { height: 44px; margin-top: 3px; background: #fff; border: 1px solid var(--clr-gray-01); border-radius: 2px; }
+.hist { margin-top: 20px; display: flex; justify-content: space-between; font-size: 12px; color: var(--clr-text-gray); border-bottom: 1px solid var(--clr-blue); padding-bottom: 6px; } .hist .mi { font-size: 18px; color: var(--clr-link-light-01); }
+
+/* ---------- Additional Notes pop-up (production: design-systems/web-emr/popups.md, QA screenshots 2026-12-16) ---------- */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.backdrop { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: #00356680; }
+.backdrop.open { display: flex; animation: fade-in .4s; }
+/* overflow stays visible: the menus open below the field and run past the pop-up, as the Category list does on QA */
+.am { width: 482px; min-height: 506px; background: var(--clr-blue-light-14); border-radius: var(--radius-xlg); box-shadow: 0 0 6px rgb(0 30 108 / 60%); display: flex; flex-direction: column; position: relative; font-family: var(--font-sans); color: var(--clr-text); }
+.am-head { background: var(--clr-blue-light-04); color: var(--clr-white); display: flex; align-items: center; justify-content: space-between; padding: 8px 18px 8px 27px; border-radius: var(--radius-xlg) var(--radius-xlg) 0 0; min-height: 54px; }
+.am-head h2 { font-size: 16px; font-weight: 600; letter-spacing: .02em; line-height: 1.1; }
+.am-head small { display: block; font-size: 12px; font-weight: 600; line-height: 1.1; }
+.am-x { width: 24px; height: 24px; display: grid; place-items: center; color: var(--clr-white); font-size: 24px; }
+.am-x:hover { opacity: .8; }
+.am :focus-visible { outline: 2px solid var(--clr-link-light-01); outline-offset: 2px; }
+.am-band { background: var(--clr-blue-light-12); padding: 12px 27px 14px; }
+.ro { display: flex; gap: 16px; margin-bottom: 7px; }
+.ro p { font-size: var(--font-reg); line-height: 1.15; letter-spacing: .02em; color: var(--clr-text); }
+.ro small { display: block; font-size: var(--font-sm); color: var(--clr-text-gray); line-height: 1.15; }
+.frow { display: flex; gap: 18px; align-items: flex-start; }
+.fcol-a { width: 286px; flex: none; } .fcol-b { width: 123px; flex: none; }
+/* form group: production 05-inputs.css (.emr-form-group): 12px gray label above a 28px field */
+.fg { position: relative; } .fw { position: relative; }
+.fg > label, .fg > .lab { display: block; font-size: var(--font-sm); color: var(--clr-text-gray); letter-spacing: .03em; margin-bottom: 2px; line-height: 1.3; }
+.fld28 { width: 100%; height: 28px; padding: .2em .4em; border: 1px solid var(--clr-blue-light-10); border-radius: var(--radius-md); background: var(--clr-white); font-family: var(--font-sans); font-size: var(--font-reg); letter-spacing: .05em; color: var(--clr-text); outline: none; -webkit-appearance: none; appearance: none; transition: border-bottom-color .3s, box-shadow .3s; }
+.fld28::placeholder { color: var(--clr-gray-01); }
+.fld28:hover:not(:disabled), .fld28:focus:not(:disabled) { border-bottom-color: var(--clr-link); box-shadow: var(--boxshadow); }
+.fld28:disabled { background: var(--clr-blue-light-13); color: var(--clr-gray); opacity: .8; cursor: default; }
+.fld28.invalid { border-color: var(--clr-red); }
+input[type="date"].fld28::-webkit-datetime-edit { color: var(--clr-text); }
+input[type="date"].fld28.empty::-webkit-datetime-edit { color: var(--clr-gray-01); }
+input[type="date"].fld28::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .7; }
+/* custom select button: production button.emr-btn-dropdown__btn */
+.dd { display: flex; align-items: center; justify-content: space-between; text-align: left; }
+.dd > div { max-width: calc(100% - 20px); overflow: hidden; white-space: nowrap; }
+.dd .mi { color: var(--clr-link-light-01); font-size: 22px; flex: none; transition: transform .2s; }
+.dd[aria-expanded="true"] .mi { transform: rotate(180deg); color: var(--clr-link); }
+.dd .chip, .dd .val { font-size: var(--font-reg); letter-spacing: .02em; }
+.dd .chip { display: inline-block; max-width: 100%; vertical-align: middle; background: var(--clr-blue-light-11); color: var(--clr-blue); border-radius: var(--radius-sm); padding: 2px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd .chip + .chip { margin-left: 4px; }
+.helper { font-size: var(--font-sm); color: var(--clr-text-gray); margin-top: 2px; line-height: 1.3; letter-spacing: .02em; }
+.helper.bad { color: var(--clr-red-dark); }
+.helper .mi { font-size: 14px; vertical-align: -3px; margin-right: 2px; }
+
+/* Category menu: the browser's own select list in production, replicated for the prototype */
+.sel-menu { position: absolute; top: 30px; left: 0; min-width: 100%; width: max-content; max-width: 420px; background: var(--clr-white); border: 1px solid var(--clr-gray); box-shadow: var(--boxshadow); padding: 2px 0; z-index: 20; display: none; font-size: var(--font-reg); letter-spacing: .02em; }
+.sel-menu.open { display: block; }
+.sel-menu .gh { font-weight: 700; padding: 4px 8px 2px; line-height: 20px; color: var(--clr-text); }
+.sel-menu .it { display: block; width: 100%; text-align: left; padding: 0 8px 0 26px; line-height: 24px; color: var(--clr-text); }
+.sel-menu .it.blank { height: 24px; padding: 0; }
+.sel-menu .it:hover, .sel-menu .it:focus-visible { background: var(--native-select-highlight); color: var(--clr-white); outline: none; }
+.sel-menu .it[aria-selected="true"] { font-weight: 600; }
+
+/* Multiselect menu: production .emr-btn-dropdown__menu with checkbox rows (QA screenshot 2026-12-16 134747) */
+.ms-menu { position: absolute; top: 30px; left: 0; width: 100%; background: var(--clr-white); border-radius: var(--radius-sm); box-shadow: var(--boxshadow); padding: 5px 12px 8px; z-index: 20; display: none; max-height: 380px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--clr-link-light-01) var(--clr-link-light-03); }
+.ms-menu.open { display: block; }
+.ms-clear { display: flex; justify-content: flex-end; }
+.ms-clear button { display: inline-flex; align-items: center; gap: 2px; font-family: var(--font-sans); font-size: var(--font-sm); color: var(--clr-text-gray); padding: 2px 0 2px 6px; border-radius: var(--radius-sm); }
+.ms-clear button:hover { color: var(--clr-link); }
+.ms-clear .mi { font-size: 14px; }
+.ms-cat { margin-bottom: 5px; display: flex; flex-direction: column; row-gap: 2px; }
+.ms-cat > .gt { font-size: var(--font-reg); font-weight: 600; color: var(--clr-text); letter-spacing: .02em; padding: 4px 0 2px; margin-top: 4px; }
+.ms-cat label { display: flex; align-items: flex-start; gap: 8px; padding: 3px 5px; border-radius: var(--radius-sm); cursor: pointer; font-size: var(--font-reg); letter-spacing: .02em; line-height: 1.25; }
+.ms-cat label:hover { background: var(--clr-blue-light-12); font-weight: 600; }
+.ms-cat label:has(input:checked) { background: var(--clr-blue-light-11); font-weight: 700; }
+/* checkbox: production .emr-input[type=checkbox] (16px, 1px --clr-link border, 3px radius, white tick on --clr-link) */
+.cb { position: relative; appearance: none; -webkit-appearance: none; flex: none; width: 16px; height: 16px; margin: 1px 0 0; border: 1px solid var(--clr-link); border-radius: 3px; background: var(--clr-white); outline: none; cursor: pointer; transition: all .15s ease-out 0s; }
+.cb:hover { box-shadow: 0 0 8px #8CC4EC; } /* production value: not a variable */
+.cb:checked { background-color: var(--clr-link); border-color: var(--clr-link); }
+.cb:checked::before { content: ''; position: absolute; display: block; border: solid var(--clr-white); border-width: 0 2px 2px 0; width: 5px; height: 9px; left: 4px; top: 0; transform: rotate(40deg); }
+.ms-cat label:has(.cb:focus-visible) { outline: 2px solid var(--clr-link-light-01); outline-offset: -2px; }
+
+/* body, notes, footer */
+.am-body { flex: 1; display: flex; flex-direction: column; padding: 14px 27px 0; }
+.pod { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.pod[hidden] { display: none; }
+.notes { flex: 1; display: flex; flex-direction: column; min-height: 92px; }
+.notes textarea { flex: 1; min-height: 70px; width: 100%; margin-top: 2px; resize: none; padding: .4em; background: var(--clr-white); border: 1px solid var(--clr-blue-light-10); border-radius: var(--radius-md); font-family: var(--font-sans); font-size: var(--font-reg); color: var(--clr-text); letter-spacing: .05em; outline: none; }
+.notes textarea:hover, .notes textarea:focus { border-bottom-color: var(--clr-link); box-shadow: var(--boxshadow); }
+.am-foot { display: flex; align-items: center; justify-content: space-between; padding: 16px 27px 18px; }
+.pg { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: var(--font-sm); color: var(--clr-text); }
+.pbtn { white-space: nowrap; font-family: var(--font-cond); font-size: var(--font-reg); font-weight: 400; letter-spacing: .03em; line-height: 1; height: 24px; padding: 0 11px; border-radius: var(--radius-sm); display: inline-flex; align-items: center; justify-content: center; gap: 4px; transition: background-color .3s, border-color .3s; }
+.pbtn .mi { font-size: 18px; }
+.pbtn.solid { background: var(--clr-link); border: 1px solid var(--clr-link-dark); color: var(--clr-white); }
+.pbtn.solid:hover { background: var(--clr-link-dark); }
+.pbtn.outline { background: transparent; border: 1px solid var(--clr-link-light-01); color: var(--clr-link); }
+.pbtn.outline:hover { border-color: var(--clr-link); background: var(--clr-link-light-04); }
+.pbtn:disabled, .pbtn:disabled:hover { color: var(--clr-text-gray); background: var(--clr-gray-01); border: 1px solid var(--clr-gray-01); cursor: default; }
+.pbtn.pgb { padding: 0 8px; }
+.pbtn.pgb.first { background: var(--clr-white); border: 1px solid var(--clr-link-light-01); color: var(--clr-link); }
+.btns { display: flex; gap: 6px; }
+
+/* Prototype panel (outside the product UI) */
+.proto { position: fixed; left: 80px; bottom: 190px; z-index: 55; width: 226px; background: #fff; border: 1px solid var(--clr-gray-01); border-radius: 6px; box-shadow: 0 2px 10px rgba(0,50,100,.2); padding: 10px 12px; font-size: 12px; color: var(--clr-text-gray); }
+.proto b { display: block; color: var(--clr-blue-dark-06); font-size: 12px; margin-bottom: 6px; }
+.proto button { display: block; width: 100%; height: 24px; margin-top: 4px; border: 1px solid var(--clr-gray-01); border-radius: 3px; font-size: 12px; color: var(--clr-blue-dark-06); }
+.proto button:hover { background: var(--clr-gray-02); }
+.proto p { line-height: 15px; margin-top: 8px; }
+.proto[hidden] { display: none; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <img src="logo.svg" alt="Vohra">
+  <div class="right">
+    <span class="mo gauge">speed</span><span class="sep"></span>
+    <span class="timer"><span class="mo">timer</span>29:56</span><span class="sep"></span>
+    <span class="user"><span class="mi">account_circle</span>Dr. Juan Millan<span class="mi" style="font-size:22px;margin-left:12px">expand_more</span></span>
+  </div>
+</header>
+<aside class="sidebar">
+  <div class="sb-top"><img src="sidebar-top.svg" alt="" width="59" height="190"><span class="sb-badge">3</span></div>
+  <div class="sb-bot"><img src="sidebar-bottom.svg" alt="" width="59" height="190"></div>
+</aside>
+
+<div class="page">
+  <main class="main">
+    <div class="main-top">
+      <div class="fac"><span class="mo ico">home_work</span><div class="txt"><b>0.5 Mile Facility</b><small>Level of Care: HOMEVISIT &nbsp;|&nbsp; DDP Status: Yes &nbsp;|&nbsp; Total Patients: 8</small></div><span class="mi go">chevron_right</span></div>
+      <div class="toolbar">
+        <span class="btn-outline"><span class="mi">sync</span>Mini Sync</span>
+        <span class="btn-outline"><span class="mi">add</span>Add Patient</span>
+        <span class="btn-outline"><img src="icon-more.svg" alt="" width="16" height="14">Other</span>
+      </div>
+      <div class="tabs"><div class="tab on">Home</div><div class="tab">Skin Assmt</div><div class="tab">Stalled Wounds</div></div>
+      <div class="filters">Patient <span class="in">Search...</span><span style="margin-left:22px">Active Status</span><span class="sel">Active <span class="mi">expand_more</span></span></div>
+      <div class="tbl">
+        <div class="tr h"><span class="srt">Last Name</span><span class="srt">First Name</span><span class="srt">Room <i class="rng">1-9</i></span><span class="srt">Visit Status</span><span class="srt">Patient Status</span><span class="srt">Last Visit</span><span class="srt">Follow-Up</span></div>
+        <div class="tr hl"><span>DDP</span><span>Eligibility</span><span></span><span><i class="pill">Incomplete</i></span><span>Active</span><span>12/16/2026</span><span>12/16/2026</span></div>
+        <div class="tr r"><span>UMT</span><span>Testing</span><span>asd</span><span><i class="pill">Incomplete</i></span><span>Active</span><span>12/16/2026</span><span></span></div>
+        <div class="tr r"><span>Bug</span><span>61701</span><span></span><span></span><span>Active</span><span>12/16/2026</span><span>09/17/2026</span></div>
+        <div class="tr r"><span>Etiology</span><span>Update</span><span></span><span></span><span>Active</span><span>12/16/2026</span><span>11/08/2026</span></div>
+        <div class="tr r"><span>Lindsay</span><span>Sara</span><span></span><span></span><span>Active</span><span>12/16/2026</span><span>10/08/2026</span></div>
+      </div>
+    </div>
+    <div class="cards">
+      <div class="cd"><h4><span class="mo">sync</span>Daily Sync</h4><span class="sbtn">Start Sync</span>Last Sync was on<br><b style="font-size:14px;font-weight:600">Wed Sep 30, 2026</b></div>
+      <div class="cd"><h4><span class="mo">description</span>Visit Status</h4><div class="big"><span>38</span><span>0</span><span>0</span></div><div class="chips"><i style="background:#F4A3A3">Incomplete</i><i style="background:#F8CE6A">On Hold</i><i style="background:#9BDDB5">Pending Submit</i></div></div>
+      <div class="cd"><h4><span class="mo">link</span>Helpful Links</h4><div class="lk">Practice Management<br>Utilization Dashboard<br>Clinician Portal<br>Clinician Resource</div></div>
+      <div class="cd"><h4><span class="mo">person_search</span>Global Patient Search</h4><span class="in" style="width:100%">Enter Patient Name</span></div>
+      <div class="cd"><h4><span class="mo">notifications_none</span>Notification</h4><b style="font-size:14px">Test message</b><div style="font-size:10px;color:var(--clr-text-gray)">Mon 11/02/2026 10:16 AM</div><b style="font-size:14px">Test message</b></div>
+    </div>
+  </main>
+  <aside class="rpanel">
+    <div class="pt">
+      <h2>DDP, Eligibility</h2><div class="mv">Multi Visits <i>NO</i></div>
+      <div class="fx">
+        <div>01/01/1995<small>DOB</small></div><div>31<small>Age</small></div><div><span class="mi">edit</span><small>Room</small></div><div>N/A<small>SSG Approved</small></div>
+        <div>Pending/Unknown<small>Insurance</small></div><div>Home<small>POS</small></div><div>Unk<small>DDP</small></div>
+      </div>
+    </div>
+    <div class="rest">
+      <div class="row-4col">
+        <button class="emr-btn-vertical btn-md btn-main" tabindex="-1">
+          <div class="emr-icon"><svg xmlns="http://www.w3.org/2000/svg" width="36.363" height="36.364" viewBox="0 0 36.363 36.364"><g transform="translate(18674.182 -9085.1)"><path d="M30.706,9.543H20.374a2.566,2.566,0,0,0-2.583,2.543v7.629H3.583V7H1V27.343H3.583V22.257h31v5.086h2.583V15.9a6.416,6.416,0,0,0-6.458-6.357Zm3.875,10.172H20.374V12.086H30.706A3.849,3.849,0,0,1,34.581,15.9Z" transform="translate(-18675.082 9094.021)" fill="#5450b1" stroke="#5450b1" stroke-width="0.2"></path><path d="M7.45,10.043A1.907,1.907,0,1,1,5.543,11.95,1.907,1.907,0,0,1,7.45,10.043m0-2.543a4.45,4.45,0,1,0,4.45,4.45A4.45,4.45,0,0,0,7.45,7.5Z" transform="translate(-18671.861 9094.567)" fill="#5450b1" stroke="#5450b1" stroke-width="0.2"></path><path d="M18.214,6.086H13.129V1H10.586V6.086H5.5V8.629h5.086v5.086h2.543V8.629h5.086Z" transform="translate(-18667.857 9084.2)" fill="#5450b1" stroke="#5450b1" stroke-width="0.2"></path></g></svg></div>
+          <span>Continue Visit</span>
+        </button>
+        <button class="emr-btn-vertical btn-md btn-light" disabled>
+          <div class="emr-icon"><svg xmlns="http://www.w3.org/2000/svg" width="46.461" height="32.935" viewBox="0 0 46.461 32.935" style="height: 20px; margin: 2px 0;"><g transform="translate(1.25 1.25)"><path d="M42.162,6.727l-9.536,4.227V5.882A3.382,3.382,0,0,0,29.244,2.5H3.882A3.382,3.382,0,0,0,.5,5.882V29.553a3.382,3.382,0,0,0,3.382,3.382H29.244a3.382,3.382,0,0,0,3.382-3.382V24.481l9.536,4.227a1.691,1.691,0,0,0,2.3-1.589V8.316a1.691,1.691,0,0,0-2.3-1.589h0Z" transform="translate(-0.5 -2.5)" fill="none" stroke="#5450b1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path><path d="M10.205,10.46A4.272,4.272,0,1,0,5.934,6.188,4.272,4.272,0,0,0,10.205,10.46Z" transform="translate(6.421 3.528)" fill="none" stroke="#5450b1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path><path d="M5.008,11.193A5.618,5.618,0,0,1,6.045,8.051,8.534,8.534,0,0,1,13,4.743a8.534,8.534,0,0,1,6.95,3.309,5.617,5.617,0,0,1,1.037,3.141" transform="translate(3.634 13.506)" fill="none" stroke="#5450b1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></g></svg></div>
+          <span>Telemed</span>
+        </button>
+        <button class="emr-btn-vertical btn-md btn-light" id="nonVisit" data-hot>
+          <div class="emr-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22.729" height="26.587" viewBox="0 0 22.729 26.587"><g transform="translate(-1486.25 -9450.748)"><g transform="translate(1485.39 9450.37)"><path d="M22.837,23.787a1.93,1.93,0,0,1-1.93,1.93H3.54a1.93,1.93,0,0,1-1.93-1.93V2.56A1.93,1.93,0,0,1,3.54.63H14.319a1.93,1.93,0,0,1,1.364.565l6.589,6.589a1.93,1.93,0,0,1,.565,1.364Z" transform="translate(0 0.498)" fill="none" stroke="#5450b1" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path><path d="M7.547,6.387h4.824" transform="translate(-1.015 -0.328)" fill="none" stroke="#5450b1" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path><path d="M7.547,9.787H18.2" transform="translate(-1.015 0.998)" fill="none" stroke="#5450b1" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path><g transform="translate(6.533 15.51)"><path d="M6.291,9.26.5,15.051" transform="translate(-0.5 -9.26)" fill="none" stroke="#5450b1" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path><path d="M.5,9.26l5.791,5.791" transform="translate(-0.5 -9.26)" fill="none" stroke="#5450b1" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path></g></g></g></svg></div>
+          <span>Non-Visit</span>
+        </button>
+        <button class="emr-btn-vertical btn-md btn-light" disabled>
+          <div class="emr-icon"><svg xmlns="http://www.w3.org/2000/svg" width="36.811" height="40.623" viewBox="0 0 36.811 40.623"><g transform="translate(1.25 1.25)"><path d="M27.78,4c4.146.023,6.391.207,7.856,1.672,1.675,1.675,1.675,4.371,1.675,9.762V26.872c0,5.391,0,8.087-1.675,9.762s-4.371,1.675-9.762,1.675H14.437c-5.391,0-8.087,0-9.762-1.675S3,32.263,3,26.872V15.435c0-5.391,0-8.087,1.675-9.762C6.14,4.209,8.385,4.025,12.531,4" transform="translate(-3 -0.186)" fill="none" stroke="#5450b1" stroke-width="2.5"></path><path d="M8,14H23.249" transform="translate(1.531 8.874)" fill="none" stroke="#5450b1" stroke-linecap="round" stroke-width="2.5"></path><path d="M7,10.5H26.061" transform="translate(0.625 5.702)" fill="none" stroke="#5450b1" stroke-linecap="round" stroke-width="2.5"></path><path d="M9,17.5H20.437" transform="translate(2.437 12.045)" fill="none" stroke="#5450b1" stroke-linecap="round" stroke-width="2.5"></path><path d="M8,4.859A2.859,2.859,0,0,1,10.859,2H20.39a2.859,2.859,0,0,1,2.859,2.859V6.765A2.859,2.859,0,0,1,20.39,9.625H10.859A2.859,2.859,0,0,1,8,6.765Z" transform="translate(1.531 -2)" fill="none" stroke="#5450b1" stroke-width="2.5"></path></g></svg></div>
+          <span>Prep Chart</span>
+        </button>
+      </div>
+      <div class="oth">Select Other Actions... <span class="mi">expand_more</span></div>
+      <div class="fld"><div class="l">Reminder <span class="mi">edit</span></div><div class="b"></div></div>
+      <div class="fld"><div class="l">Provider Communication <span class="mi">edit</span></div><div class="b"></div></div>
+      <div class="hist">Provider Communication History <span class="mi">sort</span></div>
+    </div>
+  </aside>
+</div>
+
+<!-- Additional Notes pop-up -->
+<div class="backdrop" id="backdrop"><div class="am" role="dialog" aria-modal="true" aria-label="Additional Notes" id="am"></div></div>
+
+<!-- Prototype panel: not part of the product -->
+<div class="proto" id="proto">
+  <b>Prototype: jump to a state</b>
+  <button data-demo="reset">Empty pop-up</button>
+  <button data-demo="pod">Podiatry Procedure selected</button>
+  <button data-demo="ready">Podiatry, filled in, ready</button>
+  <p>Only <b style="display:inline;color:var(--clr-blue-dark-06)">Non-Visit</b> opens the pop-up. Everything else on the page does nothing.</p>
+</div>
+
+<script>
+const TODAY = '2026-12-16'; // Note Date in the screenshot
+const CATS = [
+  ['Sign Off', ['Sign Off Without Visit (Patient In-House)', 'Sign Off Without Visit (Patient Discharged To Other Facility)', 'Sign Off Without Visit (Patient Discharged To Home)', 'Sign Off Without Visit (Patient referred for Telemedicine follow up)', 'Sign Off Due to Hospitalization (Wound)', 'Sign Off Due to Hospitalization (NOT Wound)', 'Sign Off to Another Provider', 'Sign Off Due to Incorrect Patient', 'Sign Off (Patient Expired)']],
+  ['Rescheduled', ['Rescheduled Due to Hospitalization (Wound)', 'Rescheduled Due to Hospitalization (NOT Wound)', 'Visit Rescheduled', 'Telemedicine No-Show']],
+  ['Addendum', ['Addendum or Correction', 'Addendum or Correction: Skin Substitute', 'Podiatry Procedure']] // new item last (Juan, 2026-12-16)
+];
+const POD = 'Podiatry Procedure';
+const FINDINGS = [
+  ['Class A', ['Non-traumatic amputation of foot or integral skeletal portion thereof']],
+  ['Class B', ['Absent posterior tibial pulse', 'Absent dorsalis pedis pulse', 'Advanced trophic changes']],
+  ['Class C', ['Claudication', 'Temperature changes (cold feet)', 'Edema', 'Paresthesia (abnormal spontaneous sensations in feet)', 'Burning']]
+];
+const TROPHIC_KEY = 'Advanced trophic changes';
+const TROPHIC = [['', ['Decrease or absence of hair growth', 'Nail thickening', 'Skin discoloration', 'Thin and shiny skin texture', 'Rubor or redness of skin']]];
+const MIN_TROPHIC = 3;
+
+const S = { cat: '', date: '', prov: '', find: new Set(), troph: new Set(), notes: '', open: null };
+const $ = id => document.getElementById(id);
+const backdrop = $('backdrop'), am = $('am');
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const isPod = () => S.cat === POD;
+const showTroph = () => S.find.has(TROPHIC_KEY);
+
+function chips(set) {
+  const a = [...set];
+  if (!a.length) return '';
+  if (a.length <= 2 && a.join('').length <= 38) return a.map(x => `<span class="chip">${esc(x)}</span>`).join('');
+  return `<span class="chip">${a.length} selected</span>`;
+}
+function msMenu(id, groups, set) {
+  return `<div class="ms-menu ${S.open === id ? 'open' : ''}" id="menu-${id}" role="group">
+    <div class="ms-clear"><button type="button" data-clear="${id}"><span class="mi">close</span>Clear All</button></div>
+    ${groups.map(([t, items]) => `<div class="ms-cat">${t ? `<div class="gt">${t}</div>` : ''}${items.map(i => `<label><input type="checkbox" class="cb" data-ms="${id}" value="${esc(i)}" ${set.has(i) ? 'checked' : ''}><span>${esc(i)}</span></label>`).join('')}</div>`).join('')}
+  </div>`;
+}
+function msField(id, label, set, groups, invalid, helper) {
+  return `<div class="fg"><span class="lab" id="lab-${id}">${label}</span><div class="fw">
+    <button type="button" class="fld28 dd ${invalid ? 'invalid' : ''}" id="dd-${id}" data-toggle="${id}" aria-haspopup="true" aria-expanded="${S.open === id}" aria-labelledby="lab-${id}"><div>${chips(set)}</div><span class="mi">expand_more</span></button>
+    ${msMenu(id, groups, set)}</div>${helper || ""}</div>`;
+}
+function trophHelper() {
+  const n = S.troph.size, bad = n < MIN_TROPHIC;
+  return `<p class="helper ${bad && n ? 'bad' : ''}" id="trophHelp">${bad ? `Select at least ${MIN_TROPHIC}.${n ? ` ${n} selected so far.` : ''}` : `${n} selected.`}</p>`;
+}
+function catMenu() {
+  return `<div class="sel-menu ${S.open === 'cat' ? 'open' : ''}" id="menu-cat" role="listbox">
+    <button type="button" class="it blank" role="option" data-cat="" aria-selected="${S.cat === ''}"></button>
+    ${CATS.map(([g, items]) => `<div class="gh">${g}</div>${items.map(i => `<button type="button" class="it" role="option" data-cat="${esc(i)}" aria-selected="${S.cat === i}">${esc(i)}</button>`).join('')}`).join('')}
+  </div>`;
+}
+function render() {
+  const keep = {}; am.querySelectorAll('.ms-menu').forEach(m => keep[m.id] = m.scrollTop);
+  am.innerHTML = `<div class="am-head"><div><h2>Additional Notes</h2><small>Non-Billable Notes</small></div><button class="am-x" data-action="close" aria-label="Close"><span class="mi">close</span></button></div>
+  <div class="am-band">
+    <div class="ro"><p>Juan Millan<small>Clinician</small></p><p>DDP, Eligibility<small>Patient</small></p><p>01/01/1995<small>DOB</small></p><p>12/16/2026<small>Note Date</small></p></div>
+    <div class="frow">
+      <div class="fcol-a"><div class="fg"><span class="lab" id="lab-cat">Choose the Category</span><div class="fw">
+        <button type="button" class="fld28 dd ${S.cat ? '' : 'invalid'}" id="dd-cat" data-toggle="cat" aria-haspopup="listbox" aria-expanded="${S.open === 'cat'}" aria-labelledby="lab-cat"><div>${S.cat ? `<span class="val">${esc(S.cat)}</span>` : ''}</div><span class="mi">expand_more</span></button>
+        ${catMenu()}</div></div></div>
+      <div class="fcol-b"><div class="fg"><label for="dos">DOS</label><input class="fld28" id="dos" type="text" placeholder="mm/dd/yyyy" ${S.cat ? '' : 'disabled'}></div></div>
+    </div>
+  </div>
+  <div class="am-body">
+    <div class="pod" id="pod" ${isPod() ? '' : 'hidden'}>
+      <div class="frow">
+        <div class="fcol-a"><div class="fg"><label for="prov">Last Seen By</label><input class="fld28" id="prov" type="text" placeholder="Provider name" value="${esc(S.prov)}" autocomplete="off"></div></div>
+        <div class="fcol-b"><div class="fg"><label for="seen">Date Last Seen</label><input class="fld28" id="seen" type="date" max="${TODAY}" value="${S.date}"></div></div>
+      </div>
+      ${msField('find', 'Class Findings', S.find, FINDINGS, !S.find.size)}
+      ${showTroph() ? msField('troph', 'Advanced trophic changes', S.troph, TROPHIC, S.troph.size < MIN_TROPHIC, trophHelper()) : ''}
+    </div>
+    <div class="notes"><label class="lab" for="notes" style="font-size:12px;color:var(--clr-text-gray);letter-spacing:.03em">Notes</label><textarea id="notes">${esc(S.notes)}</textarea></div>
+  </div>
+  <div class="am-foot">
+    <div class="pg"><button class="pbtn pgb first" tabindex="-1" aria-label="First"><span class="mi">first_page</span></button>1 of 1<button class="pbtn pgb" disabled aria-label="Last"><span class="mi">last_page</span></button></div>
+    <div class="btns"><button class="pbtn" disabled>New Note</button><button class="pbtn" disabled>Delete</button><button class="pbtn outline" data-action="close">Cancel</button><button class="pbtn solid" id="finalize" data-action="finalize">Finalize</button></div>
+  </div>`;
+  am.querySelectorAll('.ms-menu').forEach(m => { if (keep[m.id]) m.scrollTop = keep[m.id]; });
+  sync();
+}
+// state that changes without a re-render (typing keeps focus)
+function sync() {
+  const seen = $('seen'), prov = $('prov');
+  if (seen) { seen.classList.toggle('empty', !S.date); seen.classList.toggle('invalid', isPod() && !S.date); }
+  if (prov) prov.classList.toggle('invalid', isPod() && !S.prov.trim());
+  const ok = S.cat && (!isPod() || (S.date && S.prov.trim() && S.find.size && (!showTroph() || S.troph.size >= MIN_TROPHIC)));
+  const f = $('finalize'); if (f) f.disabled = !ok;
+}
+function openModal() { render(); backdrop.classList.add('open'); }
+function closeModal() { backdrop.classList.remove('open'); S.open = null; }
+function reset() { Object.assign(S, { cat: '', date: '', prov: '', find: new Set(), troph: new Set(), notes: '', open: null }); }
+
+am.addEventListener('input', e => {
+  if (e.target.id === 'prov') S.prov = e.target.value;
+  else if (e.target.id === 'notes') S.notes = e.target.value;
+  else if (e.target.id === 'seen') S.date = e.target.value;
+  sync();
+});
+am.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.ms) {
+    const set = t.dataset.ms === 'find' ? S.find : S.troph;
+    t.checked ? set.add(t.value) : set.delete(t.value);
+    if (t.dataset.ms === 'find' && t.value === TROPHIC_KEY && !t.checked) { S.troph.clear(); if (S.open === 'troph') S.open = null; }
+    render();
+  }
+});
+am.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) { return; }
+  if (t.dataset.toggle) { S.open = S.open === t.dataset.toggle ? null : t.dataset.toggle; render(); }
+  else if (t.dataset.cat !== undefined) { S.cat = t.dataset.cat; S.open = null; render(); }
+  else if (t.dataset.clear) { (t.dataset.clear === 'find' ? S.find : S.troph).clear(); if (t.dataset.clear === 'find') S.troph.clear(); render(); }
+  else if (t.dataset.action === 'close') closeModal();
+  else if (t.dataset.action === 'finalize') closeModal();
+});
+// close an open menu when clicking elsewhere inside the pop-up
+am.addEventListener('mousedown', e => { if (S.open && !e.target.closest('.fg')) { S.open = null; render(); } });
+$('nonVisit').addEventListener('click', () => { reset(); openModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (S.open) { S.open = null; render(); } else closeModal(); } });
+document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => {
+  reset();
+  if (b.dataset.demo !== 'reset') S.cat = POD;
+  if (b.dataset.demo === 'ready') { S.date = '2026-12-09'; S.prov = 'Dr. A. Rivera'; S.find = new Set([TROPHIC_KEY, 'Claudication']); S.troph = new Set(['Nail thickening', 'Skin discoloration', 'Rubor or redness of skin']); }
+  openModal();
+}));
+openModal(); // starts open: the page is for reviewing the pop-up
+</script>
+</body>
+</html>
