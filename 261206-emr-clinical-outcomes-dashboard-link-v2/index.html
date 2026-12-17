@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Clinical Outcomes Dashboard link · Home · Web EMR · V2</title>
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700&family=Asap+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+<style>
+/* Tokens: Web EMR default theme (production names and values, design-systems/css-emr/css-assets/01-variables.css) */
+:root {
+  --clr-blue: #006AB5; --clr-white: #FFFFFF;
+  --clr-blue-light-04: #559DD0; --clr-blue-light-07: #96C4E3; --clr-blue-light-08: #ABD2EB; --clr-blue-light-09: #CAE6FC; --clr-blue-light-10: #DBF0FF;
+  --clr-blue-light-11: #E3F4FF; --clr-blue-light-12: #EDFAFF; --clr-blue-light-13: #F5FCFF; --clr-blue-light-14: #FAFDFF;
+  --clr-blue-dark-01: #0063AB; --clr-blue-dark-06: #014378;
+  --clr-link-dark: #393596; --clr-link: #6764CC; --clr-link-light-01: #A7A5E3; --clr-link-light-02: #C3C2F2; --clr-link-light-03: #E6E6FA; --clr-link-light-04: #F0F0FF;
+  --clr-green: #1DCC68; --clr-green-dark: #109461; --clr-green-light: #92DAB1;
+  --clr-yellow: #F2A400; --clr-yellow-light: #FFC752; --clr-red: #EC3232; --clr-red-dark: #C12424; --clr-red-light: #F99A9A;
+  --clr-gray: #708BA3; --clr-gray-01: #DEE8F2; --clr-gray-02: #EBF4FA;
+  --clr-text: #014378; --clr-text-gray: #708BA3;
+  --nav: #00508D;                      /* production: --navigation-background */
+  --boxshadow: 0 0 5px rgba(0,70,126,.3);
+  --radius-xlg: 8px; --radius-lg: 6px; --radius-md: 4px; --radius-sm: 3px; --fw-medium: 600;
+  --font-lg: 16px; --font-reg: 14px; --font-sm: 12px;
+  --font-sans: 'Titillium Web', sans-serif;
+  --font-cond: 'Asap Condensed', sans-serif;
+  /* No production variable: literal values inside the production .dashboard-main-bottom rules (emr-styles-dashboard.css). Named here so :root holds every raw value. */
+  --strip-fade-start: rgba(0,70,126,0.1);  /* ::before gradient, bottom end */
+  --strip-fade-end: rgba(0,70,126,0);      /* ::before gradient, top end */
+  --card-hover-shadow: 0 0 8px rgba(0,70,126,0.1);  /* .dashboard-main-bottom__card:hover */
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: var(--font-sans); font-size: 14px; color: var(--clr-text); background: var(--clr-blue-light-12); min-width: 1440px; min-height: 864px; overflow: hidden; position: relative; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.mi { font-family: 'Material Icons Round'; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; -webkit-font-smoothing: antialiased; font-feature-settings: 'liga'; }
+.mo { font-family: 'Material Icons Outlined'; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; font-feature-settings: 'liga'; }
+
+/* ---------- Top bar + sidebar ---------- */
+.topbar { position: absolute; inset: 0 0 auto 0; height: 56px; background: var(--nav); z-index: 3; display: flex; align-items: center; padding: 0 0 0 22px; color: #fff; }
+.topbar img { height: 28px; display: block; }
+.topbar .right { margin-left: auto; display: flex; align-items: center; gap: 18px; padding-right: 26px; font-size: 14px; }
+.topbar .gauge { color: var(--clr-yellow); font-size: 24px; }
+.topbar .sep { width: 1px; height: 26px; background: var(--clr-blue-light-04); opacity: .7; }
+.topbar .timer { display: flex; align-items: center; gap: 7px; } .topbar .timer .mo { color: var(--clr-green); font-size: 20px; }
+.topbar .user { display: flex; align-items: center; gap: 8px; font-weight: 600; } .topbar .user .mi:first-child { font-size: 26px; }
+.sidebar { position: absolute; top: 56px; bottom: 0; left: 0; width: 59px; background: var(--nav); z-index: 2; }
+.sb-top { position: absolute; top: 67px; left: 0; width: 59px; height: 190px; }
+.sb-top img, .sb-bot img { display: block; }
+.sb-bot { position: absolute; bottom: 0; left: 0; width: 59px; height: 190px; }
+.sb-badge { position: absolute; left: 30px; top: 138px; width: 19px; height: 19px; border-radius: 50%; background: var(--clr-red-dark); border: 2px solid #fff; color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; line-height: 1; }
+
+/* ---------- Home page (from 261101 v3, matched to the QA screenshot of 2026-12-16) ---------- */
+.page { position: absolute; top: 56px; left: 59px; right: 0; bottom: 0; display: flex; flex-direction: column; background: var(--clr-blue-light-12); }
+.page-row { flex: 1; min-height: 0; display: flex; }
+.main { flex: 1; min-width: 0; background: var(--clr-blue-light-13); border-radius: 8px 0 0 0; position: relative; }
+.main-top { height: 100%; position: relative; padding: 18px 20px 0 27px; }
+.fac { width: 440px; height: 46px; background: #fff; border: 1px solid var(--clr-blue-light-09); border-radius: 6px; box-shadow: 0 0 4px rgba(0,70,126,.12); display: flex; align-items: center; padding: 0 8px 0 15px; gap: 8px; }
+.fac .ico { font-size: 22px; color: var(--clr-blue); align-self: flex-start; margin-top: 7px; }
+.fac .txt { flex: 1; min-width: 0; }
+.fac b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 600; letter-spacing: .02em; color: var(--clr-blue); text-transform: uppercase; line-height: 18px; }
+.fac small { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: var(--clr-text-gray); white-space: nowrap; }
+.fac .go { flex: none; width: 32px; height: 32px; border-radius: 6px; background: var(--clr-link-light-03); color: var(--clr-link); display: grid; place-items: center; font-size: 26px; }
+.toolbar { position: absolute; top: 22px; right: 20px; display: flex; gap: 13px; align-items: center; }
+.btn-outline { font-family: var(--font-cond); font-size: 14px; font-weight: 500; color: var(--clr-link); background: var(--clr-link-light-03); border: 1px solid var(--clr-link-light-02); border-radius: 2px; height: 24px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; cursor: default; }
+.btn-outline .mi, .btn-outline .mo { font-size: 18px; }
+.tabs { position: absolute; top: 80px; left: 27px; right: 0; border-bottom: 1px solid var(--clr-blue-light-07); height: 27px; display: flex; gap: 4px; }
+.tab { height: 27px; padding: 0 14px; display: flex; align-items: center; font-family: var(--font-cond); font-size: 14px; font-weight: 500; color: var(--clr-link); background: var(--clr-link-light-03); border: 1px solid var(--clr-link-light-02); border-bottom: 0; border-radius: 3px 3px 0 0; }
+.tab.on { background: var(--clr-blue-light-13); border-color: var(--clr-blue-light-07); color: var(--clr-blue); font-weight: 600; height: 28px; }
+.filters { position: absolute; top: 114px; left: 27px; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--clr-text-gray); }
+.in { width: 180px; height: 26px; background: #fff; border: 1px solid var(--clr-gray-01); border-radius: 3px; padding: 0 6px; display: flex; align-items: center; color: var(--clr-blue-light-09); font-size: 14px; }
+.sel { width: 149px; height: 26px; background: #fff; border: 1px solid var(--clr-gray-01); border-radius: 3px; padding: 0 6px; display: flex; align-items: center; justify-content: space-between; color: var(--clr-blue-dark-06); font-size: 14px; }
+.sel .mi { color: var(--clr-link); font-size: 20px; }
+.tbl { position: absolute; top: 164px; left: 0; right: 0; font-size: 12px; }
+.tr { display: grid; grid-template-columns: 156px 153px 119px 144px 215px 109px 1fr; height: 31px; align-items: center; padding-left: 28px; }
+.tr.h { color: var(--clr-blue-dark-06); height: 30px; }
+.tr.h span { position: relative; }
+.tr.h .srt::before { content: ''; position: absolute; left: -12px; top: 3px; border: 4px solid transparent; border-bottom: 5px solid var(--clr-blue-light-07); border-top: 0; }
+.tr.h .srt::after { content: ''; position: absolute; left: -12px; top: 10px; border: 4px solid transparent; border-top: 5px solid var(--clr-blue-light-07); border-bottom: 0; }
+.tr .rng { display: inline-block; margin-left: 5px; font-size: 11px; color: var(--clr-link); border: 1px solid var(--clr-link-light-02); border-radius: 2px; padding: 0 6px; background: #fff; }
+.tr.hl { background: var(--clr-blue-light-11); border-top: 1px solid var(--clr-blue-light-07); border-bottom: 1px solid var(--clr-blue-light-07); font-weight: 600; font-size: 14px; color: var(--clr-blue); }
+.tr.r { font-size: 14px; background: var(--clr-blue-light-14); }
+.pill { display: inline-block; font-family: var(--font-cond); font-size: 10px; line-height: 16px; height: 16px; width: 72px; text-align: center; border-radius: 2px; background: var(--clr-red-light); color: var(--clr-blue-dark-06); font-weight: 400; }
+/* Right panel */
+.rpanel { width: 430px; flex: none; background: #fff; position: relative; }
+.pt { height: 205px; padding: 22px 18px 0 28px; position: relative; }
+.pt h2 { font-size: 16px; font-weight: 600; letter-spacing: .03em; color: var(--clr-blue); text-transform: uppercase; }
+.mv { position: absolute; right: 18px; top: 22px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--clr-text-gray); }
+.mv i { width: 56px; height: 20px; border-radius: 10px; background: var(--clr-gray); color: #fff; font-style: normal; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: flex-end; padding: 0 8px 0 0; position: relative; }
+.mv i::before { content: ''; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+.fx { display: grid; grid-template-columns: 1.1fr .9fr .9fr 1fr; gap: 12px 6px; margin-top: 34px; }
+.fx div { font-size: 14px; font-weight: 600; color: var(--clr-blue-dark-06); line-height: 17px; }
+.fx small { display: block; font-size: 12px; font-weight: 400; color: var(--clr-text-gray); }
+.fx .mi { font-size: 14px; color: var(--clr-link); }
+.rest { background: var(--clr-blue-light-13); position: absolute; top: 205px; left: 0; right: 0; bottom: 0; padding: 28px 18px 0 28px; }
+.row-4col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+/* Vertical action buttons: production 04-buttons.css (.emr-btn-vertical). SVGs are from the QA markup (2026-12-16). */
+.emr-btn-vertical { display: flex; flex-direction: column; justify-content: center; align-items: center; margin: 0; background: none; border: none; outline: none; font-family: var(--font-cond); letter-spacing: .03em; line-height: 1; cursor: pointer; transition: transform .015s, box-shadow .15s; }
+.emr-btn-vertical:hover { transform: scale(1.02); box-shadow: 0 0 5px rgba(0,70,126,.3); }
+.emr-btn-vertical.btn-md { row-gap: 4px; border-radius: var(--radius-sm); padding: .5em .3em; font-size: var(--font-reg); }
+.emr-btn-vertical.btn-main { background-color: var(--clr-link); border: 1px solid var(--clr-link-dark); color: var(--clr-white); }
+.emr-btn-vertical.btn-light { background-color: var(--clr-link-light-03); border: 1px solid var(--clr-link-light-02); color: var(--clr-link); }
+button.emr-btn-vertical.btn-light:disabled { background-color: var(--clr-gray-02); border: 1px solid var(--clr-gray-01); color: var(--clr-gray); cursor: default; }
+button.emr-btn-vertical.btn-light:disabled:hover { transform: none; box-shadow: none; }
+.emr-icon { display: flex; align-items: center; justify-content: center; height: 24px; }
+.emr-icon svg { height: 22px; width: auto; display: block; }
+/* icon colours: the QA SVGs carry #5450b1 inline; on the solid button they read white (prototype stand-in for the production override) */
+.btn-main .emr-icon svg * { fill: var(--clr-white); stroke: var(--clr-white); }
+.btn-main .emr-icon svg path[fill="none"] { fill: none; }
+.btn-light:disabled .emr-icon svg { opacity: .5; }
+.oth { margin-top: 8px; height: 32px; background: var(--clr-link-light-03); border: 1px solid var(--clr-link-light-02); border-radius: 2px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-family: var(--font-cond); font-weight: 500; font-size: 14px; color: var(--clr-link); }
+.fld { margin-top: 18px; } .fld .l { display: flex; justify-content: space-between; font-size: 14px; color: var(--clr-blue-dark-06); } .fld .l .mi { color: var(--clr-link); font-size: 18px; }
+.fld .b { height: 44px; margin-top: 3px; background: #fff; border: 1px solid var(--clr-gray-01); border-radius: 2px; }
+.hist { margin-top: 20px; display: flex; justify-content: space-between; font-size: 12px; color: var(--clr-text-gray); border-bottom: 1px solid var(--clr-blue); padding-bottom: 6px; } .hist .mi { font-size: 18px; color: var(--clr-link-light-01); }
+
+/* ---------- Bottom strip: production .dashboard-main-bottom (emr-styles-dashboard.css), values as on QA ---------- */
+.dashboard-main-bottom { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: 15px; position: relative; padding: 20px 30px; background-color: var(--clr-blue-light-13); z-index: 2; }
+.dashboard-main-bottom::before { content: ''; position: absolute; width: 100%; height: 6px; background: linear-gradient(0deg, var(--strip-fade-start) 0%, var(--strip-fade-end) 100%); top: -6px; left: 0; pointer-events: none; }
+.dashboard-main-bottom__card { background-color: var(--clr-blue-light-14); border: 1px solid var(--clr-blue-light-11); max-height: 150px; overflow-y: hidden; padding: 20px 20px 15px 20px; border-radius: var(--radius-lg); transition: box-shadow .4s, transform .4s, background-color .4s; }
+.dashboard-main-bottom__card:hover { background-color: var(--clr-white); box-shadow: var(--card-hover-shadow); transform: scale(1.015); }
+.dashboard-main-bottom__card__header { display: flex; align-items: flex-start; column-gap: 8px; border-bottom: 1px solid var(--clr-blue); }
+.dashboard-main-bottom__card__header .mo { font-size: 20px; line-height: 1; color: var(--clr-blue-light-04); margin-bottom: 5px; }
+.dashboard-main-bottom__card__header h4 { margin-bottom: 10px; font-size: var(--font-reg); color: var(--clr-blue); font-weight: var(--fw-medium); letter-spacing: .05em; line-height: 1.1; }
+.text-sm-copy { font-size: var(--font-sm); line-height: 1.3em; letter-spacing: .02em; }
+.dm-row { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+.dm-date { font-size: var(--font-reg); font-weight: var(--fw-medium); letter-spacing: .02em; line-height: 1.3em; }
+/* .emr-btn.btn-main.sm (04-buttons.css) */
+.emr-btn { font-family: var(--font-cond); font-weight: 400; letter-spacing: .03em; line-height: 1; border-radius: var(--radius-sm); cursor: pointer; }
+.emr-btn.btn-main { background: var(--clr-link); border: 1px solid var(--clr-link-dark); color: var(--clr-white); }
+.emr-btn.btn-main:hover { background: var(--clr-link-dark); }
+.emr-btn.sm { font-size: var(--font-sm); padding: .35em 1em; }
+.visit-status-grid { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 10px; margin-top: -4px; }
+.visit-status-column { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.visit-status__text { font-family: var(--font-sans); font-size: 42px; color: var(--clr-blue); font-weight: 300; letter-spacing: .02em; line-height: 1.3em; }
+.vs-pill { width: 100%; text-align: center; font-family: var(--font-cond); font-size: var(--font-sm); line-height: 1; padding: 3px 0; border-radius: var(--radius-sm); color: var(--clr-text); }
+.vs-pill.red { background: var(--clr-red-light); } .vs-pill.yellow { background: var(--clr-yellow-light); } .vs-pill.green { background: var(--clr-green-light); }
+.gps-input { width: 100%; height: 28px; background: var(--clr-white); border: 1px solid var(--clr-gray-01); border-radius: var(--radius-sm); padding: 0 8px; display: flex; align-items: center; color: var(--clr-blue-light-09); font-size: var(--font-reg); }
+.notif p { font-size: var(--font-reg); font-weight: var(--fw-medium); line-height: 1.3em; letter-spacing: .02em; }
+.notif small { display: block; font-size: 11px; color: var(--clr-text-gray); line-height: 1.3em; }
+
+/* Helpful Links: the two-column markup approved on 2026-12-11 (Screenshot 2026-12-11 150801), production utilities inlined */
+.helpful { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 20px; }
+.helpful ul { list-style: none; margin: 0; padding: 0; }
+.helpful li { display: flex; align-items: center; margin-bottom: 3px; }
+.helpful li.mt-10 { margin-top: 10px; } .helpful li.mt-3 { margin-top: 3px; }
+.helpful a { font-family: var(--font-cond); font-size: var(--font-sm); font-weight: var(--fw-medium); letter-spacing: .02em; line-height: 1.3em; color: var(--clr-link); text-decoration: none; }
+.helpful a:hover { color: var(--clr-blue); }
+.helpful a:focus-visible { outline: 2px solid var(--clr-link-light-01); outline-offset: 2px; border-radius: var(--radius-sm); }
+.helpful a .mi { display: inline-block; vertical-align: middle; font-size: var(--font-sm); line-height: 5px; }
+
+/* ---------- "New" indicator (this request). Green = positive + stands out. Three options x two positions. ---------- */
+.nw { display: none; vertical-align: middle; }
+body[data-ind="a"] .nw, body[data-ind="b"] .nw, body[data-ind="c"] .nw { display: inline-block; }
+body[data-pos="end"] .nw--front, body[data-ind="off"] .nw { display: none !important; }
+/* breathing = one slow in/out cycle (2.4 s), never a blink */
+@keyframes nw-ripple { 0% { transform: scale(1); opacity: .55; } 70%, 100% { transform: scale(2.8); opacity: 0; } }
+@keyframes nw-glow { 0%, 100% { box-shadow: 0 0 0 0 var(--clr-green); opacity: .85; } 50% { box-shadow: 0 0 6px 1px var(--clr-green); opacity: 1; } }
+@keyframes nw-breathe { 0%, 100% { transform: scale(.88); opacity: .7; } 50% { transform: scale(1.12); opacity: 1; } }
+/* D: no extra mark. The external-link icon itself turns green and breathes like the sparkle (C) */
+body[data-ind="d"] .helpful a.has-nw .mi { color: var(--clr-green-dark); animation: nw-breathe 2.4s ease-in-out infinite; }
+/* E: the whole line (text + icon) breathes in colour, from --clr-green-dark to --clr-green, no size change. The icon inherits the link colour */
+@keyframes nw-colour { 0%, 100% { color: var(--clr-green-dark); } 50% { color: var(--clr-green); } }
+body[data-ind="e"] .helpful a.has-nw { color: var(--clr-green-dark); animation: nw-colour 2.4s ease-in-out infinite; }
+/* hover keeps the production behaviour (--clr-blue) */
+body[data-ind="d"] .helpful a.has-nw:hover .mi { animation: none; color: var(--clr-blue); }
+body[data-ind="e"] .helpful a.has-nw:hover { animation: none; color: var(--clr-blue); }
+/* A: dot + ripple. Core --clr-green-dark (3:1 against the card for a non-text mark), ring --clr-green */
+.nw-dot { display: block; position: relative; width: 8px; height: 8px; margin: 0 2px; border-radius: 50%; background: var(--clr-green); }
+.nw-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--clr-green); animation: nw-ripple 2.4s ease-out infinite; }
+/* B: "NEW" pill, same green + dark text as the Pending Submit status chip */
+.nw-pill { display: block; font-family: var(--font-sans); font-size: 10px; font-weight: 700; font-style: normal; letter-spacing: .06em; line-height: 1; padding: 2px 5px; border-radius: var(--radius-sm); background: var(--clr-green-light); color: var(--clr-text); text-transform: uppercase; animation: nw-glow 2.4s ease-in-out infinite; }
+/* C: sparkle icon */
+.nw-spark { display: block; font-size: 15px; line-height: 1; color: var(--clr-green); animation: nw-breathe 2.4s ease-in-out infinite; }
+body[data-pos="end"] .nw--end { margin-left: 4px; }
+/* Reduced motion (system setting): same marks, no movement; the dot keeps a still halo */
+@media (prefers-reduced-motion: reduce) {
+  .nw-dot::after { animation: none; opacity: .45; transform: scale(1.9); }
+  .nw-pill, .nw-spark { animation: none; opacity: 1; transform: none; }
+  body[data-ind="d"] .helpful a.has-nw .mi { animation: none; opacity: 1; transform: none; }
+  body[data-ind="e"] .helpful a.has-nw { animation: none; }
+}
+
+/* ---------- Prototype controls (not part of the product) ---------- */
+.demo { margin-left: 36px; display: flex; align-items: center; gap: 16px; font-family: var(--font-cond); font-size: 12px; color: var(--clr-blue-light-08); }
+.demo .grp { display: flex; align-items: center; gap: 6px; }
+.demo .seg { display: flex; border: 1px solid var(--clr-blue-light-04); border-radius: var(--radius-sm); overflow: hidden; }
+.demo button { font-family: var(--font-cond); font-size: 12px; letter-spacing: .03em; color: var(--clr-white); padding: 4px 10px; background: transparent; border-right: 1px solid var(--clr-blue-light-04); }
+.demo button:last-child { border-right: 0; }
+.demo button:hover { background: var(--clr-blue-dark-01); }
+.demo button[aria-pressed="true"] { background: var(--clr-white); color: var(--nav); font-weight: 600; }
+.demo button:focus-visible { outline: 2px solid var(--clr-link-light-01); outline-offset: 1px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body data-ind="a" data-pos="end">
+
+<header class="topbar">
+  <img src="logo.svg" alt="Vohra">
+  <div class="demo" role="group" aria-label="Prototype controls">
+    <div class="grp"><span id="l-ind">Indicator</span><div class="seg" role="group" aria-labelledby="l-ind">
+      <button data-k="ind" data-v="a">A · Dot</button><button data-k="ind" data-v="b">B · NEW</button><button data-k="ind" data-v="c">C · Sparkle</button><button data-k="ind" data-v="d">D · Icon</button><button data-k="ind" data-v="e">E · Whole line</button></div></div>
+  </div>
+  <div class="right">
+    <span class="mo gauge">speed</span><span class="sep"></span>
+    <span class="timer"><span class="mo">timer</span>29:56</span><span class="sep"></span>
+    <span class="user"><span class="mi">account_circle</span>Dr. Juan Millan<span class="mi" style="font-size:22px;margin-left:12px">expand_more</span></span>
+  </div>
+</header>
+<aside class="sidebar">
+  <div class="sb-top"><img src="sidebar-top.svg" alt="" width="59" height="190"><span class="sb-badge">3</span></div>
+  <div class="sb-bot"><img src="sidebar-bottom.svg" alt="" width="59" height="190"></div>
+</aside>
+
+<div class="page">
+  <div class="page-row">
+  <main class="main">
+    <div class="main-top">
+      <div class="fac"><span class="mo ico">home_work</span><div class="txt"><b>0.5 Mile Facility</b><small>Level of Care: HOMEVISIT &nbsp;|&nbsp; DDP Status: Yes &nbsp;|&nbsp; Total Patients: 8</small></div><span class="mi go">chevron_right</span></div>
+      <div class="toolbar">
+        <span class="btn-outline"><span class="mi">sync</span>Mini Sync</span>
+        <span class="btn-outline"><span class="mi">add</span>Add Patient</span>
+        <span class="btn-outline"><img src="icon-more.svg" alt="" width="16" height="14">Other</span>
+      </div>
+      <div class="tabs"><div class="tab on">Home</div><div class="tab">Skin Assmt</div><div class="tab">Stalled Wounds</div></div>
+      <div class="filters">Patient <span class="in">Search...</span><span style="margin-left:22px">Active Status</span><span class="sel">Active <span class="mi">expand_more</span></span></div>
+      <div class="tbl">
+        <div class="tr h"><span class="srt">Last Name</span><span class="srt">First Name</span><span class="srt">Room <i class="rng">1-9</i></span><span class="srt">Visit Status</span><span class="srt">Patient Status</span><span class="srt">Last Visit</span><span class="srt">Follow-Up</span></div>
+        <div class="tr hl"><span>DDP</span><span>Eligibility</span><span></span><span><i class="pill">Incomplete</i></span><span>Active</span><span>12/16/2026</span><span>12/16/2026</span></div>
+        <div class="tr r"><span>UMT</span><span>Testing</span><span>asd</span><span><i class="pill">Incomplete</i></span><span>Active</span><span>12/16/2026</span><span></span></div>
+        <div class="tr r"><span>Bug</span><span>61701</span><span></span><span></span><span>Active</span><span>12/16/2026</span><span>09/17/2026</span></div>
+        <div class="tr r"><span>Etiology</span><span>Update</span><span></span><span></span><span>Active</span><span>12/16/2026</span><span>11/08/2026</span></div>
+        <div class="tr r"><span>Lindsay</span><span>Sara</span><span></span><span></span><span>Active</span><span>12/16/2026</span><span>10/08/2026</span></div>
+      </div>
+    </div>
+  </main>
+  <aside class="rpanel">
+    <div class="pt">
+      <h2>DDP, Eligibility</h2><div class="mv">Multi Visits <i>NO</i></div>
+      <div class="fx">
+        <div>01/01/1995<small>DOB</small></div><div>31<small>Age</small></div><div><span class="mi">edit</span><small>Room</small></div><div>N/A<small>SSG Approved</small></div>
+        <div>Pending/Unknown<small>Insurance</small></div><div>Home<small>POS</small></div><div>Unk<small>DDP</small></div>
+      </div>
+    </div>
+    <div class="rest">
+      <div class="row-4col">
+        <button class="emr-btn-vertical btn-md btn-main" tabindex="-1">
+          <div class="emr-icon"><svg xmlns="http://www.w3.org/2000/svg" width="36.363" height="36.364" viewBox="0 0 36.363 36.364"><g transform="translate(18674.182 -9085.1)"><path d="M30.706,9.543H20.374a2.566,2.566,0,0,0-2.583,2.543v7.629H3.583V7H1V27.343H3.583V22.257h31v5.086h2.583V15.9a6.416,6.416,0,0,0-6.458-6.357Zm3.875,10.172H20.374V12.086H30.706A3.849,3.849,0,0,1,34.581,15.9Z" transform="translate(-18675.082 9094.021)" fill="#5450b1" stroke="#5450b1" stroke-width="0.2"></path><path d="M7.45,10.043A1.907,1.907,0,1,1,5.543,11.95,1.907,1.907,0,0,1,7.45,10.043m0-2.543a4.45,4.45,0,1,0,4.45,4.45A4.45,4.45,0,0,0,7.45,7.5Z" transform="translate(-18671.861 9094.567)" fill="#5450b1" stroke="#5450b1" stroke-width="0.2"></path><path d="M18.214,6.086H13.129V1H10.586V6.086H5.5V8.629h5.086v5.086h2.543V8.629h5.086Z" transform="translate(-18667.857 9084.2)" fill="#5450b1" stroke="#5450b1" stroke-width="0.2"></path></g></svg></div>
+          <span>Continue Visit</span>
+        </button>
+        <button class="emr-btn-vertical btn-md btn-light" disabled>
+          <div class="emr-icon"><svg xmlns="http://www.w3.org/2000/svg" width="46.461" height="32.935" viewBox="0 0 46.461 32.935" style="height: 20px; margin: 2px 0;"><g transform="translate(1.25 1.25)"><path d="M42.162,6.727l-9.536,4.227V5.882A3.382,3.382,0,0,0,29.244,2.5H3.882A3.382,3.382,0,0,0,.5,5.882V29.553a3.382,3.382,0,0,0,3.382,3.382H29.244a3.382,3.382,0,0,0,3.382-3.382V24.481l9.536,4.227a1.691,1.691,0,0,0,2.3-1.589V8.316a1.691,1.691,0,0,0-2.3-1.589h0Z" transform="translate(-0.5 -2.5)" fill="none" stroke="#5450b1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path><path d="M10.205,10.46A4.272,4.272,0,1,0,5.934,6.188,4.272,4.272,0,0,0,10.205,10.46Z" transform="translate(6.421 3.528)" fill="none" stroke="#5450b1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path><path d="M5.008,11.193A5.618,5.618,0,0,1,6.045,8.051,8.534,8.534,0,0,1,13,4.743a8.534,8.534,0,0,1,6.95,3.309,5.617,5.617,0,0,1,1.037,3.141" transform="translate(3.634 13.506)" fill="none" stroke="#5450b1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></g></svg></div>
+          <span>Telemed</span>
+        </button>
+        <button class="emr-btn-vertical btn-md btn-light" id="nonVisit" data-hot>
+          <div class="emr-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22.729" height="26.587" viewBox="0 0 22.729 26.587"><g transform="translate(-1486.25 -9450.748)"><g transform="translate(1485.39 9450.37)"><path d="M22.837,23.787a1.93,1.93,0,0,1-1.93,1.93H3.54a1.93,1.93,0,0,1-1.93-1.93V2.56A1.93,1.93,0,0,1,3.54.63H14.319a1.93,1.93,0,0,1,1.364.565l6.589,6.589a1.93,1.93,0,0,1,.565,1.364Z" transform="translate(0 0.498)" fill="none" stroke="#5450b1" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path><path d="M7.547,6.387h4.824" transform="translate(-1.015 -0.328)" fill="none" stroke="#5450b1" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path><path d="M7.547,9.787H18.2" transform="translate(-1.015 0.998)" fill="none" stroke="#5450b1" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path><g transform="translate(6.533 15.51)"><path d="M6.291,9.26.5,15.051" transform="translate(-0.5 -9.26)" fill="none" stroke="#5450b1" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path><path d="M.5,9.26l5.791,5.791" transform="translate(-0.5 -9.26)" fill="none" stroke="#5450b1" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path></g></g></g></svg></div>
+          <span>Non-Visit</span>
+        </button>
+        <button class="emr-btn-vertical btn-md btn-light" disabled>
+          <div class="emr-icon"><svg xmlns="http://www.w3.org/2000/svg" width="36.811" height="40.623" viewBox="0 0 36.811 40.623"><g transform="translate(1.25 1.25)"><path d="M27.78,4c4.146.023,6.391.207,7.856,1.672,1.675,1.675,1.675,4.371,1.675,9.762V26.872c0,5.391,0,8.087-1.675,9.762s-4.371,1.675-9.762,1.675H14.437c-5.391,0-8.087,0-9.762-1.675S3,32.263,3,26.872V15.435c0-5.391,0-8.087,1.675-9.762C6.14,4.209,8.385,4.025,12.531,4" transform="translate(-3 -0.186)" fill="none" stroke="#5450b1" stroke-width="2.5"></path><path d="M8,14H23.249" transform="translate(1.531 8.874)" fill="none" stroke="#5450b1" stroke-linecap="round" stroke-width="2.5"></path><path d="M7,10.5H26.061" transform="translate(0.625 5.702)" fill="none" stroke="#5450b1" stroke-linecap="round" stroke-width="2.5"></path><path d="M9,17.5H20.437" transform="translate(2.437 12.045)" fill="none" stroke="#5450b1" stroke-linecap="round" stroke-width="2.5"></path><path d="M8,4.859A2.859,2.859,0,0,1,10.859,2H20.39a2.859,2.859,0,0,1,2.859,2.859V6.765A2.859,2.859,0,0,1,20.39,9.625H10.859A2.859,2.859,0,0,1,8,6.765Z" transform="translate(1.531 -2)" fill="none" stroke="#5450b1" stroke-width="2.5"></path></g></svg></div>
+          <span>Prep Chart</span>
+        </button>
+      </div>
+      <div class="oth">Select Other Actions... <span class="mi">expand_more</span></div>
+      <div class="fld"><div class="l">Reminder <span class="mi">edit</span></div><div class="b"></div></div>
+      <div class="fld"><div class="l">Provider Communication <span class="mi">edit</span></div><div class="b"></div></div>
+      <div class="hist">Provider Communication History <span class="mi">sort</span></div>
+    </div>
+  </aside>
+  </div>
+  <div class="dashboard-main-bottom">
+    <section class="dashboard-main-bottom__card" aria-labelledby="h-sync">
+      <div class="dashboard-main-bottom__card__header"><span class="mo" aria-hidden="true">sync</span><h4 id="h-sync">Daily Sync</h4></div>
+      <div class="dm-row"><div class="text-sm-copy">Last Sync was on<div class="dm-date">Wed Sep 30, 2026</div></div><button class="emr-btn btn-main sm" tabindex="-1">Start Sync</button></div>
+    </section>
+    <section class="dashboard-main-bottom__card" aria-labelledby="h-vs">
+      <div class="dashboard-main-bottom__card__header"><span class="mo" aria-hidden="true">description</span><h4 id="h-vs">Visit Status</h4></div>
+      <div class="visit-status-grid">
+        <div class="visit-status-column"><span class="visit-status__text">38</span><span class="vs-pill red">Incomplete</span></div>
+        <div class="visit-status-column"><span class="visit-status__text">0</span><span class="vs-pill yellow">On Hold</span></div>
+        <div class="visit-status-column"><span class="visit-status__text">0</span><span class="vs-pill green">Pending Submit</span></div>
+      </div>
+    </section>
+    <section class="dashboard-main-bottom__card" aria-labelledby="h-hl">
+      <div class="dashboard-main-bottom__card__header"><span class="mo" aria-hidden="true">link</span><h4 id="h-hl">Helpful Links</h4></div>
+      <div class="helpful">
+        <ul>
+          <li class="mt-10"><a href="#" onclick="return false">Practice Management</a></li>
+          <li><a href="#" onclick="return false" target="_blank">Utilization Dashboard <span class="mi" aria-hidden="true">open_in_new</span></a></li>
+          <li><a href="#" onclick="return false" target="_blank">Clinician Portal <span class="mi" aria-hidden="true">open_in_new</span></a></li>
+        </ul>
+        <ul>
+          <li class="mt-10"><a href="#" onclick="return false" target="_blank">Clinician Resource <span class="mi" aria-hidden="true">open_in_new</span></a></li>
+          <li class="mt-3"><a href="#" onclick="return false" target="_blank" class="has-nw"><span class="nw nw--front" aria-hidden="true"></span><span class="lbl">Clinical Outcomes Dashboard <span class="mi" aria-hidden="true">open_in_new</span><span class="nw nw--end" aria-hidden="true"></span></span><span class="sr-only">(new)</span></a></li>
+        </ul>
+      </div>
+    </section>
+    <section class="dashboard-main-bottom__card" aria-labelledby="h-gps">
+      <div class="dashboard-main-bottom__card__header"><span class="mo" aria-hidden="true">person_search</span><h4 id="h-gps">Global Patient Search</h4></div>
+      <div class="gps-input">Enter Patient Name</div>
+    </section>
+    <section class="dashboard-main-bottom__card notif" aria-labelledby="h-nt">
+      <div class="dashboard-main-bottom__card__header"><span class="mo" aria-hidden="true">notifications_none</span><h4 id="h-nt">Notification</h4></div>
+      <p>Test message</p><small>Mon 11/02/2026 10:16 AM</small><p>Test message</p>
+    </section>
+  </div>
+</div>
+
+<script>
+/* Prototype only: indicator option x position x motion. Nothing here is product behaviour. */
+const MARK = {
+  a: '<i class="nw-dot"></i>',
+  b: '<i class="nw-pill">New</i>',
+  c: '<span class="mi nw-spark">auto_awesome</span>',
+  d: '', e: ''
+};
+function paint() {
+  const b = document.body;
+  document.querySelectorAll('.nw').forEach(s => { s.innerHTML = MARK[b.dataset.ind] || ''; });
+  document.querySelectorAll('.demo button').forEach(x => x.setAttribute('aria-pressed', String(b.dataset[x.dataset.k] === x.dataset.v)));
+}
+document.querySelectorAll('.demo button').forEach(x => x.addEventListener('click', () => { document.body.dataset[x.dataset.k] = x.dataset.v; paint(); }));
+paint();
+</script>
+</body>
+</html>
