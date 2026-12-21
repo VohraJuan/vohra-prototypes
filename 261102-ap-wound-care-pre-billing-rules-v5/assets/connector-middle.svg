@@ -1,0 +1,6 @@
+<!-- Final review flow, row-to-row connector, piece 2 of 3 (MIDDLE). 50 x 10 px, meant to be STRETCHED vertically
+     (preserveAspectRatio="none"): it is the straight vertical bar between the two corners.
+     Used as a CSS mask. See README.md. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="50" height="10" viewBox="0 0 50 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <rect x="38.3" y="0" width="11.4" height="10" fill="#80b6dd"/>
+</svg>

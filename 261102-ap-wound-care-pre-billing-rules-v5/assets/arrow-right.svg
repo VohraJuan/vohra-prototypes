@@ -1,0 +1,13 @@
+<!-- Final review flow: small arrow between two criteria boxes ("and").
+     36 x 26 px, points right. For a right-to-left row, mirror it in CSS: transform: scaleX(-1).
+     The fade is baked in: variable blue-ligh-11 (#e3f4ff) at the tail to blue-ligh-06 (#80b6dd) at the tip.
+     Shaft 11.4 px tall, head 26 px tall and 17.3 px long. See README.md. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="26" viewBox="0 0 36 26" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e3f4ff"/>
+      <stop offset="1" stop-color="#80b6dd"/>
+    </linearGradient>
+  </defs>
+  <polygon fill="url(#g)" points="0,7.28 18.72,7.28 18.72,0 36,13 18.72,26 18.72,18.72 0,18.72"/>
+</svg>

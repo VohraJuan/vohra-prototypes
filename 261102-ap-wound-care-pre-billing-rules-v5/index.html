@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Wound Care Pre-Billing Audit — Prototype v5</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .filters .select, .filters .input { width: 140px; }
+    .filters .input--wide { width: 152px; }
+    .cpt { display: flex; gap: 4px; align-items: center; flex-wrap: nowrap; }
+    .cpt span { background: var(--gra-02); border-radius: 3px; padding: 1px 6px; font-size: 12px; }
+    .cpt b { font-weight: 400; color: var(--blu); font-size: 12px; }
+    td.pad-note { padding: 22px 10px; text-align: center; color: var(--gra-text-2); }
+    .rule-cell { white-space: nowrap; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="page-header">
+    <h1 class="page-title">Wound Care Pre-Billing Audit</h1>
+    <div class="page-actions">
+      <a class="btn" href="#" id="back"></a>
+      <a class="btn btn--primary" href="rules.html">Manage rules</a>
+    </div>
+  </div>
+
+  <section class="panel">
+    <div class="panel__bar">Search</div>
+    <form class="filters" id="filters" onsubmit="return false">
+      <div class="field"><label class="field-label" for="from">From DOS</label><input class="input" type="date" id="from" value="2026-07-13"></div>
+      <div class="field"><label class="field-label" for="to">To DOS</label><input class="input" type="date" id="to" value="2026-07-15"></div>
+      <div class="field"><label class="field-label" for="fClin">Clinician</label><input class="input input--wide" id="fClin" autocomplete="off"></div>
+      <div class="field"><label class="field-label" for="fFac">Facility</label><input class="input input--wide" id="fFac" autocomplete="off"></div>
+      <div class="field"><label class="field-label" for="fPat">Patient</label><input class="input input--wide" id="fPat" autocomplete="off"></div>
+      <div class="field"><label class="field-label" for="fStatus">Status</label><select class="select" id="fStatus"><option value="">All</option></select></div>
+      <div class="field"><label class="field-label" for="fRule">Rule name</label><input class="input input--wide" id="fRule" autocomplete="off"></div>
+      <button class="btn btn--primary" id="search" type="button"></button>
+      <button class="btn" id="reset" type="button"></button>
+    </form>
+
+    <div class="table-head"><h2 class="section-title">Audit details</h2><button class="btn btn--primary" type="button" id="excel"></button></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Action</th><th>DOS</th><th>Clinician</th><th>Facility</th><th>Patient</th><th>CPT codes</th><th>Rule name</th><th>Status</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script src="shared.js"></script>
+<script>
+  mountChrome('Wound Care Pre-Billing Audit');
+  $('back').innerHTML = ICON.back + ' Back';
+  $('search').innerHTML = ICON.search + ' Search';
+  $('reset').innerHTML = ICON.reset + ' Reset';
+  $('excel').innerHTML = ICON.download + ' Download Excel';
+  $('fStatus').insertAdjacentHTML('beforeend', STATUSES.map(s => `<option>${s}</option>`).join(''));
+
+  const toIso = d => { const [m, dd, y] = d.split('/'); return `20${y}-${m}-${dd}`; };
+  const rules = loadRules();
+  /* Rule name: the first rule that held the visit (link to its read-only page), +N for any others */
+  function ruleCell(names) {
+    const link = n => { const r = rules.find(x => x.name === n); return r ? `<a href="rule.html?id=${r.id}">${esc(n)}</a>` : esc(n); };
+    const more = names.length > 1 ? `<span class="plus" tabindex="0" aria-label="${names.length - 1} more rules: ${esc(names.slice(1).join(', '))}">+${names.length - 1}<span class="tip">Also held by:<br>${names.slice(1).map(esc).join('<br>')}</span></span>` : '';
+    return link(names[0]) + more;
+  }
+  function draw() {
+    const f = { from: $('from').value, to: $('to').value, c: $('fClin').value.toLowerCase(), fa: $('fFac').value.toLowerCase(), p: $('fPat').value.toLowerCase(), s: $('fStatus').value, r: $('fRule').value.toLowerCase() };
+    const rows = VISITS.filter(v => (!f.from || toIso(v.dos) >= f.from) && (!f.to || toIso(v.dos) <= f.to) && v.clin.toLowerCase().includes(f.c) && v.fac.toLowerCase().includes(f.fa) && v.pat.toLowerCase().includes(f.p) && (!f.s || v.status === f.s) && v.rules.some(n => n.toLowerCase().includes(f.r)));
+    $('rows').innerHTML = rows.length ? rows.map(v => `<tr>
+      <td><a class="icon-btn" href="visit.html?id=${v.id}" aria-label="Review visit for ${esc(v.pat)}">${ICON.edit}</a></td>
+      <td>${v.dos}</td><td>${esc(v.clin)}</td><td>${esc(v.fac)}</td><td><a href="visit.html?id=${v.id}">${esc(v.pat)}</a></td>
+      <td><div class="cpt">${v.lines.slice(0, 2).map(l => `<span>${l[0]}</span>`).join('')}${v.lines.length > 2 ? `<b>+${v.lines.length - 2}</b>` : ''}</div></td>
+      <td class="rule-cell">${ruleCell(v.rules)}</td>
+      <td><span class="pill ${pillClass(v.status)}">${v.status}</span></td></tr>`).join('')
+      : '<tr><td class="pad-note" colspan="8">No visits match these filters.</td></tr>';
+  }
+  ['from', 'to', 'fClin', 'fFac', 'fPat', 'fStatus', 'fRule'].forEach(i => $(i).addEventListener('input', draw));
+  $('search').addEventListener('click', draw);
+  $('reset').addEventListener('click', () => { $('from').value = '2026-07-13'; $('to').value = '2026-07-15'; ['fClin', 'fFac', 'fPat', 'fStatus', 'fRule'].forEach(i => $(i).value = ''); draw(); });
+  draw();
+
+  mountProto('<div><b>Same as v3.</b> Only the Final review pop-up on Create Rule has changed since v3 (v4 and v5). What v3 changed on this page: New <b>Rule name</b> filter, after Status. It matches any part of a rule name, and a visit shows if any of the rules that held it match.</div><small>One row per visit. The CPT column shows the first two codes; the other billing lines open on Review Visit. Rule name links to the rule’s read-only page. When more than one rule held a visit, hover the +N to see the others.</small>');
+</script>
+</body>
+</html>

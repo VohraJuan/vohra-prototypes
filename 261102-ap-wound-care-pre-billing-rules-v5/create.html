@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Create Wound Care Pre-Billing Audit Rule — Prototype v5</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="builder.css">
+</head>
+<body>
+<main>
+  <div class="page-header">
+    <h1 class="page-title">Create Wound Care Pre-Billing Audit Rule</h1>
+    <div class="page-actions">
+      <a class="btn" href="rules.html">Cancel</a>
+      <button class="btn btn--primary" id="review" type="button">Review rule</button>
+    </div>
+  </div>
+
+  <section class="form-card">
+    <div class="top">
+      <div class="field f-name"><label class="field-label" for="name">Rule name <i>*</i></label><input class="input" id="name" maxlength="80" autocomplete="off"><div class="field-error" id="nameErr"></div></div>
+      <div class="field f-date"><label class="field-label" for="start">Start date <i>*</i></label><input class="input" type="date" id="start"><div class="field-error" id="startErr"></div></div>
+      <div class="field f-date"><label class="field-label" for="end">End date</label><input class="input" type="date" id="end"><label class="nend"><input type="checkbox" id="noEnd"> No end date</label><div class="field-error" id="endErr"></div></div>
+    </div>
+
+    <div class="hold">
+      <div class="hold__row">
+        <div>
+          <h2>When to hold a visit</h2>
+          <p><b>A visit is held only when it matches every criteria you add.</b> Where a criteria has a list, a visit that matches any one of the selected values counts as a match.</p>
+        </div>
+        <div class="add">
+          <button class="btn btn--primary" id="addBtn" type="button" aria-haspopup="dialog" aria-expanded="false">+ Add criteria</button>
+          <div class="menu" id="menu" role="dialog" aria-label="Add criteria">
+            <div class="menu__list" id="menuList"></div>
+            <div class="menu__foot"><span class="menu__count" id="menuCount" aria-live="polite"></span><button class="btn btn--primary" id="menuDone" type="button">Done</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="page-msg" id="pageMsg" role="alert"></div>
+      <div class="empty" id="empty"><b>No criteria added yet</b>Use Add criteria to choose when a visit should be held.</div>
+      <div class="cards" id="cards"></div>
+    </div>
+  </section>
+</main>
+
+<script src="shared.js"></script>
+<script>
+  mountChrome('Create rule');
+  const sel = {};          // criteria id -> value (shape depends on type, see shared.js)
+  const order = [];        // order added
+  const filterText = {};   // list search text per picker key
+  const pending = new Set(); // criteria ticked in the menu, not added yet
+
+  const defaultValue = c => c.type === 'multi' ? [] : c.type === 'cpt' ? { kind: 'em', emType: 'Specific code', em: [], proc: [] } : c.type === 'pairs' ? [{ cpt: '', qty: '' }] : '';
+
+  /* ── Pickers: a searchable checkbox list (with Selected chips for code lists) ── */
+  const PICKERS = {
+    'cpt.em': { name: 'EM code', searchLabel: 'EM code', chips: true, options: EM_CODES.map(([c, d]) => [c, `${c} — ${d}`]) },
+    'cpt.proc': { name: 'Procedure code', searchLabel: 'procedure code', chips: true, options: PROC_CODES.map(([c, d]) => [c, `${c} — ${d}`]) }
+  };
+  const cfg = key => PICKERS[key] || (() => { const c = critById(key); return { name: c.name, searchLabel: c.searchLabel || c.name.toLowerCase(), chips: !!c.chips, options: c.options }; })();
+  const getArr = key => key.includes('.') ? sel[key.split('.')[0]][key.split('.')[1]] : sel[key];
+  const setArr = (key, a) => { if (key.includes('.')) sel[key.split('.')[0]][key.split('.')[1]] = a; else sel[key] = a; };
+  const ownerOf = key => key.split('.')[0];
+
+  function pickerHtml(key) {
+    const p = cfg(key), v = getArr(key), q = (filterText[key] || '').toLowerCase();
+    const opts = p.options.filter(([, l]) => l.toLowerCase().includes(q));
+    const search = p.options.length > 8 ? `<input class="input" data-filter="${key}" placeholder="Search ${esc(p.searchLabel)}" aria-label="Search ${esc(p.name)}" value="${esc(filterText[key] || '')}" autocomplete="off">` : '';
+    const chips = p.chips && v.length ? `<div class="sel"><div class="card__hint">Selected</div><div class="chips">${v.map(x => `<span class="chip chip--sel">${esc(x)}<button type="button" data-unpick="${key}" data-val="${esc(x)}" aria-label="Remove ${esc(x)}">&times;</button></span>`).join('')}</div></div>` : '';
+    return `${search}${chips}<div class="list" role="group" aria-label="${esc(p.name)}">${opts.length ? opts.map(([val, l]) => `<label><input type="checkbox" data-key="${key}" value="${esc(val)}" ${v.includes(val) ? 'checked' : ''}>${esc(l)}</label>`).join('') : '<div class="list__none">No match.</div>'}</div>`;
+  }
+
+  /* ── Add criteria menu (multiselect; stays open until Done) ── */
+  function drawMenu() {
+    $('menuList').innerHTML = GROUPS.map(g => `<h3>${g}</h3>` + CRITERIA.filter(c => c.group === g).map(c => {
+      const added = order.includes(c.id);
+      return `<label class="menu__item${added ? ' is-added' : ''}"><input type="checkbox" value="${c.id}" ${added || pending.has(c.id) ? 'checked' : ''} ${added ? 'disabled' : ''}>${esc(c.name)}${added ? '<span>Added</span>' : ''}</label>`;
+    }).join('')).join('');
+    menuCount();
+  }
+  const menuCount = () => { const n = pending.size; $('menuCount').textContent = n ? `${n} selected` : 'Tick the criteria to add'; };
+  const isOpen = () => $('menu').classList.contains('open');
+  function openMenu() { pending.clear(); drawMenu(); $('menu').classList.add('open'); $('addBtn').setAttribute('aria-expanded', 'true'); const f = $('menuList').querySelector('input:not(:disabled)'); if (f) f.focus(); }
+  function closeMenu(commit) {
+    if (!isOpen()) return;
+    $('menu').classList.remove('open'); $('addBtn').setAttribute('aria-expanded', 'false');
+    const ids = CRITERIA.filter(c => pending.has(c.id)).map(c => c.id); pending.clear();
+    if (commit && ids.length) {
+      ids.forEach(id => { order.push(id); sel[id] = defaultValue(critById(id)); filterText[id] = ''; });
+      drawCards(); $('pageMsg').textContent = '';
+      const card = document.querySelector(`[data-card="${ids[0]}"]`);
+      if (card) { card.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const f = card.querySelector('input,select,button'); if (f) f.focus({ preventScroll: true }); }
+    }
+  }
+  $('addBtn').addEventListener('click', e => { e.stopPropagation(); isOpen() ? closeMenu(true) : openMenu(); });
+  $('menuDone').addEventListener('click', () => { closeMenu(true); $('addBtn').focus(); });
+  $('menuList').addEventListener('change', e => { if (e.target.type !== 'checkbox') return; e.target.checked ? pending.add(e.target.value) : pending.delete(e.target.value); menuCount(); });
+  // Clicking away keeps what was ticked; Escape discards it.
+  document.addEventListener('click', e => { if (isOpen() && !e.target.closest('.add')) closeMenu(true); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) { closeMenu(false); $('addBtn').focus(); } });
+
+  function addCriteria(id, value) {
+    if (order.includes(id)) return;
+    order.push(id); sel[id] = value !== undefined ? value : defaultValue(critById(id)); filterText[id] = '';
+    drawCards(); $('pageMsg').textContent = '';
+  }
+  function removeCriteria(id) { order.splice(order.indexOf(id), 1); delete sel[id]; drawCards(); $('addBtn').focus(); }
+
+  /* ── Cards ── */
+  function cardHtml(id) {
+    const c = critById(id), v = sel[id];
+    let body;
+    if (c.type === 'multi') body = `<div class="card__hint">Select one or more.</div>${pickerHtml(id)}`;
+    else if (c.type === 'select') body = `${c.unit ? '<div class="card__hint">A visit matches when the count is exactly this number.</div>' : ''}
+      <select class="select" data-id="${id}" aria-label="${esc(c.name)}"><option value="">Select</option>${c.options.map(o => `<option ${v === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+    else if (c.type === 'cpt') body = `<div class="card__hint">Choose the CPT type.</div>
+      <div class="seg" role="radiogroup" aria-label="CPT type"><button type="button" role="radio" aria-checked="${v.kind === 'proc'}" data-kind="proc">Procedures</button><button type="button" role="radio" aria-checked="${v.kind === 'em'}" data-kind="em">EM</button></div>
+      ${v.kind === 'em' ? `<label class="field-label" for="emType">EM type</label><select class="select" id="emType" data-emtype style="margin-bottom:8px">${EM_TYPES.map(t => `<option ${v.emType === t ? 'selected' : ''}>${t}</option>`).join('')}</select>${v.emType === 'Specific code' ? pickerHtml('cpt.em') : ''}` : pickerHtml('cpt.proc')}`;
+    else body = `<div class="card__hint">A visit matches when it has <b>every</b> CPT code below in exactly that quantity.</div>
+      <div class="pairs"><div class="pairs__head"><span>CPT code</span><span>Quantity</span><span></span></div>
+      ${v.map((p, i) => `<div class="pair"><select class="select" data-pcpt="${i}" aria-label="CPT code, row ${i + 1}"><option value="">Select</option>${DRESSING_CODES.map(([code, d]) => `<option value="${code}" ${p.cpt === code ? 'selected' : ''}>${code} — ${esc(d)}</option>`).join('')}</select>
+        <input class="input" type="number" min="1" max="99" data-pqty="${i}" value="${esc(p.qty)}" aria-label="Quantity, row ${i + 1}">
+        <button type="button" class="icon-btn" data-premove="${i}" aria-label="Remove row ${i + 1}" ${v.length === 1 ? 'disabled' : ''}>${ICON.trash}</button>
+        <div class="card__err" data-perr="${i}"></div></div>`).join('')}</div>
+      <button type="button" class="link-btn" data-padd>+ Add CPT and quantity</button>`;
+    const count = c.type === 'multi' && v.length ? `<small>(${v.length} selected)</small>` : '';
+    return `<div class="card" data-card="${id}"><div class="card__head"><span class="card__title">${esc(c.name)}${count}</span><button type="button" class="card__remove" data-remove="${id}" aria-label="Remove ${esc(c.name)}">&times; Remove</button></div><div class="card__body">${body}<div class="card__err" data-err="${id}"></div></div></div>`;
+  }
+  function drawCards() {
+    $('cards').innerHTML = order.map(cardHtml).join('');
+    $('empty').style.display = order.length ? 'none' : '';
+    $('empty').classList.remove('empty--error');
+  }
+  /* Re-draw one card and keep the scroll and focus the user had in it */
+  function redrawCard(id) {
+    const el = document.querySelector(`[data-card="${id}"]`); if (!el) return;
+    const ae = document.activeElement, inCard = el.contains(ae);
+    const f = inCard && ae.dataset ? { filter: ae.dataset.filter, key: ae.dataset.key, val: ae.value, type: ae.type } : null;
+    const tops = [...el.querySelectorAll('.list')].map(l => l.scrollTop);
+    el.outerHTML = cardHtml(id);
+    const n = document.querySelector(`[data-card="${id}"]`);
+    n.querySelectorAll('.list').forEach((l, i) => { l.scrollTop = tops[i] || 0; });
+    if (f && f.filter) { const i = n.querySelector(`[data-filter="${f.filter}"]`); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+    else if (f && f.key && f.type === 'checkbox') { const i = [...n.querySelectorAll('input[type=checkbox]')].find(x => x.dataset.key === f.key && x.value === f.val); if (i) i.focus({ preventScroll: true }); }
+  }
+
+  $('cards').addEventListener('click', e => {
+    const t = e.target;
+    const rm = t.closest('[data-remove]'); if (rm) return removeCriteria(rm.dataset.remove);
+    const kind = t.closest('[data-kind]'); if (kind) { const card = kind.closest('[data-card]'); sel.cpt.kind = kind.dataset.kind; redrawCard('cpt'); const b = document.querySelector(`[data-kind="${sel.cpt.kind}"]`); if (b) b.focus(); clearErr('cpt'); return; }
+    const up = t.closest('[data-unpick]'); if (up) { const key = up.dataset.unpick; setArr(key, getArr(key).filter(x => x !== up.dataset.val)); redrawCard(ownerOf(key)); clearErr(ownerOf(key)); return; }
+    if (t.closest('[data-padd]')) { sel.dressing.push({ cpt: '', qty: '' }); redrawCard('dressing'); const r = document.querySelectorAll('[data-pcpt]'); r[r.length - 1].focus(); return; }
+    const pr = t.closest('[data-premove]'); if (pr) { sel.dressing.splice(+pr.dataset.premove, 1); redrawCard('dressing'); clearErr('dressing'); }
+  });
+  $('cards').addEventListener('change', e => {
+    const t = e.target;
+    if (t.type === 'checkbox' && t.dataset.key) {
+      const key = t.dataset.key, a = getArr(key).slice();
+      if (t.checked) a.push(t.value); else a.splice(a.indexOf(t.value), 1);
+      setArr(key, cfg(key).options.map(o => o[0]).filter(o => a.includes(o)));   // keep list order
+      redrawCard(ownerOf(key)); clearErr(ownerOf(key)); return;
+    }
+    if (t.dataset.emtype !== undefined) { sel.cpt.emType = t.value; redrawCard('cpt'); const s = document.querySelector('[data-emtype]'); if (s) s.focus(); clearErr('cpt'); return; }
+    if (t.dataset.pcpt !== undefined) { sel.dressing[+t.dataset.pcpt].cpt = t.value; clearPairErr(t); return; }
+    if (t.dataset.id) { sel[t.dataset.id] = t.value; clearErr(t.dataset.id); }
+  });
+  $('cards').addEventListener('input', e => {
+    const t = e.target;
+    if (t.dataset.filter) { filterText[t.dataset.filter] = t.value; redrawCard(ownerOf(t.dataset.filter)); return; }
+    if (t.dataset.pqty !== undefined) { sel.dressing[+t.dataset.pqty].qty = t.value; clearPairErr(t); }
+  });
+  function clearErr(id) { const c = document.querySelector(`[data-card="${id}"]`); if (c) { c.classList.remove('card--error'); c.querySelector('[data-err]').textContent = ''; } }
+  function clearPairErr(el) {
+    const row = el.closest('.pair'); row.querySelectorAll('.select,.input').forEach(x => x.classList.remove('select--error', 'input--error')); row.querySelector('[data-perr]').textContent = '';
+    if (![...document.querySelectorAll('[data-card="dressing"] [data-perr]')].some(x => x.textContent)) clearErr('dressing');
+  }
+
+  /* ── Dates ── */
+  $('noEnd').addEventListener('change', () => { $('end').disabled = $('noEnd').checked; if ($('noEnd').checked) { $('end').value = ''; setErr('end', ''); } });
+  function setErr(k, m) { $(k + 'Err').textContent = m; $(k).classList.toggle('input--error', !!m); }
+  ['name', 'start', 'end'].forEach(k => $(k).addEventListener('input', () => setErr(k, '')));
+
+  /* ── Validate ── */
+  function validate() {
+    let first = null; const note = el => { if (!first && el) first = el; };
+    setErr('name', ''); setErr('start', ''); setErr('end', '');
+    if (!$('name').value.trim()) { setErr('name', 'Enter a rule name.'); note($('name')); }
+    if (!$('start').value) { setErr('start', 'Select a start date.'); note($('start')); }
+    if (!$('noEnd').checked) {
+      if (!$('end').value) { setErr('end', 'Select an end date or check No end date.'); note($('end')); }
+      else if ($('start').value && $('end').value < $('start').value) { setErr('end', 'End date must be on or after the start date.'); note($('end')); }
+    }
+    $('pageMsg').textContent = '';
+    if (!order.length) { $('pageMsg').textContent = 'Add at least one criteria.'; $('empty').classList.add('empty--error'); note($('addBtn')); }
+    order.forEach(id => {
+      const c = critById(id), v = sel[id], card = document.querySelector(`[data-card="${id}"]`); let msg = '';
+      if (c.type === 'multi') { if (!v.length) msg = 'Select at least one value, or remove this criteria.'; }
+      else if (c.type === 'select') { if (!v) msg = 'Select a value, or remove this criteria.'; }
+      else if (c.type === 'cpt') { if ((v.kind === 'proc' || v.emType === 'Specific code') && !(v.kind === 'proc' ? v.proc : v.em).length) msg = 'Select at least one code, or remove this criteria.'; }
+      else {
+        const seen = new Set();
+        v.forEach((p, i) => {
+          const row = card.querySelectorAll('.pair')[i], qty = +p.qty; let m = '', bad = null;
+          if (!p.cpt) { m = 'Select a CPT code.'; bad = row.querySelector('.select'); }
+          else if (!(Number.isInteger(qty) && qty >= 1 && qty <= 99)) { m = 'Enter a quantity from 1 to 99.'; bad = row.querySelector('.input'); }
+          else if (seen.has(p.cpt)) { m = 'This CPT code is already in another row.'; bad = row.querySelector('.select'); }
+          seen.add(p.cpt);
+          if (m) { bad.classList.add(bad.tagName === 'SELECT' ? 'select--error' : 'input--error'); row.querySelector('[data-perr]').textContent = m; card.classList.add('card--error'); note(bad); }
+        });
+      }
+      if (msg) { card.classList.add('card--error'); card.querySelector('[data-err]').textContent = msg; note(card.querySelector('input,select,button:not(.card__remove)')); }
+    });
+    if (first) { first.scrollIntoView({ block: 'center', behavior: 'smooth' }); first.focus({ preventScroll: true }); }
+    return !first;
+  }
+  const currentRule = () => ({ name: $('name').value.trim(), start: $('start').value, end: $('noEnd').checked ? '' : $('end').value, criteria: JSON.parse(JSON.stringify(Object.fromEntries(order.map(id => [id, sel[id]])))) });
+
+  /* ── Review → conflict error / success ── */
+  $('review').addEventListener('click', () => { if (validate()) openReview(); });
+  /* v4: the Final review shows the selected criteria as boxes joined by wide arrows ("and"). The layout (A horizontal / B vertical) and the demo rule size (4 / 8 criteria) are switches in the Prototype panel; they update an open pop-up. */
+  /* v5: horizontal flow that snakes (row 2 runs right to left), per Vishal. DOM order stays 1..n, so reading order is unchanged. */
+  function flowHTML(items) {
+    const box = x => `<div class="rv"><div class="rv__head">${esc(x.name)}</div><div class="rv__body">${x.sections.map(([l, vs]) => l ? `${esc(l)}: ${vs.map(esc).join(', ')}` : vs.map(esc).join('<br>')).join('<br>')}</div></div>`;
+    const rows = []; for (let i = 0; i < items.length; i += 4) rows.push(items.slice(i, i + 4));
+    return `<div class="rv-flow ${rows.length > 1 ? 'rv-flow--snake' : ''}">${rows.map((row, i) => `<div class="flow-row ${i % 2 ? 'flow-row--rev' : ''}">${row.map(box).join('<div class="flow-arrow" aria-hidden="true"></div>')}</div>`).join('')}<div class="flow-turns" aria-hidden="true"></div></div>`;
+  }
+  /* Connector from the last box of a row, out of its outer side, down and into the first box of the next row (arrowhead on that box). Right side after rows 1, 3..., left side after rows 2, 4... */
+  function drawFlowTurns() {
+    const flow = document.querySelector('.rv-flow--snake'); if (!flow) return;
+    /* One element per connector, built from the three SVG pieces in assets/ (see assets/README.md).
+       Anchors: the top piece's horizontal stroke sits on the vertical middle of the row's last box (5.7px below the piece top);
+       the bottom piece's arrow tip sits on the next row's first box, at its vertical middle (16px below the piece's top, 13px above its bottom). */
+    const host = flow.querySelector('.flow-turns'), f = flow.getBoundingClientRect(), rows = [...flow.querySelectorAll('.flow-row')], W = 50;
+    host.innerHTML = '';
+    rows.slice(0, -1).forEach((row, i) => {
+      const a = [...row.querySelectorAll('.rv')].pop().getBoundingClientRect(), b = rows[i + 1].querySelector('.rv').getBoundingClientRect();
+      const left = i % 2 === 1, y1 = (a.top + a.bottom) / 2 - f.top, y2 = (b.top + b.bottom) / 2 - f.top;
+      const el = document.createElement('div');
+      el.className = 'flow-turn' + (left ? ' flow-turn--left' : '');
+      el.style.left = ((left ? a.left : a.right) - f.left - (left ? W : 0)) + 'px';   /* the 50px element starts at the box edge (right side) or ends at it (left side, mirrored) */
+      el.style.top = (y1 - 5.7) + 'px';
+      el.style.height = (y2 + 13 - (y1 - 5.7)) + 'px';
+      host.appendChild(el);
+    });
+  }
+  addEventListener('resize', () => { if ($('scrim')) drawFlowTurns(); });
+  const radioVal = n => document.querySelector(`input[name="${n}"]:checked`).value;
+  let demoShown = false;
+  /* Demo rules for the pop-up switch: 4 or 8 criteria */
+  function demoRule(n) {
+    const all = { cpt: { kind: 'em', emType: 'Specific code', em: ['99306'], proc: [] }, etiology: ['Pressure', 'Venous'], pos: ['Skilled'], woundcount: '3', cautery: '2', hospice: 'No', payer: ['Medicare', 'Medicare Advantage'], states: ['FL', 'TX'] };
+    const ids = ['cpt', 'etiology', 'pos', 'woundcount', 'cautery', 'hospice', 'payer', 'states'].slice(0, n);
+    return { name: 'Pressure wounds, skilled facilities', start: '2026-12-14', end: '', criteria: Object.fromEntries(ids.map(id => [id, all[id]])) };
+  }
+  function openReview(rule, demo) {
+    const r = rule || currentRule(); demoShown = !!demo;
+    openModal({
+      title: 'Final review', wide: true,
+      body: `<div class="modal__lead">Once created, only the end date can be changed.</div>
+        <div class="rv-meta"><div><b>${esc(r.name)}</b><span>Rule name</span></div><div><b>${fmtDate(r.start)} – ${r.end ? fmtDate(r.end) : 'No end date'}</b><span>Effective period</span></div></div>
+        <div class="rv-note">A visit must match every criterion below to be held.</div>${flowHTML(summarize(r))}`,
+      foot: '<button class="btn" id="keep" type="button">Keep editing</button><button class="btn btn--primary" id="create" type="button">Create rule</button>'
+    });
+    drawFlowTurns();
+    if (!$('proto').classList.contains('proto--closed')) $('scrim').classList.add('scrim--shift'); /* keeps the pop-up clear of the Prototype panel */
+    $('keep').addEventListener('click', closeModal);
+    $('create').addEventListener('click', () => demo ? closeModal() : $('simConflict').checked ? conflict() : success(r));
+  }
+  function conflict() {
+    openModal({ title: 'Error', small: true, center: true,
+      body: `<div class="err-line">${ICON.warn} This rule can’t be created</div><div class="err-text">Another rule overlaps with this one. Change the conditions or dates, or deactivate the other rule first.</div>`,
+      foot: '<button class="btn btn--primary" id="back" type="button" style="min-width:90px">Back</button>' });
+    $('back').addEventListener('click', closeModal);
+  }
+  function success(r) {
+    const rules = loadRules(); rules.unshift({ id: Date.now(), name: r.name, start: r.start, end: r.end, criteria: r.criteria }); saveRules(rules);
+    openModal({ title: 'Final review', center: true, body: `<div style="text-align:center;padding:30px 0 10px">${ICON.check}<div class="ok-text">The new audit rule<br>has been created.</div></div>`,
+      foot: '<button class="btn btn--primary" id="ok" type="button" style="min-width:120px">OK</button>' });
+    $('ok').addEventListener('click', () => { location.href = 'rules.html'; });
+    $('mClose').addEventListener('click', () => { location.href = 'rules.html'; });
+  }
+
+  /* ── Prototype panel ── */
+  mountProto(`<div><b>v5 change:</b> in the <b>Final review</b> pop-up the flow of criteria boxes now snakes: the first row reads left to right, the second right to left, so the connector between rows is short and stays at the side (Vishal’s final comment; he chose the horizontal layout, so the vertical one is gone). Only the selected criteria are shown. Use the switch to see different sizes; it updates the open pop-up.</div>
+    <div class="proto__opt"><b>Final review pop-up</b>
+      <b class="proto__sub">Criteria in the rule</b>
+      <label><input type="radio" name="flowCount" value="4" checked><span>4 criteria</span></label>
+      <label><input type="radio" name="flowCount" value="6"><span>6 criteria</span></label>
+      <label><input type="radio" name="flowCount" value="8"><span>8 criteria</span></label>
+      <button class="btn btn--primary" id="showReview" type="button">Show Final review</button></div>
+    <div><b>v3 change:</b> The <b>POS</b> criteria no longer lists Telemed or ALF, and has a new <b>Unverified</b> option: Non-skilled, Skilled, Unverified.</div>
+    <button class="btn" id="fill" type="button">Fill an example rule</button>
+    <button class="btn" id="clear" type="button">Clear everything</button>
+    <label><input type="checkbox" id="simConflict"><span>Show the conflict error on Create rule<br><small>What counts as a conflict is not defined yet (waiting on Josefina).</small></span></label>
+    <small>13 criteria. CPT copies the Coverage Rule Engine card (Procedures or EM). Option lists are placeholders. Assumed: several Dressing Quantity rows must all match.</small>
+    <small>Clicking away from the menu keeps what is ticked; Escape discards it.</small>`);
+  $('fill').addEventListener('click', () => {
+    clearAll(); $('name').value = 'Pressure wounds, skilled facilities'; $('start').value = '2026-11-16'; $('noEnd').checked = true; $('end').disabled = true;
+    addCriteria('etiology', ['Pressure', 'Venous']); addCriteria('pos', ['Skilled']); addCriteria('cpt', { kind: 'em', emType: 'Specific code', em: ['99306'], proc: [] }); addCriteria('hospice', 'No');
+  });
+  $('clear').addEventListener('click', clearAll);
+  const showDemo = () => openReview(demoRule(+radioVal('flowCount')), true);
+  $('showReview').addEventListener('click', showDemo);
+  document.querySelectorAll('input[name=flowCount]').forEach(i => i.addEventListener('change', () => { if (demoShown && $('scrim')) showDemo(); }));
+  function clearAll() { order.length = 0; Object.keys(sel).forEach(k => delete sel[k]); $('name').value = ''; $('start').value = ''; $('end').value = ''; $('noEnd').checked = false; $('end').disabled = false; ['name', 'start', 'end'].forEach(k => setErr(k, '')); $('pageMsg').textContent = ''; drawCards(); }
+  drawCards();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<!-- Final review flow, row-to-row connector, piece 1 of 3 (TOP). 50 x 16 px. Right-side version; mirror with scaleX(-1) for the left side.
+     Leaves the outer edge of the last box of a row (x = 0), runs 34 px out, turns down with a 10 px radius.
+     The horizontal stroke's centre line (y = 5.7) sits on the vertical middle of that box.
+     Used as a CSS mask: only the shape matters, the colour comes from the gradient on the element. See README.md. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="50" height="16" viewBox="0 0 50 16" aria-hidden="true" focusable="false">
+  <path d="M0 5.7 H34 Q44 5.7 44 15.7 V16" fill="none" stroke="#80b6dd" stroke-width="11.4"/>
+</svg>

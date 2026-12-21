@@ -1,0 +1,9 @@
+<!-- Final review flow, row-to-row connector, piece 3 of 3 (BOTTOM). 50 x 29 px. Right-side version; mirror with scaleX(-1) for the left side.
+     Comes down the vertical bar, turns left with a 10 px radius, runs a straight shaft and ends in the arrowhead.
+     The arrow tip (x = 0, y = 16) touches the outer edge of the first box of the next row, at that box's vertical middle.
+     Head: 26 px tall like the small arrows, 19 px long (the small arrows' head is 17.3 px). The shaft runs 3 px into the head so there is no seam.
+     Used as a CSS mask. See README.md. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="50" height="29" viewBox="0 0 50 29" aria-hidden="true" focusable="false">
+  <path d="M44 0 V6 Q44 16 34 16 H16" fill="none" stroke="#80b6dd" stroke-width="11.4"/>
+  <polygon fill="#80b6dd" points="19,3 19,29 0,16"/>
+</svg>
