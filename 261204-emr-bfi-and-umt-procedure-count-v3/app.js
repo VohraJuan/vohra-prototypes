@@ -5,8 +5,8 @@
      look back): at 50 the tile stays enabled for wounds below 18; further UM Therapy is not reimbursable.
    - Each tile shows the selected wound's count and the patient total; the number that reached its limit turns red.
    - No message inside the pop-ups (Chen: it would have to be added to every procedure pop-up).
-   v3 (2026-12-21): the Fluorescent Imaging tile shows the last BFI of the selected wound: "Last (+Red +Cyan)" and the date
-   below. Values: +Red, +Cyan, +Blush (any combination, in that order) or Normal (alone). Findings stand out (bold, dark);
+   v3 (2026-12-21): the Fluorescent Imaging tile shows the last BFI of the selected wound: "Last: mm/dd/yy" and the values
+   below. Values: +Red, +Cyan (at most two; Blush will not happen, Chen and Brian 2026-12-21) or Normal (alone). Findings stand out (bold, dark);
    Normal and no BFI stay grey. A new BFI saved today replaces the last visit. Nothing is shown when there was none. */
 (function () {
   var LIMIT = { bfiPatient: 3, umtWound: 18, umtPatient: 50 };
@@ -16,16 +16,15 @@
     bfi: { within: [1, 1, 0, 0], over: [2, 1, 1, 0] },
     umt: { normal: [5, 10, 8, 9], wound: [18, 10, 6, 2], patient: [12, 17, 11, 10], both: [18, 17, 8, 7] }
   };
-  // Last BFI per wound site: { v: ['red','cyan','blush'] or ['normal'], d: 'mm/dd/yy' } or null. The demo applies one scenario to every site.
+  // Last BFI per wound site: { v: ['red','cyan'] or ['normal'], d: 'mm/dd/yy' } or null. The demo applies one scenario to every site.
   SCEN.last = {
     none: null,
     normal: { v: ['normal'], d: '12/10/26' },
     red: { v: ['red'], d: '11/17/26' },
-    redcyan: { v: ['red', 'cyan'], d: '12/03/26' },
-    all: { v: ['red', 'cyan', 'blush'], d: '11/05/26' }
+    redcyan: { v: ['red', 'cyan'], d: '12/03/26' }
   };
-  var TODAY = ['red'];  // finding saved when the pop-up answer is No: the pop-up has no field for Red, Cyan or Blush yet
-  var LABEL = { red: '+Red', cyan: '+Cyan', blush: '+Blush', normal: 'Normal' };
+  var TODAY = ['red'];  // finding saved when the pop-up answer is No: the pop-up has no field for Red or Cyan yet
+  var LABEL = { red: '+Red', cyan: '+Cyan', normal: 'Normal' };
   var state = { site: 0, bfi: SCEN.bfi.within.slice(), umt: SCEN.umt.normal.slice(), last: [null, null, null, null] };
 
   function sum(a) { return a.reduce(function (x, y) { return x + y; }, 0); }
@@ -35,13 +34,13 @@
     var n = new Date();
     return pad(n.getMonth() + 1) + '/' + pad(n.getDate()) + '/' + String(n.getFullYear()).slice(-2);
   }
-  // "Last (+Red +Cyan)" with the date below; nothing when there was no BFI (the space is kept so the tile does not change height)
+  // "Last: mm/dd/yy" with the values below; nothing when there was no BFI (the space is kept so the tile does not change height)
   function lastVisitHtml() {
     var l = state.last[state.site];
     if (!l) return '<span class="lv"></span>';
     var finding = l.v[0] !== 'normal';
-    // Juan's layout (2026-12-21): "Last mm/dd/yy:" on the first line, the values on the second
-    return '<span class="lv' + (finding ? ' finding' : '') + '"><span class="lv-label">Last ' + l.d + ':</span><span class="lv-val">' +
+    // Juan's layout (2026-12-21): "Last: mm/dd/yy" on the first line, the values on the second
+    return '<span class="lv' + (finding ? ' finding' : '') + '"><span class="lv-label">Last: ' + l.d + '</span><span class="lv-val">' +
       l.v.map(function (x) { return LABEL[x]; }).join(' ') + '</span></span>';
   }
 
@@ -203,6 +202,7 @@
   // ---------- Prototype controls ----------
   function setDemo(group, val) {
     document.querySelectorAll('.demo-btn[data-set="' + group + '"]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-val') === val); });
+    if (group === 'hl') { document.body.setAttribute('data-hl', val); return; }
     if (group === 'last') {
       var l = SCEN.last[val];
       state.last = [0, 1, 2, 3].map(function () { return l && { v: l.v.slice(), d: l.d }; });
@@ -218,6 +218,7 @@
   renderTiles();
   ['bfi', 'umt'].forEach(function (g) { var v = q.get(g); if (v && SCEN[g][v]) setDemo(g, v); });
   if (q.get('last') && q.get('last') in SCEN.last) setDemo('last', q.get('last'));
+  if (q.get('hl')) setDemo('hl', q.get('hl'));
   if (q.get('site')) selectSite(Math.min(3, Math.max(0, +q.get('site') - 1)));
   if (q.get('open') === 'bfi' || q.get('open') === 'umt') openModal(q.get('open'));
 })();
