@@ -25,7 +25,7 @@
   };
   var TODAY = ['red'];  // finding saved when the pop-up answer is No: the pop-up has no field for Red or Cyan yet
   var LABEL = { red: '+Red', cyan: '+Cyan', normal: 'Normal' };
-  var state = { site: 0, bfi: SCEN.bfi.within.slice(), umt: SCEN.umt.normal.slice(), last: [null, null, null, null] };
+  var state = { site: 0, bfi: SCEN.bfi.within.slice(), umt: SCEN.umt.normal.slice(), last: [null, null, null, null], pos: 'side' };
 
   function sum(a) { return a.reduce(function (x, y) { return x + y; }, 0); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -35,13 +35,14 @@
     return pad(n.getMonth() + 1) + '/' + pad(n.getDate()) + '/' + String(n.getFullYear()).slice(-2);
   }
   // "Last: mm/dd/yy" with the values below; nothing when there was no BFI (the space is kept so the tile does not change height)
-  function lastVisitHtml() {
+  // Two positions (control "Last visit position"): beside the counts (two lines) or under the title in the purple area (one line)
+  function lastVisitHtml(inline) {
     var l = state.last[state.site];
-    if (!l) return '<span class="lv"></span>';
+    if (!l) return inline ? '' : '<span class="lv"></span>';
     var finding = l.v[0] !== 'normal';
-    // Juan's layout (2026-12-21): "Last: mm/dd/yy" on the first line, the values on the second
-    return '<span class="lv' + (finding ? ' finding' : '') + '"><span class="lv-label">Last: ' + l.d + '</span><span class="lv-val">' +
-      l.v.map(function (x) { return LABEL[x]; }).join(' ') + '</span></span>';
+    var vals = l.v.map(function (x) { return LABEL[x]; }).join(' ');
+    // Juan's layout (2026-12-21): "Last: mm/dd/yy" on the first line, the values on the second; inline: all on one line
+    return '<span class="lv' + (inline ? ' lv-inline' : '') + (finding ? ' finding' : '') + '"><span class="lv-label">Last: ' + l.d + '</span><span class="lv-val">' + vals + '</span></span>';
   }
 
   function bfiModel() {
@@ -89,11 +90,19 @@
   }
   var bfiTile = tileByName('Fluorescent Imaging');
   var umtTile = tileByName('UM Therapy');
+  // Wrap the BFI title text so a line can sit under it (position "Under title")
+  var bfiTop = bfiTile.querySelector('.tile-top');
+  var bfiName = bfiTop.lastChild;
+  var tt = document.createElement('span');
+  tt.className = 'tt';
+  tt.innerHTML = '<span class="tt-name">Fluorescent Imaging</span><span class="tt-slot"></span>';
+  bfiTop.replaceChild(tt, bfiName);
 
   function renderTiles() {
     hideTip();
     var b = bfiModel();
-    bfiTile.querySelector('.tile-counts').innerHTML = lastVisitHtml() +
+    bfiTop.querySelector('.tt-slot').innerHTML = state.pos === 'top' ? lastVisitHtml(true) : '';
+    bfiTile.querySelector('.tile-counts').innerHTML = (state.pos === 'top' ? '' : lastVisitHtml(false)) +
       '<span class="cnt"><i>Wound</i><b>' + pad(b.w) + '</b></span><span class="vr"></span>' +
       '<span class="last"><span class="cnt' + (b.warn ? ' warn' : '') + '"><i>Patient</i><b>' + pad(b.p) + '</b></span>' + infoBtn('bfi', b.warn) + '</span>';
 
@@ -202,6 +211,7 @@
   // ---------- Prototype controls ----------
   function setDemo(group, val) {
     document.querySelectorAll('.demo-btn[data-set="' + group + '"]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-val') === val); });
+    if (group === 'pos') { state.pos = val; renderTiles(); return; }
     if (group === 'hl') { document.body.setAttribute('data-hl', val); return; }
     if (group === 'last') {
       var l = SCEN.last[val];
@@ -219,6 +229,7 @@
   ['bfi', 'umt'].forEach(function (g) { var v = q.get(g); if (v && SCEN[g][v]) setDemo(g, v); });
   if (q.get('last') && q.get('last') in SCEN.last) setDemo('last', q.get('last'));
   if (q.get('hl')) setDemo('hl', q.get('hl'));
+  if (q.get('pos') === 'top') setDemo('pos', 'top');
   if (q.get('site')) selectSite(Math.min(3, Math.max(0, +q.get('site') - 1)));
   if (q.get('open') === 'bfi' || q.get('open') === 'umt') openModal(q.get('open'));
 })();

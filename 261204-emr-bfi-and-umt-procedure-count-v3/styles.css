@@ -302,4 +302,11 @@ body[data-hl="red"] .lv.finding .lv-val { color: var(--clr-red-dark); }
 body[data-hl="redpill"] .lv.finding .lv-val { color: var(--clr-red-dark); padding: 0 6px; border-radius: var(--radius-md); background: color-mix(in srgb, var(--clr-red-light) 40%, var(--clr-white)); }
 body[data-hl="bluepill"] .lv.finding .lv-val { padding: 0 6px; border-radius: var(--radius-md); background: var(--clr-blue-light-09); }
 body[data-hl="darkpill"] .lv.finding .lv-val { color: var(--clr-white); padding: 0 6px; border-radius: var(--radius-md); background: var(--clr-text); }
-body[data-hl="greenpill"] .lv.finding .lv-val { color: var(--clr-green-dark); padding: 0 6px; border-radius: var(--radius-md); background: color-mix(in srgb, var(--clr-green-light) 40%, var(--clr-white)); }
+/* "Orange tint": the design system has no orange variable; built from --clr-yellow-light (text stays --clr-text for contrast). Note: Chen (2026-12-15) said orange/amber already has another meaning in the EMR. */
+body[data-hl="orangepill"] .lv.finding .lv-val { padding: 0 6px; border-radius: var(--radius-md); background: color-mix(in srgb, var(--clr-yellow-light) 55%, var(--clr-white)); }
+
+/* Position option "Under title" (Chen's concern, 2026-12-21: the Local EMR procedure buttons are smaller): the last visit goes in one line
+   under "Fluorescent Imaging" in the purple area, and the counts keep the normal 60px columns. */
+.tt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.lv.lv-inline { flex: none; flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 6px; min-height: 0; margin: 0; white-space: nowrap; font-family: var(--font-sans); }
+.lv.lv-inline .lv-val { align-self: auto; }
