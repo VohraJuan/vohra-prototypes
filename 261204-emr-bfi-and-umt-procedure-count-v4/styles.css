@@ -283,8 +283,8 @@ select:required:invalid, textarea:required:placeholder-shown { border-color: var
 /* Biopsy keeps the height of the other tiles; only Fluorescent Imaging is taller (it has the Images button) */
 .tiles.diag { align-items: start; }
 
-/* v4 (2026-12-22): last BFI on the Fluorescent Imaging tile, beside the counts (Vishal's pick). Line 1 "Latest: mm/dd/yy" (10px, grey; the word
-   "Latest" replaces "Last", see CONTEXT.md), line 2 the findings (12px). A finding is bold, navy, on a blue tint (Vishal: blues from the design system only);
+/* v4 (2026-12-22): last BFI on the Fluorescent Imaging tile, beside the counts (Vishal's pick). Line 1 the date mm/dd/yy (10px, grey; no label word,
+   Chen 2026-12-22, see CONTEXT.md), line 2 the findings (12px). A finding is bold, navy, on a blue tint (Vishal: blues from the design system only);
    Normal stays grey. Space is reserved so the tile height does not change when there was no BFI. */
 .lv { flex: 1 1 0; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: flex-end; margin-right: 6px; min-height: 34px; text-align: left; }
 .lv-label { font-size: 10px; line-height: 1.3; color: var(--clr-text-gray); white-space: nowrap; }

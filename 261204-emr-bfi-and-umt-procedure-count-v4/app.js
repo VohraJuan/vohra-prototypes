@@ -8,8 +8,8 @@
    - UMTAllowedWeeks (default 26), per wound: if the first UM Therapy on the wound is more than 26 weeks before the date of service
      (today in this prototype), the tile is disabled and its hover says "UMT reached 26 weeks limit". 0 turns the rule off.
    - No reimbursement text in tooltips or pop-ups (Chen, 2026-12-22): red already means "not reimbursed" for other procedures.
-   Last BFI on the Fluorescent Imaging tile (no user story yet): "Latest: mm/dd/yy" and the findings below; Vishal chose the position
-   beside the counts and the blue tint (2026-12-22). The label is "Latest:" (Juan, 2026-12-22; Vishal wanted a word that says "most recent"); to confirm with Chen. */
+   Last BFI on the Fluorescent Imaging tile (no user story yet): the date "mm/dd/yy" and the findings below; Vishal chose the position
+   beside the counts and the blue tint (2026-12-22). No label word: the date and the result are enough (Chen, after the clinicians' call, 2026-12-22). */
 (function () {
   var LIMIT = { umtWound: 18, umtYellow: 12, umtWeeks: 26 };
   var cfg = { bfi: 3, umt: 37 };   // config values; 0 = one count
@@ -43,13 +43,13 @@
     var n = new Date();
     return pad(n.getMonth() + 1) + '/' + pad(n.getDate()) + '/' + String(n.getFullYear()).slice(-2);
   }
-  // "Latest: mm/dd/yy" with the findings below; nothing when there was no BFI (the space is kept so the tile does not change height)
+  // the date "mm/dd/yy" with the findings below; nothing when there was no BFI (the space is kept so the tile does not change height)
   function lastVisitHtml() {
     var l = state.last[state.site];
     if (!l) return '<span class="lv"></span>';
     var finding = l.v[0] !== 'normal';
     var vals = l.v.map(function (x) { return LABEL[x]; }).join(' ');
-    return '<span class="lv' + (finding ? ' finding' : '') + '"><span class="lv-label">Latest: ' + l.d + '</span><span class="lv-val">' + vals + '</span></span>';
+    return '<span class="lv' + (finding ? ' finding' : '') + '"><span class="lv-label">' + l.d + '</span><span class="lv-val">' + vals + '</span></span>';
   }
 
   function bfiModel() {
