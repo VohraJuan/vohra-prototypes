@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical Outcomes Dashboard — Quick Guide | Vohra Wound Physicians</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/guide.css">
+</head>
+<body>
+
+<main class="guide">
+
+    <!-- ===================== Header ===================== -->
+    <header class="guide__header">
+        <img class="guide__logo" src="assets/images/logo.svg" alt="Vohra">
+        <div class="guide__titles">
+            <h1 class="guide__title">Clinical Outcomes Dashboard</h1>
+            <p class="guide__subtitle">Quick Guide</p>
+        </div>
+        <button class="guide__download" type="button" onclick="window.print()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            Download PDF
+        </button>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Guide sections">
+        <button class="tabs__tab" role="tab" id="tab-home" aria-controls="home" aria-selected="true">Home</button>
+        <button class="tabs__tab" role="tab" id="tab-sign-in" aria-controls="sign-in" aria-selected="false"><span class="tabs__number">1</span>Sign in</button>
+        <button class="tabs__tab" role="tab" id="tab-overview" aria-controls="overview" aria-selected="false"><span class="tabs__number">2</span>The page at a glance</button>
+        <button class="tabs__tab" role="tab" id="tab-alerts" aria-controls="alerts" aria-selected="false"><span class="tabs__number">3</span>Set up alerts</button>
+    </nav>
+
+    <!-- ===================== Home / cover ===================== -->
+    <section class="section cover" id="home" role="tabpanel" aria-labelledby="tab-home">
+        <div class="cover__hero">
+            <div class="cover__intro">
+                <p class="cover__eyebrow">Facility Portal</p>
+                <h2 class="cover__title">See trends. Identify risks. Take action.</h2>
+                <p class="cover__text">The <strong>Clinical Outcomes Dashboard</strong> gives you a current view of wound care at your facility, built from visit notes signed by Vohra physicians. Check where things stand, see what needs attention, and look up the residents behind every figure.</p>
+                <p class="cover__audience">For facility staff with Facility Portal access, such as wound care nurses and administrators.</p>
+                <a class="pager__link pager__link--next cover__cta" href="#sign-in">Get started: Sign in →</a>
+            </div>
+            <div class="cover__preview">
+                <img class="cover__image" src="assets/images/dashboard-hero.png" alt="The Clinical Outcomes Dashboard: facility name and account menu at the top, a summary banner of five headline figures, and tiles below, two of them flagged with red alerts">
+            </div>
+        </div>
+
+        <h3 class="subheading">What the dashboard does for you</h3>
+        <ul class="benefits">
+            <li class="benefits__item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                <span class="benefits__title">Your outcomes in one place</span>
+                <p>Key wound care measures for your facility, covering the last 30 days.</p>
+            </li>
+            <li class="benefits__item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                <span class="benefits__title">Spot risks early</span>
+                <p>Set alerts on the figures that matter to you, and get an email when one goes past your limit.</p>
+            </li>
+            <li class="benefits__item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                <span class="benefits__title">From number to resident</span>
+                <p>Select any tile to see the residents and wounds behind it.</p>
+            </li>
+            <li class="benefits__item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg>
+                <span class="benefits__title">Set it up your way</span>
+                <p>Arrange the tiles, choose your headline figures and switch between your facilities.</p>
+            </li>
+        </ul>
+
+    </section>
+
+    <!-- ===================== 1. Sign in ===================== -->
+    <section class="section" id="sign-in" role="tabpanel" aria-labelledby="tab-sign-in" hidden>
+        <div class="section__top">
+            <h2 class="section__heading"><span class="section__number">1</span>Sign in</h2>
+            <nav class="pager"><a class="pager__link" href="#home">← Home</a><a class="pager__link pager__link--next" href="#overview">Next: The page at a glance →</a></nav>
+        </div>
+        <p class="section__lead">Use the same email and password you use for the Facility Portal. You don't need a separate account. Choose how you'd like to open the dashboard:</p>
+
+        <div class="subtabs" role="tablist" aria-label="Ways to open the dashboard">
+            <button class="subtabs__tab" role="tab" id="subtab-portal" aria-controls="way-portal" aria-selected="true">From the Facility Portal<span class="method__tag">RECOMMENDED</span></button>
+            <button class="subtabs__tab" role="tab" id="subtab-signin-page" aria-controls="way-signin-page" aria-selected="false" tabindex="-1">From the portal sign-in page</button>
+            <button class="subtabs__tab" role="tab" id="subtab-direct" aria-controls="way-direct" aria-selected="false" tabindex="-1">By web address</button>
+        </div>
+
+        <div class="way" id="way-portal" role="tabpanel" aria-labelledby="subtab-portal">
+            <h3 class="way__title">From the Facility Portal <span class="method__tag">RECOMMENDED</span></h3>
+            <p class="way__lead">If you're already signed in to the Facility Portal, the dashboard opens without asking you to sign in again. Use either the panel or the menu.</p>
+            <div class="way__images way__images--two">
+                <div class="shot"><img src="assets/images/portal-glance-panel.png" alt="Clinical Outcomes at a Glance panel with the Open Dashboard button"><span class="marker" style="left:30%;top:28%">1</span></div>
+                <div class="shot"><img src="assets/images/portal-reporting-center.png" alt="Reporting Center menu open, with Facility Dashboard at the bottom"><span class="marker" style="left:100%;top:8%">2</span><span class="marker" style="left:74%;top:87%">3</span></div>
+            </div>
+            <ol class="key key--steps">
+                <li><span class="marker">1</span><p><span class="key__title">Open Dashboard</span>On the portal's Dashboard page, select <strong>Open Dashboard</strong> in the <strong>Clinical Outcomes at a Glance</strong> panel.</p></li>
+                <li><span class="marker">2</span><p><span class="key__title">Or use the menu</span>Open <strong>Reporting Center</strong> in the top menu.</p></li>
+                <li><span class="marker">3</span><p><span class="key__title">Facility Dashboard</span>Select <strong>Facility Dashboard</strong>.</p></li>
+            </ol>
+        </div>
+
+        <div class="way" id="way-signin-page" role="tabpanel" aria-labelledby="subtab-signin-page" hidden>
+            <h3 class="way__title">From the Facility Portal sign-in page</h3>
+            <p class="way__lead">Not signed in yet? Go straight to the dashboard from the portal's sign-in page.</p>
+            <div class="way__images">
+                <div class="shot"><img src="assets/images/portal-signin-banner.png" alt="Facility Portal sign-in page with the Clinical Outcomes at a Glance banner and Open Dashboard button at the top"><span class="marker" style="left:79%;top:9%">1</span></div>
+            </div>
+            <ol class="key key--steps">
+                <li><span class="marker">1</span><p><span class="key__title">Open Dashboard</span>Select <strong>Open Dashboard</strong> in the banner at the top of the page.</p></li>
+                <li><span class="marker">2</span><p><span class="key__title">Sign in</span>Enter your Facility Portal email, select <strong>Next</strong> and follow the prompts. See <a href="#" data-subtab="way-direct">By web address</a> for what the Sign In page looks like.</p></li>
+            </ol>
+        </div>
+
+        <div class="way" id="way-direct" role="tabpanel" aria-labelledby="subtab-direct" hidden>
+            <h3 class="way__title">By web address</h3>
+            <p class="way__lead">Go to <span class="address">facilitydashboard.vohrawoundteam.com</span>. Bookmark it to come back quickly.</p>
+            <div class="way__split">
+                <div class="shot shot--narrow"><img src="assets/images/signin-page.jpg" alt="Dashboard Sign In page with Email field, Remember me and Next button"><span class="marker" style="left:6%;top:52%">1</span><span class="marker" style="left:6%;top:67%">2</span><span class="marker" style="left:6%;top:79%">3</span></div>
+                <ol class="key key--steps">
+                    <li><span class="marker">1</span><p><span class="key__title">Email</span>Enter the email you use for the Facility Portal.</p></li>
+                    <li><span class="marker">2</span><p><span class="key__title">Remember me (optional)</span>Select it if you want this device to remember you.</p></li>
+                    <li><span class="marker">3</span><p><span class="key__title">Next</span>Select <strong>Next</strong> and follow the prompts.</p></li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="help">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+            <p><strong>Can't sign in?</strong> Select <strong>Need help signing in?</strong> on the sign-in page, or contact Portal Support at <strong>(954) 678-6223</strong> or <strong>PortalSupport@VohraPhysicians.com</strong>.</p>
+        </div>
+    </section>
+
+    <!-- ===================== 2. Overview ===================== -->
+    <section class="section" id="overview" role="tabpanel" aria-labelledby="tab-overview" hidden>
+        <div class="section__top">
+            <h2 class="section__heading"><span class="section__number">2</span>The page at a glance</h2>
+            <nav class="pager"><a class="pager__link" href="#sign-in">← Sign in</a><a class="pager__link pager__link--next" href="#alerts">Next: Set up alerts →</a></nav>
+        </div>
+        <p class="section__lead">All figures cover the last 30 days for the facility you've selected.</p>
+
+        <figure class="figure">
+            <div class="ui-dash" aria-hidden="true">
+
+                <div class="ui-dash__bar">
+                    <img src="assets/images/logo.svg" alt="">
+                    <div class="ui-dash__heading"><b>Clinical Outcomes Dashboard</b><span>Reporting period: Last 30 days</span></div>
+                    <div class="ui-facility"><span class="marker marker--left">1</span>
+                        <span class="ui-badge-coe">★</span>
+                        <div>Sunrise Rehabilitation Center<small>100 Main Street, Springfield</small></div>
+                        <span>▾</span>
+                    </div>
+                    <div class="ui-user"><span class="marker marker--left">2</span><span class="ui-avatar">JD</span>Jane Doe ▾</div>
+                </div>
+
+                <div class="ui-dash__banner"><span class="marker marker--edge">3</span>
+                    <div class="ui-kpi ui-kpi--alert"><span class="ui-alert-badge">▲ Above 2</span><b>New wounds</b><span>3</span></div>
+                    <div class="ui-kpi"><b>Active wounds</b><span>14</span></div>
+                    <div class="ui-kpi"><b>PI Stage Distribution</b><span>12/6</span></div>
+                    <div class="ui-kpi ui-kpi--alert"><span class="ui-alert-badge">▲ Above 4</span><b>Worsening wounds</b><span>5</span></div>
+                    <div class="ui-kpi"><b>Stalled wounds</b><span>3</span></div>
+                </div>
+
+                <div class="ui-dash__tiles"><span class="marker marker--edge">4</span>
+                    <div class="ui-tile ui-tile--alert">
+                        <svg class="ui-tile__lock" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
+                        <span class="ui-alert-badge">▲ Above 2</span>
+                        <div class="ui-tile__head"><span class="ui-tile__title">New wounds this week</span><span class="ui-tile__value">3</span></div>
+                        <div class="ui-bar"><div class="ui-bar__row"><span>Pressure injury</span><span>2</span></div><div class="ui-bar__track"><div class="ui-bar__fill ui-bar__fill--alert" style="width:100%"></div></div></div>
+                        <div class="ui-bar"><div class="ui-bar__row"><span>Diabetic / vascular</span><span>1</span></div><div class="ui-bar__track"><div class="ui-bar__fill" style="width:50%"></div></div></div>
+                    </div>
+                    <div class="ui-tile">
+                        <span class="ui-tile__handle">⋮⋮</span><span class="marker marker--handle">5</span>
+                        <div class="ui-tile__head"><span class="ui-tile__title">Active wounds</span><span class="ui-tile__value">14</span></div>
+                        <div class="ui-bar"><div class="ui-bar__row"><span>Pressure injury</span><span>6</span></div><div class="ui-bar__track"><div class="ui-bar__fill" style="width:48%"></div></div></div>
+                        <div class="ui-bar"><div class="ui-bar__row"><span>Diabetic / vascular</span><span>4</span></div><div class="ui-bar__track"><div class="ui-bar__fill" style="width:38%"></div></div></div>
+                    </div>
+                    <div class="ui-tile">
+                        <span class="ui-tile__handle">⋮⋮</span>
+                        <div class="ui-tile__head"><span class="ui-tile__title">PI Stage Distribution<span class="ui-info">i</span><span class="marker marker--info">6</span></span><span class="ui-tile__value">12/6</span></div>
+                        <div class="ui-bar"><div class="ui-bar__row"><span>Long-stay &gt;100d</span><span>8</span></div><div class="ui-bar__track"><div class="ui-bar__fill" style="width:66%"></div></div></div>
+                        <div class="ui-bar"><div class="ui-bar__row"><span>Short-stay &lt;100d</span><span>4</span></div><div class="ui-bar__track"><div class="ui-bar__fill" style="width:33%"></div></div></div>
+                    </div>
+                </div>
+            </div>
+            <figcaption class="figure__caption">Example with sample data. Your tiles and figures will be different.</figcaption>
+        </figure>
+
+        <ul class="key">
+            <li><span class="marker">1</span><p><span class="key__title">Switch facility</span>Select the facility name. Type at least 3 letters of the name or city, then pick from the list. Only facilities you have access to are listed. A gold badge means the facility is a Vohra Center of Excellence. Select it to view the certificate.</p></li>
+            <li><span class="marker">2</span><p><span class="key__title">Your account menu</span>Select your name to open <strong>Alert settings</strong> or to <strong>Log Out</strong>.</p></li>
+            <li><span class="marker">3</span><p><span class="key__title">Summary banner</span>Up to 5 headline figures. <strong>New wounds this week</strong> is always first. The others are the figures you set alerts for (see section 3).</p></li>
+            <li><span class="marker">4</span><p><span class="key__title">See who's behind a number</span>Select a tile to see the residents or visits it counts. Select a column heading to sort. Select <strong>X</strong> to close.</p></li>
+            <li><span class="marker">5</span><p><span class="key__title">Move tiles</span>Drag a tile by the dots (⋮⋮) at its top-left corner and drop it where you want. Your layout is saved for each facility, on any device. <strong>New wounds this week</strong> stays first and can't be moved.</p></li>
+            <li><span class="marker">6</span><p><span class="key__title">What a tile counts</span>Hover over the <strong>i</strong> next to a tile's title to read exactly what it includes.</p></li>
+        </ul>
+
+        <h3 class="subheading">What an alert looks like</h3>
+        <div class="alert-example">
+            <div class="ui-tile ui-tile--alert" aria-hidden="true">
+                <span class="ui-tile__handle">⋮⋮</span>
+                <span class="ui-alert-badge">▲ Above 4</span>
+                <div class="ui-tile__head"><span class="ui-tile__title">Worsening Wounds<span class="ui-info">i</span></span><span class="ui-tile__value">5</span></div>
+                <div class="ui-bar"><div class="ui-bar__row"><span>Resident A · Sacrum</span><span style="color:var(--clr-red-dark)">Exacerbated</span></div></div>
+                <div class="ui-bar"><div class="ui-bar__row"><span>Resident B · Right heel</span><span style="color:var(--clr-red-dark)">Exacerbated</span></div></div>
+            </div>
+            <div>
+                <p>When a figure goes past a limit you set, the tile gets a <strong>red outline</strong>, the number turns <strong>red</strong>, and a badge shows the limit it passed, for example <strong>Above 4</strong>. The same badge appears in the summary banner.</p>
+                <p>No badge means the figure is within your limits, or that the tile doesn't have alerts.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== 3. Alerts ===================== -->
+    <section class="section" id="alerts" role="tabpanel" aria-labelledby="tab-alerts" hidden>
+        <div class="section__top">
+            <h2 class="section__heading"><span class="section__number">3</span>Set up alerts</h2>
+            <nav class="pager"><a class="pager__link" href="#overview">← The page at a glance</a><a class="pager__link pager__link--next" href="#home">Back to Home</a></nav>
+        </div>
+        <p class="section__lead">Alerts flag a figure when it goes past a limit you choose, so you can see what needs attention first.</p>
+
+        <figure class="figure">
+            <div class="alert-setup" aria-hidden="true">
+                <div class="ui-menu">
+                    <span class="marker marker--menu">1</span>
+                    <div class="ui-menu__bar"><span class="ui-avatar">JD</span>Jane Doe ▴</div>
+                    <div class="ui-menu__list"><span class="ui-menu__item ui-menu__item--active">⚠ Alert settings</span><span class="ui-menu__item">Log Out</span></div>
+                </div>
+                <div class="ui-modal">
+                    <div class="ui-modal__head"><b>Alert settings</b><span>✕</span></div>
+                    <div class="ui-modal__body">
+                        <div class="ui-modal__cols"><span>Alert me about</span><span>When the number is</span></div>
+                        <div class="ui-modal__row"><span class="ui-switch"><span class="marker marker--switch">2</span></span><span>New wounds this week: all types combined</span><span class="ui-select"><span class="marker marker--limit">3</span>Above</span><span class="ui-number">2</span></div>
+                        <div class="ui-modal__row ui-modal__row--off"><span class="ui-switch ui-switch--off"></span><span>New wounds this week: pressure injuries</span><span class="ui-select">Above</span><span class="ui-number ui-number--empty">0</span></div>
+                        <div class="ui-modal__row"><span class="ui-switch"></span><span>Active Wounds: total</span><span class="ui-select">Above</span><span class="ui-number">20</span></div>
+                        <div class="ui-modal__row"><span class="ui-switch"></span><span>PI Stage Distribution: all pressure injuries</span><span class="ui-select">Above</span><span class="ui-number">20</span></div>
+                        <div class="ui-modal__row ui-modal__row--off"><span class="ui-switch ui-switch--off"></span><span>PI Stage Distribution: Stage 3, 4 and Unstageable / DTI</span><span class="ui-select">Above</span><span class="ui-number ui-number--empty">0</span></div>
+                        <div class="ui-modal__row"><span class="ui-switch"></span><span>Worsening Wounds</span><span class="ui-select">Above</span><span class="ui-number">4</span></div>
+                        <div class="ui-modal__row"><span class="ui-switch"></span><span>Stalled Wounds</span><span class="ui-select">Above</span><span class="ui-number">3</span></div>
+                    </div>
+                    <div class="ui-modal__foot"><span><span class="ui-check"></span>Email me when an alert triggers<span class="marker marker--email">4</span></span><span class="ui-btn">Cancel</span><span class="ui-btn ui-btn--primary"><span class="marker marker--save">5</span>Save changes</span></div>
+                </div>
+            </div>
+            <figcaption class="figure__caption">Example with sample limits.</figcaption>
+        </figure>
+
+        <ol class="key key--steps">
+            <li><span class="marker">1</span><p><span class="key__title">Open Alert settings</span>Select your name at the top right, then select <strong>Alert settings</strong>.</p></li>
+            <li><span class="marker">2</span><p><span class="key__title">Turn alerts on</span>Use the switch next to each one. <strong>New wounds this week</strong> is on from the start, but you set its limit.</p></li>
+            <li><span class="marker">3</span><p><span class="key__title">Set the limit</span>Choose <strong>Above</strong> or <strong>Below</strong> and enter a number. A few alerts offer only one of the two.</p></li>
+            <li><span class="marker">4</span><p><span class="key__title">Get an email too (optional)</span>Select <strong>Email me when an alert triggers</strong>.</p></li>
+            <li><span class="marker">5</span><p><span class="key__title">Save</span>Select <strong>Save changes</strong>. To leave without saving, select <strong>Cancel</strong>.</p></li>
+        </ol>
+
+        <div class="note">
+            <span class="note__title">Alerts also choose your summary banner</span>
+            <p>Each alert you turn on adds that figure to the summary banner. The banner holds 5 figures, including <strong>New wounds this week</strong>, so you can add up to 4 more. Until you turn other alerts on, the banner shows a standard set.</p>
+            <p>These are all the alerts you can set. Advanced Modalities, PI On Admission, Wound Surface Area and Wound-related Transfers / Hospitalizations don't have alerts.</p>
+        </div>
+
+    </section>
+
+    <footer class="guide__footer">
+        <span>Vohra Wound Physicians · Clinical Outcomes Dashboard Quick Guide · October 2026</span>
+        <span>Portal Support: (954) 678-6223 · PortalSupport@VohraPhysicians.com</span>
+    </footer>
+
+</main>
+
+<script src="assets/guide.js"></script>
+
+</body>
+</html>
