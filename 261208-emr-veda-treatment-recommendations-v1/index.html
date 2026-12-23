@@ -566,7 +566,7 @@ button.btn-solid:hover { background: var(--clr-link-dark); }
    PROTOTYPE NOTE — not part of the UI
    ═══════════════════════════════════════════════════════════════ */
 .proto-note {
-    position: fixed; right: 16px; bottom: 16px; width: 300px; z-index: 50;
+    position: fixed; right: 16px; bottom: 16px; width: 300px; z-index: 200;   /* above the modal overlay (100) so the options stay clickable while a list is open */
     background: var(--clr-blue-dark-09); color: var(--clr-white); border-radius: var(--radius-xlg);
     padding: 12px 14px; font-size: var(--font-sm); line-height: 1.45; box-shadow: var(--boxshadow-lg, 0 0 14px rgba(0,70,126,.4));
 }
@@ -1349,7 +1349,8 @@ button.btn-solid:hover { background: var(--clr-link-dark); }
         var add = e.target.closest('[data-veda-item]');
         if (add && !add.hasAttribute('aria-disabled')) { vedaAdd(add.getAttribute('data-veda-item')); return; }
         if (e.target.closest('.veda-pop__close')) { closeVedaPop(true); return; }
-        if (vedaOpen() && !e.target.closest('#vedaSlot')) closeVedaPop(false);
+        // the prototype note is not part of the UI: clicking it must not close the list
+        if (vedaOpen() && !e.target.closest('#vedaSlot') && !e.target.closest('.proto-note')) closeVedaPop(false);
     });
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && vedaOpen()) { e.stopPropagation(); closeVedaPop(true); }
@@ -1366,7 +1367,18 @@ button.btn-solid:hover { background: var(--clr-link-dark); }
             });
         });
     }
-    vedaBindGroup('data-veda-mode', function (v) { closeVedaPop(false); vedaState.mode = v; renderVeda(); });
+    // Switching the display keeps the list open, in the new form, so the options can be compared side by side
+    // (focus stays on the note button). A closed list stays closed.
+    vedaBindGroup('data-veda-mode', function (v) {
+        var wasOpen = vedaOpen() || openModalEl === vedaModal;
+        closeVedaPop(false);
+        if (openModalEl === vedaModal) { vedaModal.hidden = true; openModalEl = null; }
+        vedaState.mode = v;
+        renderVeda();
+        if (!wasOpen || !vedaState.available) return;
+        if (v === 'modal') { vedaModal.hidden = false; openModalEl = vedaModal; lastFocus = vedaBtn; }
+        else { vedaPop.hidden = false; vedaBtn.setAttribute('aria-expanded', 'true'); }
+    });
     vedaBindGroup('data-veda-state', function (v) { closeVedaPop(false); vedaState.available = v === 'on'; renderVeda(); });
     vedaBindGroup('data-veda-intro', function (v) { vedaState.intro = Number(v); renderVeda(); });
     document.getElementById('vedaReset').addEventListener('click', function () {
