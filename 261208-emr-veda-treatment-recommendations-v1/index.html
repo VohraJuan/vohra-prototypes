@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>261208-EMR — Vëda Treatment Recommendations (v1, built from 261007 Lean Tabs V6)</title>
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700&family=Asap+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+<style>
+
+/* ═══════════════════════════════════════════════════════════════
+   PRODUCTION TOKENS — copied from design-system/web-emr/css/css-assets/01-variables.css
+   (default theme only)
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+    --clr-blue: #006AB5;
+    --clr-white: #FFFFFF;
+    --clr-blue-light-04: #559DD0;
+    --clr-blue-light-07: #96C4E3;
+    --clr-blue-light-09: #CAE6FC;
+    --clr-blue-light-10: #DBF0FF;
+    --clr-blue-light-11: #E3F4FF;
+    --clr-blue-light-12: #EDFAFF;
+    --clr-blue-light-13: #F5FCFF;
+    --clr-blue-light-14: #FAFDFF;
+    --clr-blue-dark-06: #014378;
+    --clr-blue-dark-09: #012F5A;
+    --clr-link-dark: #393596;
+    --clr-link: #6764CC;
+    --clr-link-light-01: #A7A5E3;
+    --clr-link-light-02: #C3C2F2;
+    --clr-link-light-03: #E6E6FA;
+    --clr-link-light-04: #F0F0FF;
+    --clr-green: #1DCC68;
+    --clr-green-dark: #109461;
+    --clr-green-light: #92DAB1;
+    --clr-yellow: #F2A400;
+    --clr-yellow-dark: #D89200;
+    --clr-red: #EC3232;
+    --clr-gray: #708BA3;
+    --clr-gray-01: #DEE8F2;
+    --clr-gray-02: #EBF4FA;
+    --clr-text: #014378;
+    --clr-text-gray: #708BA3;
+    --boxshadow: 0 0 5px rgba(0, 70, 126, 0.3);
+    /* v1 — tokens added for the Vëda surfaces (production names and values, 01-variables.css / tooltips.md) */
+    --boxshadow-lg: 0 0 14px rgba(0, 70, 126, 0.4);
+    --clr-yellow-light: #FFC752;
+    --clr-text-gray-2: #4A627A;
+    --clr-blue-light-08: #ABD2EB;
+    --clr-blue-dark-08: #013664;
+    --font-sans: 'Titillium Web', sans-serif;
+    --font-condensed: 'Asap Condensed', sans-serif;
+    --font-xxlg: 20px;
+    --font-xlg: 18px;
+    --font-lg: 16px;
+    --font-reg: 14px;
+    --font-sm: 12px;
+    --font-xsm: 10px;
+    --fw-regular: 400;
+    --fw-medium: 600;
+    --fw-bold: 700;
+    --radius-xlg: 8px;
+    --radius-md: 4px;
+    --radius-sm: 3px;
+}
+
+/* V6 — DDP Eligible colour: options to compare, chosen in the prototype note.
+   Outside the design system for now (the token --clr-green-dark #109461 is 3.87:1, fails AA).
+   All pass 4.5:1 on white, so they work as 14px text and under white badge text. */
+body                          { --clr-ddp: #0B7A4F; }   /* Green  5.37:1 (default) */
+body[data-ddp-color="teal"]   { --clr-ddp: #00796B; }   /* Teal   5.32:1 */
+body[data-ddp-color="amber"]  { --clr-ddp: #B35C00; }   /* Amber  4.72:1 */
+body[data-ddp-color="berry"]  { --clr-ddp: #B0276F; }   /* Berry  6.24:1 — added: Teal read too close to Green (Juan) */
+
+/* ── Reset ─────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: var(--font-sans);
+    font-size: var(--font-reg);
+    color: var(--clr-text);
+    background: var(--clr-blue-light-13);   /* matches production page background */
+    min-width: 1180px;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.material-icons-round, .material-icons-outlined { font-size: inherit; line-height: 1; }
+
+/* ═══════════════════════════════════════════════════════════════
+   PAGE SHELL — static, matches Figma 123:22 (title per production)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Top bar */
+.topbar {
+    height: 62px; background: var(--clr-blue-dark-06);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 30px; color: var(--clr-white);
+}
+.topbar__logo { display: flex; align-items: center; }
+.topbar__logo-img { display: block; height: 32px; width: auto; }
+.topbar__right { display: flex; align-items: center; gap: 24px; }
+.topbar__right { gap: 20px; }
+.topbar__sync { color: var(--clr-green); font-size: 24px; }
+.topbar__timer { display: flex; align-items: center; gap: 8px; font-size: var(--font-reg); }
+.topbar__timer .material-icons-outlined { color: var(--clr-green); font-size: 20px; }
+.topbar__divider { width: 1px; height: 26px; background: var(--clr-blue-light-04); }
+.topbar__user { display: flex; align-items: center; gap: 8px; }
+.topbar__user .material-icons-round { font-size: 24px; }
+.topbar__name { font-size: var(--font-reg); font-weight: var(--fw-medium); margin-right: 14px; }
+
+/* Title bar */
+.titlebar {
+    height: 58px; display: flex; align-items: center; gap: 22px;
+    padding: 0 30px; background: var(--clr-white);
+    box-shadow: 0 2px 4px rgba(0, 70, 126, 0.08);
+}
+.titlebar { background: var(--clr-blue-light-14); }
+.titlebar__home { font-family: var(--font-condensed); font-size: var(--font-sm); font-weight: var(--fw-medium); color: var(--clr-link); }
+.titlebar__actions { margin-left: auto; display: flex; align-items: center; gap: 15px; }
+.icon-btn { width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid var(--clr-link-light-02); background: var(--clr-link-light-03); color: var(--clr-link); border-radius: 2px; font-size: 16px; }
+.titlebar__sep { color: var(--clr-blue-light-04); font-size: 18px; }
+.titlebar__title { display: flex; align-items: center; gap: 10px; font-size: var(--font-xxlg); font-weight: var(--fw-medium); color: var(--clr-blue-dark-06); }
+.titlebar__title .material-icons-outlined { font-size: 24px; color: var(--clr-blue); }
+
+/* NEW — DDP Qualified badge (Figma 123:431)
+   V6 — solid fill in the DDP colour, white text (was white on --clr-green-light, 1.63:1) */
+.ddp-badge {
+    display: inline-flex; align-items: center;
+    padding: 2px 8px; border-radius: var(--radius-md);
+    background: var(--clr-ddp); color: var(--clr-white);
+    font-size: var(--font-sm); font-weight: var(--fw-medium); line-height: 18px;
+}
+
+/* Visit tabs + facility */
+.visit-tabs {
+    margin: 30px 30px 0; display: flex; align-items: flex-end; justify-content: space-between;
+    border-bottom: 1px solid var(--clr-blue);
+}
+.visit-tabs__list { display: flex; gap: 30px; }
+.visit-tabs__list { gap: 32px; padding-left: 6px; }
+.visit-tabs__item {
+    position: relative; padding-bottom: 3px; font-family: var(--font-condensed); font-size: var(--font-lg);
+    color: var(--clr-link-light-01); border-bottom: 3px solid transparent;
+}
+.visit-tabs__item--active { color: var(--clr-blue-dark-06); font-weight: var(--fw-medium); border-bottom-color: var(--clr-blue); }
+.visit-tabs__alert { position: absolute; top: -2px; right: -10px; width: 11px; height: 11px; border-radius: 50%; background: var(--clr-yellow); color: var(--clr-white); font-size: 8px; line-height: 11px; text-align: center; font-weight: var(--fw-bold); }
+.visit-tabs__meta { display: flex; align-items: center; gap: 30px; padding-bottom: 3px; font-family: var(--font-condensed); }
+.visit-tabs__facility { display: flex; align-items: center; gap: 4px; font-size: var(--font-lg); color: var(--clr-link); }
+.visit-tabs__facility .material-icons-round { font-size: 18px; color: var(--clr-link); }
+.visit-tabs__patient { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border: 1px solid var(--clr-link-light-02); background: var(--clr-link-light-03); border-radius: 2px; color: var(--clr-link); font-size: var(--font-reg); font-weight: var(--fw-medium); }
+.visit-tabs__patient .material-icons-round { font-size: 18px; }
+
+.infostrip {
+    margin: 0 30px; height: 34px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 26px 0 20px; font-size: var(--font-sm); color: var(--clr-text-gray);
+    background: var(--clr-white); border: 1px solid var(--clr-gray-01); border-top: 0;
+}
+.infostrip__reminder { display: flex; gap: 6px; align-items: center; }
+.infostrip__reminder b { font-weight: var(--fw-regular); color: var(--clr-text); }
+.infostrip__facts { display: flex; gap: 30px; }
+.infostrip__facts b { font-weight: var(--fw-regular); font-size: var(--font-reg); color: var(--clr-blue-dark-06); margin-left: 6px; }
+
+/* Body: wounds column + main */
+.visit-body { display: flex; margin-top: 4px; min-height: 900px; }
+
+/* V5 — narrower column (Vishal): 430px → 330px. Long wound names truncate; full name on hover. */
+.wounds { width: 330px; flex: none; padding: 0 0 30px 30px; }
+.wounds__card { background: var(--clr-white); box-shadow: 0 0 4px rgba(0, 70, 126, 0.12); padding-bottom: 20px; }
+.wounds__head { display: flex; justify-content: space-between; align-items: center; padding: 16px 10px 8px; }
+.wounds__title { font-size: var(--font-lg); font-weight: var(--fw-medium); color: var(--clr-blue-dark-06); }
+.wounds__add { width: 24px; height: 24px; border: 1px solid var(--clr-link-light-02); background: var(--clr-link-light-03); color: var(--clr-link); border-radius: var(--radius-sm); display: grid; place-items: center; }
+.wounds__list { list-style: none; }
+.wounds__item { height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 16px 0 16px; font-size: var(--font-reg); color: var(--clr-blue); }
+.wounds__name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wounds__item--alert { color: var(--clr-red); }
+.wounds__item--active { box-shadow: inset 4px 0 0 var(--clr-blue); border-top: 1px solid var(--clr-blue); border-bottom: 1px solid var(--clr-blue); background: var(--clr-blue-light-13); }
+.wounds__more { flex: none; color: var(--clr-gray); letter-spacing: 2px; }
+
+.wounds__notes { margin-top: 6px; padding: 10px 0 20px; background: var(--clr-blue-light-14); box-shadow: 0 0 4px rgba(0, 70, 126, 0.12); }
+.note-field { margin: 16px 20px 0; }
+.note-field__label { display: flex; justify-content: space-between; align-items: center; font-size: var(--font-reg); color: var(--clr-text-gray); margin-bottom: 4px; }
+.note-field__label small { font-size: var(--font-xsm); }
+.note-field__label .material-icons-round { font-size: 18px; color: var(--clr-link-light-01); }
+.note-field__tools { display: flex; align-items: center; gap: 6px; }
+/* V5 — clock icon opens the previous Interval History entries (the old "Previous" section) */
+.note-field__history { display: grid; place-items: center; border-radius: var(--radius-sm); transition: color .15s; }
+.note-field__history:hover .material-icons-round { color: var(--clr-link); }
+.note-field__history:focus-visible { outline: 2px solid var(--clr-link-light-01); outline-offset: 2px; }
+/* V5 — 3 lines tall (was ~5), scrolls when the text is longer */
+.note-field__box {
+    background: var(--clr-white); border: 1px solid var(--clr-gray-01); border-radius: var(--radius-sm);
+    padding: 10px 15px; height: calc(3 * 16px + 20px + 2px); line-height: 16px;
+    overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--clr-link-light-02) transparent;
+    /* V5 rev — lighter than the product list so it reads as secondary (Vishal) */
+    font-size: 12px; color: var(--clr-text-gray);   /* #708BA3 */
+}
+
+/* V5 — directly under Interval History now that "Previous" is gone */
+.wounds__actions { display: flex; gap: 10px; margin-top: 6px; padding: 20px; background: var(--clr-blue-light-12); }
+.wounds__actions .btn-outline { white-space: nowrap; padding: 0 8px; }
+
+/* Shared outline button (production pattern) */
+.btn-outline {
+    font-family: var(--font-condensed); font-size: var(--font-reg); font-weight: var(--fw-medium); color: var(--clr-link);
+    background: var(--clr-link-light-03); border: 1px solid var(--clr-link-light-02);
+    border-radius: 2px; height: 24px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-outline--wide { flex: 1; justify-content: center; }
+.btn-outline--white { background: var(--clr-white); border-color: var(--clr-link); padding: 0 20px; gap: 10px; }
+.btn-outline--white .material-icons-round { font-size: 18px; }
+/* Finalize / Save & Exit — Web EMR style (QA 2026-10-28) */
+.btn-solid {
+    font-family: var(--font-condensed); font-size: var(--font-reg); font-weight: var(--fw-medium); color: var(--clr-white);
+    background: var(--clr-link); border: 1px solid var(--clr-link-dark); border-radius: 2px;
+    height: 24px; min-width: 79px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* Main column */
+.wound-main { flex: 1; padding: 0 30px 30px 24px; min-width: 0; }
+
+/* ═══════════════════════════════════════════════════════════════
+   V6 — Expanded view (from V4), toggled by the expand icon on the Tx panel.
+   The whole left column hides; the product list grows to a fixed 420px
+   (categories stay accordions in the one list); the treatments section takes the rest.
+   ═══════════════════════════════════════════════════════════════ */
+body[data-expanded="true"] .wounds { display: none; }
+body[data-expanded="true"] .wound-main { padding-left: 55px; }   /* QA left edge */
+body[data-expanded="true"] .tx-picker { width: 420px; }
+/* Site title: plain text normally, wound picker when expanded */
+.wound-picker { display: none; }
+body[data-expanded="true"] .wound-main__site--plain { display: none; }
+body[data-expanded="true"] .wound-picker { display: flex; }
+
+/* ═══════════════════════════════════════════════════════════════
+   V4 — Wound picker. The expanded view hides the wound column, so the
+   site title becomes a dropdown, with ‹ › to step without opening it.
+   Purple = clickable, as everywhere else on the page.
+   ═══════════════════════════════════════════════════════════════ */
+.wound-picker { align-items: center; gap: 6px; margin-left: -6px; flex: none; }
+.wound-picker__step {
+    width: 26px; height: 26px; display: grid; place-items: center; font-size: 22px; border-radius: 2px;
+    color: var(--clr-link); border: 1px solid var(--clr-link-light-02); background: var(--clr-link-light-03); transition: background .15s;
+}
+.wound-picker__step:hover:not(:disabled) { background: var(--clr-link-light-02); }
+.wound-picker__step:disabled { color: var(--clr-link-light-02); border-color: var(--clr-link-light-03); background: var(--clr-link-light-04); cursor: default; }
+.wound-picker__select { position: relative; }
+.wound-picker__btn {
+    height: 30px; min-width: 330px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 6px 0 10px;   /* min-width keeps the banner from jumping as names change */
+    border: 1px solid var(--clr-gray-01); border-radius: var(--radius-sm); background: var(--clr-white); transition: border-color .15s;
+}
+.wound-picker__btn:hover, .wound-picker__btn[aria-expanded="true"] { border-color: var(--clr-link-light-01); }
+.wound-picker__chevron { color: var(--clr-link); font-size: 22px; transition: transform .15s; }
+.wound-picker__btn[aria-expanded="true"] .wound-picker__chevron { transform: rotate(180deg); }
+.wound-picker__step:focus-visible, .wound-picker__btn:focus-visible, .wound-picker__opt:focus-visible { outline: 2px solid var(--clr-link-light-01); outline-offset: 2px; }
+.wound-picker__menu {
+    position: absolute; top: calc(100% + 4px); left: 0; min-width: 100%; z-index: 20; list-style: none;
+    background: var(--clr-white); border: 1px solid var(--clr-gray-01); border-radius: var(--radius-sm); box-shadow: var(--boxshadow); padding: 4px 0;
+}
+.wound-picker__menu[hidden] { display: none; }
+.wound-picker__opt { width: 100%; height: 36px; display: flex; align-items: center; padding: 0 16px; white-space: nowrap; font-size: var(--font-reg); color: var(--clr-blue); text-align: left; }
+.wound-picker__opt:hover { background: var(--clr-link-light-04); }
+.wound-picker__opt--alert { color: var(--clr-red); }
+.wound-picker__opt[aria-selected="true"] { box-shadow: inset 4px 0 0 var(--clr-blue); background: var(--clr-blue-light-13); font-weight: var(--fw-medium); }
+.wound-main__head { display: flex; justify-content: space-between; align-items: center; gap: 15px; min-height: 46px; padding-top: 22px; }
+.wound-main__site { font-size: var(--font-lg); font-weight: var(--fw-medium); color: var(--clr-blue); }
+.wound-main__actions { display: flex; align-items: center; gap: 15px; }
+
+.subtabs { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-top: 8px; border-bottom: 1px solid var(--clr-blue-light-09); }
+.subtabs__list { display: flex; gap: 32px; align-items: flex-end; padding-left: 6px; flex: none; }
+.subtabs__item { font-family: var(--font-condensed); font-size: var(--font-lg); color: var(--clr-link-light-01); padding: 0 0 2px; border-bottom: 3px solid transparent; }
+.subtabs__item--active { color: var(--clr-blue-dark-06); font-weight: var(--fw-medium); border-bottom-color: var(--clr-blue); }
+.subtabs__tx { background: var(--clr-link-light-01); color: var(--clr-white); font-family: var(--font-condensed); font-size: var(--font-reg); width: 20px; height: 20px; display: grid; place-items: center; border-radius: 2px; margin: 0 0 6px -26px; }
+.statchip { display: flex; align-items: center; gap: 10px; flex: none; border: 1px solid var(--clr-gray-01); background: var(--clr-white); border-radius: 15px; padding: 3px 18px; margin-bottom: 6px; font-family: var(--font-condensed); font-size: var(--font-sm); color: var(--clr-blue-dark-06); }
+.statchip b { color: var(--clr-blue-dark-06); font-weight: var(--fw-medium); }
+.statchip__good { color: var(--clr-green-dark) !important; }
+.statchip__bad { color: var(--clr-red) !important; }
+.statchip__sep { width: 1px; height: 16px; background: var(--clr-gray-01); }
+
+/* Treatments panel */
+.tx { display: flex; margin-top: 25px; position: relative; box-shadow: var(--boxshadow); background: var(--clr-blue-light-14); border-radius: var(--radius-sm); }
+.tx__expand { position: absolute; top: -8px; left: -8px; width: 22px; height: 22px; border-radius: 50%; background: var(--clr-white); border: 1px solid var(--clr-blue); color: var(--clr-blue); display: grid; place-items: center; font-size: 14px; z-index: 2; }
+/* V6 — wired: open_in_full ↔ close_fullscreen */
+button.tx__expand { transition: background .15s; }
+button.tx__expand:hover { background: var(--clr-blue-light-11); }
+button.tx__expand:focus-visible { outline: 2px solid var(--clr-link-light-01); outline-offset: 2px; }
+
+.tx-picker { width: 368px; flex: none; background: var(--clr-white); border-right: 1px solid var(--clr-gray-01); display: flex; flex-direction: column; }
+.tx-picker__filters { padding: 10px 20px 10px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 3px 6px rgba(0, 70, 126, 0.06); position: relative; z-index: 1; }
+.tx-picker__selects { display: flex; gap: 12px; align-items: flex-end; }
+.field { display: flex; flex-direction: column; gap: 2px; }
+.field__label { font-size: var(--font-sm); color: var(--clr-text-gray); }
+.field__select { width: 104px; height: 28px; border: 1px solid var(--clr-gray-01); border-radius: var(--radius-sm); background: var(--clr-white); display: flex; justify-content: space-between; align-items: center; padding: 0 6px 0 4px; color: var(--clr-blue-light-04); }
+.field__select--wide { width: 140px; }
+.field__value { background: var(--clr-blue-light-11); color: var(--clr-blue); padding: 0 8px; border-radius: 2px; line-height: 20px; }
+.check-none { height: 28px; display: flex; align-items: center; gap: 6px; border: 1px solid var(--clr-gray-01); border-radius: var(--radius-sm); padding: 0 6px; font-family: var(--font-condensed); }
+.check-none__box { width: 13px; height: 13px; border: 1px solid var(--clr-blue-light-04); border-radius: 2px; }
+.search { height: 26px; border: 1px solid var(--clr-gray-01); border-radius: var(--radius-sm); padding: 0 6px; display: flex; align-items: center; color: var(--clr-gray-01); background: var(--clr-white); }
+
+/* ═══════════════════════════════════════════════════════════════
+   NEW — Product list switches (Figma 123:289)
+   OFF state from Figma. ON state from the accordion concept screenshot.
+   ═══════════════════════════════════════════════════════════════ */
+.tx-switches { display: flex; justify-content: flex-end; align-items: center; gap: 12px; }
+
+/* ═══════════════════════════════════════════════════════════════
+   LEAN TABS — header grouped by job
+   1. Exudate band: wound data, not a list control. Same position as production.
+   2. Find row: Search + Eligible Item Assist.
+   3. V5 — Show dropdown (Smart List | All Treatments), Categories opposite.
+      Categories shows on All Treatments only, OFF each time it appears.
+      Replaces the scope tabs. No markers or legend: the dropdown says which
+      list is showing.
+   ═══════════════════════════════════════════════════════════════ */
+.tx-picker__selects {
+    margin: -10px -20px 0; padding: 10px 20px;
+    background: var(--clr-blue-light-13); border-bottom: 1px solid var(--clr-gray-01);
+}
+.tx-picker__selects .check-none { background: var(--clr-white); }
+.tx-scope { display: flex; align-items: center; justify-content: space-between; min-height: 21px; }
+/* V5 — Show dropdown, styled like the Exudate selects */
+.tx-show { position: relative; display: flex; align-items: center; gap: 6px; font-family: var(--font-condensed); font-size: var(--font-sm); color: var(--clr-text-gray); }
+.tx-show__btn {
+    height: 24px; min-width: 128px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 0 4px 0 3px; border: 1px solid var(--clr-gray-01); border-radius: var(--radius-sm); background: var(--clr-white);
+    font-family: var(--font-sans); transition: border-color .15s;
+}
+.tx-show__btn:hover, .tx-show__btn[aria-expanded="true"] { border-color: var(--clr-blue-light-07); }
+.tx-show__btn:focus-visible { outline: 2px solid var(--clr-link-light-01); outline-offset: 2px; }
+.tx-show__btn .field__value { font-size: var(--font-sm); line-height: 18px; font-weight: var(--fw-medium); }
+.tx-show__btn .material-icons-round { font-size: 18px; color: var(--clr-blue-light-04); transition: transform .15s; }
+.tx-show__btn[aria-expanded="true"] .material-icons-round { transform: rotate(180deg); }
+.tx-show__menu {
+    position: absolute; top: calc(100% + 2px); left: 32px; min-width: 128px; z-index: 6; list-style: none; padding: 3px 0;
+    background: var(--clr-white); border: 1px solid var(--clr-blue-light-07); border-radius: var(--radius-sm); box-shadow: var(--boxshadow);
+    font-family: var(--font-sans);
+}
+.tx-show__menu[hidden] { display: none; }
+.tx-show__opt { height: 28px; display: flex; align-items: center; gap: 6px; padding: 0 10px 0 6px; font-size: var(--font-sm); color: var(--clr-blue-dark-06); cursor: pointer; white-space: nowrap; }
+.tx-show__opt .material-icons-round { width: 16px; font-size: 16px; color: var(--clr-blue); visibility: hidden; }
+.tx-show__opt[aria-selected="true"] { font-weight: var(--fw-medium); }
+.tx-show__opt[aria-selected="true"] .material-icons-round { visibility: visible; }
+.tx-show__opt:hover, .tx-show__opt.is-active { background: var(--clr-blue-light-12); }
+.tx-switch[hidden] { display: none; }   /* V5 rev — All Treatments only */
+.tx-switch { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-condensed); font-size: var(--font-sm); color: var(--clr-text-gray); }
+.tx-switch__track {
+    position: relative; display: inline-flex; align-items: center;
+    width: 36px; height: 14px; border-radius: 17px;
+    background: var(--clr-link-light-01); transition: background .15s;
+}
+.tx-switch__knob { position: absolute; left: 1px; top: 1px; width: 12px; height: 12px; border-radius: 50%; background: var(--clr-white); transition: left .15s; }
+.tx-switch__state { position: absolute; right: 5px; font-family: var(--font-sans); font-size: var(--font-xsm); font-weight: var(--fw-medium); line-height: 14px; color: var(--clr-link-light-03); }
+.tx-switch[aria-checked="true"] .tx-switch__track { background: var(--clr-blue); }
+.tx-switch[aria-checked="true"] .tx-switch__knob { left: 23px; }
+.tx-switch[aria-checked="true"] .tx-switch__state { right: auto; left: 5px; color: var(--clr-white); }
+
+/* ═══════════════════════════════════════════════════════════════
+   NEW — Product list (Figma 123:433) + category accordion
+   ═══════════════════════════════════════════════════════════════ */
+.tx-list { height: 473px;   /* V6 — 499px minus the 26px legend, so the panel keeps its height */ overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--clr-link-light-02) var(--clr-link-light-04); }
+.tx-list__row {
+    height: 35px; display: flex; align-items: center; gap: 10px;
+    padding: 0 12px 0 20px; border-bottom: 1px solid var(--clr-gray-02);
+    font-size: var(--font-reg); color: var(--clr-blue-dark-06);
+}
+.tx-list__row:hover { background: var(--clr-blue-light-12); }
+.tx-list__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* V6 — DDP Eligible: text colour on both lists (some Smart List items aren't DDP) */
+.tx-list__row--ddp .tx-list__name { color: var(--clr-ddp); }
+body[data-ddp-weight="semibold"] .tx-list__row--ddp .tx-list__name { font-weight: var(--fw-medium); }
+.tx-legend {
+    height: 26px; display: flex; align-items: center; gap: 6px; padding: 0 20px; margin-top: auto;
+    border-top: 1px solid var(--clr-gray-01); font-family: var(--font-condensed); font-size: var(--font-sm); color: var(--clr-ddp);
+}
+.tx-legend__swatch { width: 10px; height: 10px; border-radius: 2px; background: var(--clr-ddp); }
+body[data-ddp-weight="semibold"] .tx-legend { font-weight: var(--fw-medium); }
+.tx-list__empty { padding: 30px 20px; text-align: center; color: var(--clr-text-gray); }
+
+.tx-cat { border-bottom: 1px solid var(--clr-white); }
+.tx-cat__head {
+    width: 100%; height: 35px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px 0 20px; background: var(--clr-blue-light-11);
+    font-size: var(--font-reg); font-weight: var(--fw-medium); color: var(--clr-blue);
+    text-align: left;
+}
+.tx-cat__head:hover { background: var(--clr-blue-light-10); }
+.tx-cat__chevron { font-size: 22px; color: var(--clr-link); transition: transform .15s; }
+.tx-cat[data-open="true"] .tx-cat__chevron { transform: rotate(180deg); }
+.tx-cat[data-open="false"] .tx-cat__body { display: none; }
+
+/* ═══════════════════════════════════════════════════════════════
+   V5 — Eligible Item Assist banner, by the site title (Vishal's pick).
+   Always visible, not clickable, no close: a strong recommendation, never a selection.
+   Vohra blue pill. White bulb: yellow on Vohra blue is 2.7:1 (fails 3:1 for icons);
+   white text and bulb are 5.63:1. Not purple, because it isn't clickable.
+   ═══════════════════════════════════════════════════════════════ */
+.eia-banner {
+    display: flex; align-items: center; gap: 6px; min-width: 0; flex: 0 1 auto; margin: 0 auto 0 40px;
+    background: var(--clr-blue); color: var(--clr-white); border-radius: 999px;
+    padding: 3px 16px 3px 10px; font-size: var(--font-reg); line-height: 18px; cursor: default;
+}
+.eia-banner .material-icons-outlined { color: var(--clr-white); font-size: 18px; flex: none; }
+.eia-banner b { font-weight: var(--fw-bold); }
+.eia-banner__text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Right side — selected treatments (static) */
+.tx-plan { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.tx-plan__toolbar { height: 62px; background: var(--clr-blue-light-12); display: flex; align-items: flex-end; padding: 0 14px 10px 0; border-top-right-radius: var(--radius-sm); }
+.tx-plan__col { display: flex; flex-direction: column; gap: 2px; font-family: var(--font-condensed); font-size: var(--font-sm); color: var(--clr-text-gray); }
+.tx-plan__col > span:last-child { height: 26px; border: 1px solid var(--clr-gray-01); border-radius: var(--radius-sm); background: var(--clr-white); display: flex; align-items: center; justify-content: flex-end; padding-right: 4px; }
+.tx-plan__col .material-icons-round { color: var(--clr-blue-light-04); font-size: 20px; }
+.tx-plan__col--len > span:last-child { background: var(--clr-blue-light-12); }
+.tx-plan__section { height: 28px; background: var(--clr-blue-light-09); padding-left: 30px; display: flex; align-items: center; font-size: var(--font-reg); }
+.tx-plan__rows { min-height: 205px; background: var(--clr-blue-light-14); }
+.tx-plan__rows--short { min-height: 160px; }
+.tx-plan__row { height: 32px; display: flex; align-items: center; padding: 0 14px 0 12px; gap: 6px; border-bottom: 1px solid var(--clr-white); }
+.tx-plan__row .material-icons-round.check { color: var(--clr-blue); font-size: 18px; }
+/* Column widths shared by the header and the rows */
+.tx-plan__name { flex: 1 1 170px; min-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 6px; }
+.tx-plan__freq, .tx-plan__col--freq { flex: 0 1 200px; min-width: 104px; }
+.tx-plan__len, .tx-plan__col--len { flex: 0 0 64px; }
+.tx-plan__prn, .tx-plan__col--prn { flex: 0 1 200px; min-width: 96px; }
+.tx-plan__freq, .tx-plan__prn { height: 24px; border: 1px solid var(--clr-gray-01); border-radius: var(--radius-sm); background: var(--clr-white); padding: 0 4px 0 2px; display: flex; align-items: center; justify-content: space-between; overflow: hidden; }
+.tx-plan__freq .material-icons-round, .tx-plan__prn .material-icons-round { color: var(--clr-blue-light-04); font-size: 20px; flex: none; }
+.tx-plan__chip { background: var(--clr-blue-light-11); color: var(--clr-blue); padding: 0 8px; border-radius: 2px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tx-plan__len { height: 24px; border: 1px solid var(--clr-gray-01); border-radius: var(--radius-sm); background: var(--clr-white); padding: 0 8px; display: flex; align-items: center; }
+.tx-plan__tools, .tx-plan__toolcol { flex: none; width: 132px; }
+.tx-plan__tools { display: flex; gap: 10px; margin-left: 4px; color: var(--clr-gray); font-size: 20px; }
+.tx-plan__tools .tool-delete { color: var(--clr-gray); }
+.tx-plan__toolcol { display: flex; gap: 10px; align-items: center; height: 26px; margin-left: 4px; font-size: 20px; color: var(--clr-gray); }
+.tx-plan__tools .tool-check { color: var(--clr-blue); }
+.tx-plan__tools .tool-edit { color: var(--clr-link-light-01); }
+.tx-plan__tools .tool-edit--green { color: var(--clr-green); }
+.tx-plan__footer { height: 34px; background: var(--clr-blue-light-09); display: flex; align-items: center; gap: 20px; padding-left: 30px; margin-top: auto; }
+.tx-plan__footer .btn-outline { height: 24px; }
+
+.wound-main__nav { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 32px; border-top: 2px solid var(--clr-blue-light-09); }
+.wound-main__nav-left { display: flex; gap: 30px; }
+
+/* Finalize — now a real button */
+button.btn-solid { transition: background .15s; }
+button.btn-solid:hover { background: var(--clr-link-dark); }
+
+/* ═══════════════════════════════════════════════════════════════
+   NEW — Frequency Mismatch Check popup (Figma 128:1618)
+   Overlay #00356680 per Web EMR popup convention.
+   ═══════════════════════════════════════════════════════════════ */
+.modal { position: fixed; inset: 0; z-index: 100; background: #00356680; display: grid; place-items: center; }
+.modal[hidden] { display: none; }
+.modal__dialog { width: 372px; background: var(--clr-white); border-radius: 6px; box-shadow: 0 0 14px rgba(0, 70, 126, .4); }
+.modal__head {
+    height: 38px; padding: 0 12px 0 18px; display: flex; align-items: center; justify-content: space-between;
+    background: var(--clr-blue-light-04); border-radius: 6px 6px 0 0; color: var(--clr-white);
+}
+.modal__title { font-size: var(--font-lg); font-weight: var(--fw-medium); }
+.modal__close { width: 26px; height: 26px; display: grid; place-items: center; font-size: 22px; color: var(--clr-white); border-radius: var(--radius-sm); }
+.modal__close:hover { background: rgba(255, 255, 255, .18); }
+.modal__body { padding: 28px 18px 0 28px; font-size: var(--font-lg); line-height: 1.35; color: var(--clr-text); }
+.modal__lead { font-weight: var(--fw-bold); }
+.modal__foot {
+    margin: 24px 30px 0; padding: 15px 0; display: flex; justify-content: flex-end; gap: 20px;
+    border-top: 2px solid var(--clr-blue-light-09);
+}
+.modal__btn {
+    min-width: 102px; height: 30px; padding: 0 16px; border-radius: var(--radius-sm);
+    font-size: var(--font-sm); font-weight: var(--fw-bold); transition: background .15s;
+}
+.modal__btn--outline { border: 1px solid var(--clr-link); color: var(--clr-link); background: var(--clr-white); }
+.modal__btn--outline:hover { background: var(--clr-link-light-04); }
+.modal__btn--solid { border: 1px solid var(--clr-link-dark); color: var(--clr-white); background: var(--clr-link); }
+.modal__btn--solid:hover { background: var(--clr-link-dark); }
+.modal__btn:focus-visible, .modal__close:focus-visible { outline: 2px solid var(--clr-link-light-01); outline-offset: 2px; }
+
+/* V5 — Previous Interval History popup: same shell, wider for reading */
+.modal__dialog--history { width: 520px; }
+.modal__body--history { padding: 20px 18px 0 28px; font-size: var(--font-reg); max-height: 360px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--clr-link-light-02) transparent; }
+.history-list { list-style: none; display: flex; flex-direction: column; gap: 8px; padding-right: 10px; }
+.history-list__item { background: var(--clr-blue-light-11); padding: 8px 12px; border-radius: 2px; line-height: 20px; }
+.history-list__by { margin-top: 2px; color: var(--clr-text-gray); font-size: var(--font-sm); }
+
+/* ═══════════════════════════════════════════════════════════════
+   v1 — VËDA TREATMENT RECOMMENDATIONS
+   Trigger in the empty left slot of the Tx panel header (above Primary Dressings).
+   Purple = clickable. Enabled: solid purple (btn-main look). Disabled: gray fill, gray text (foundations.md).
+   Three ways to show the same list (A popover, C menu, Modal), chosen in the prototype note.
+   ═══════════════════════════════════════════════════════════════ */
+.veda-slot { flex: 1 1 170px; min-width: 150px; position: relative; align-self: flex-end; height: 26px; }
+.veda-btn {
+    position: absolute; left: 30px; top: 0; height: 26px; display: inline-flex; align-items: center; gap: 6px;
+    padding: 0 12px 0 7px; border-radius: var(--radius-sm); white-space: nowrap;
+    font-family: var(--font-condensed); font-size: var(--font-reg); letter-spacing: 0.03em; line-height: 1;
+    background: var(--clr-link); border: 1px solid var(--clr-link-dark); color: var(--clr-white); transition: background .15s;
+}
+/* Bulb: --clr-yellow-light because --clr-yellow on --clr-link is 2.4:1 (fails 3:1 for icons); this is 3.3:1 */
+.veda-btn .material-icons-outlined { font-size: 18px; color: var(--clr-yellow-light); }
+/* Near the 1180px minimum the slot is too narrow for the full label: show "Vëda" only (the name stays in aria-label) */
+@media (max-width: 1300px) { .veda-btn__more { display: none; } }
+.veda-btn:hover, .veda-btn[aria-expanded="true"] { background: var(--clr-link-dark); }
+.veda-btn:focus-visible { outline: 2px solid var(--clr-link-light-01); outline-offset: 2px; }
+.veda-btn[aria-disabled="true"] { background: var(--clr-gray-01); border-color: var(--clr-gray-01); color: var(--clr-text-gray); cursor: default; }
+.veda-btn[aria-disabled="true"] .material-icons-outlined { color: var(--clr-gray); }
+/* Tooltip on the disabled button — production .custom-tooltip values (tooltips.md) */
+.veda-tip {
+    position: absolute; top: calc(100% + 6px); left: 30px; z-index: 45; width: max-content; max-width: 250px; pointer-events: none;
+    background: var(--clr-blue-light-12); color: var(--clr-blue-dark-08); border: 1px solid var(--clr-blue-light-08);
+    border-radius: var(--radius-md); box-shadow: 0 0 6px var(--clr-blue-light-08); padding: 4px 8px;
+    font-size: var(--font-sm); font-weight: 500; line-height: 1.3; opacity: 0; transition: opacity .15s;
+}
+.veda-btn[aria-disabled="true"]:hover + .veda-tip, .veda-btn[aria-disabled="true"]:focus-visible + .veda-tip { opacity: 1; }
+
+/* Shared list parts */
+.veda-title { font-size: var(--font-reg); font-weight: var(--fw-medium); color: var(--clr-blue-dark-06); }
+.veda-intro { margin-top: 2px; font-size: var(--font-sm); line-height: 1.35; color: var(--clr-text-gray-2); }
+.veda-group { font-size: var(--font-sm); font-weight: var(--fw-medium); color: var(--clr-text); }   /* section title above a set of options (foundations.md) */
+.veda-name { min-width: 0; font-size: var(--font-reg); color: var(--clr-blue-dark-06); }
+.veda-add {
+    flex: none; height: 22px; padding: 0 12px; border-radius: var(--radius-sm); font-family: var(--font-condensed); font-size: var(--font-sm); letter-spacing: 0.03em;
+    background: var(--clr-link-light-03); border: 1px solid var(--clr-link-light-02); color: var(--clr-link); transition: background .15s, color .15s;
+}
+.veda-add:hover { background: var(--clr-link-light-02); color: var(--clr-white); }
+.veda-add:focus-visible, .veda-pop__close:focus-visible, .veda-item:focus-visible { outline: 2px solid var(--clr-link-light-01); outline-offset: 2px; }
+.veda-added { flex: none; display: inline-flex; align-items: center; gap: 3px; font-size: var(--font-sm); color: var(--clr-text-gray-2); }
+.veda-added .material-icons-round { font-size: 16px; color: var(--clr-green-dark); }   /* tick + word: colour never carries meaning alone */
+
+/* A — Popover */
+.veda-pop {
+    position: absolute; top: calc(100% + 6px); left: 30px; z-index: 40; width: 340px;
+    background: var(--clr-white); border: 1px solid var(--clr-blue-light-07); border-radius: var(--radius-md); box-shadow: var(--boxshadow-lg);
+}
+.veda-pop[hidden] { display: none; }
+.veda-pop__head { position: relative; padding: 10px 34px 8px 12px; background: var(--clr-blue-light-13); border-radius: var(--radius-md) var(--radius-md) 0 0; border-bottom: 1px solid var(--clr-gray-01); }
+.veda-pop__close { position: absolute; top: 8px; right: 8px; width: 20px; height: 20px; display: grid; place-items: center; font-size: 18px; color: var(--clr-link-light-01); border-radius: var(--radius-sm); }
+.veda-pop__close:hover { color: var(--clr-link); }
+.veda-pop__group { padding: 8px 12px 4px; }
+.veda-pop__rows { list-style: none; padding-bottom: 4px; }
+.veda-pop__row { height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px; border-top: 1px solid var(--clr-gray-02); }
+.veda-pop__row:hover { background: var(--clr-blue-light-12); }
+
+/* C — Menu: the whole row adds; compact; same look as the Show dropdown menu */
+.veda-pop--menu { width: 288px; border-radius: var(--radius-sm); box-shadow: var(--boxshadow); }
+.veda-pop--menu .veda-pop__head { border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+.veda-item { width: 100%; height: 32px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px; text-align: left; border-top: 1px solid var(--clr-gray-02); }
+.veda-item:hover:not([aria-disabled="true"]) { background: var(--clr-link-light-04); }
+.veda-item .material-icons-round { font-size: 18px; color: var(--clr-link); flex: none; }
+.veda-item[aria-disabled="true"] { cursor: default; }
+.veda-item[aria-disabled="true"] .veda-name { color: var(--clr-text-gray-2); }
+
+/* Modal — the shell of the production pop-up (popups.md): blue bar, light body, divider, right-aligned button */
+.modal__dialog--veda { width: 480px; background: var(--clr-blue-light-14); border-radius: var(--radius-xlg); box-shadow: 0 0 6px rgb(0 30 108 / 60%); }
+.modal__dialog--veda .modal__head { border-radius: var(--radius-xlg) var(--radius-xlg) 0 0; }
+.modal__body--veda { padding: 20px 30px 0; font-size: var(--font-reg); }
+.modal__body--veda .veda-intro { margin: 0 0 16px; font-size: var(--font-reg); }
+.modal__body--veda .veda-group { padding-bottom: 6px; }
+.veda-modal__rows { list-style: none; background: var(--clr-white); border: 1px solid var(--clr-gray-01); border-radius: var(--radius-sm); }
+.veda-modal__row { height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px; border-top: 1px solid var(--clr-gray-02); }
+.veda-modal__row:first-child { border-top: 0; }
+.modal__dialog--veda .modal__foot { margin-top: 20px; }
+
+/* A row just added from Vëda: a short fade so the eye finds it (static under reduced motion) */
+.tx-plan__row--new { animation: veda-new 2.4s ease-out; }
+@keyframes veda-new { 0%, 35% { background: var(--clr-blue-light-10); } 100% { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .tx-plan__row--new { animation: none; background: var(--clr-blue-light-10); } }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ═══════════════════════════════════════════════════════════════
+   PROTOTYPE NOTE — not part of the UI
+   ═══════════════════════════════════════════════════════════════ */
+.proto-note {
+    position: fixed; right: 16px; bottom: 16px; width: 300px; z-index: 50;
+    background: var(--clr-blue-dark-09); color: var(--clr-white); border-radius: var(--radius-xlg);
+    padding: 12px 14px; font-size: var(--font-sm); line-height: 1.45; box-shadow: var(--boxshadow-lg, 0 0 14px rgba(0,70,126,.4));
+}
+.proto-note__title { font-weight: var(--fw-bold); margin-bottom: 6px; }
+.proto-note__label { margin-top: 10px; }
+.proto-note__opts { display: flex; gap: 4px; margin-top: 6px; }
+.proto-note__opt {
+    flex: 1; padding: 4px 0; border-radius: var(--radius-md); border: 1px solid var(--clr-blue-light-07);
+    color: var(--clr-white); font-size: var(--font-sm);
+}
+.proto-note__opt:hover { background: rgba(255, 255, 255, .12); }
+.proto-note__opt[aria-pressed="true"] { background: var(--clr-white); color: var(--clr-blue-dark-09); border-color: var(--clr-white); }
+.proto-note__close { position: absolute; top: 6px; right: 8px; color: var(--clr-blue-light-07); font-size: 16px; }
+</style>
+</head>
+<body data-expanded="false" data-ddp-color="green" data-ddp-weight="regular">
+
+<!-- ══ Top bar ═════════════════════════════════════════════════ -->
+<header class="topbar">
+    <div class="topbar__logo">
+        <!-- Production logo: share-with-claude/vohra-breadcrumb-logo.svg -->
+        <svg class="topbar__logo-img" role="img" aria-label="Vohra" xmlns="http://www.w3.org/2000/svg" width="135.139" height="32" viewBox="0 0 135.139 32">
+          <g id="Group_24635" data-name="Group 24635" transform="translate(13547 995)">
+            <path id="Union_9" data-name="Union 9" d="M23.8,12c-.362,0-.951-.015-1.313-.035a5.116,5.116,0,0,1-2.22-.6,3.167,3.167,0,0,1-.8-1.848c-.033-.323-.059-.85-.059-1.173V3.66c0-.323.025-.852.059-1.172A3.2,3.2,0,0,1,20.278.626a5.085,5.085,0,0,1,2.2-.591C22.842.017,23.432,0,23.794,0H32.1c.362,0,.951.015,1.313.032a5.086,5.086,0,0,1,2.2.591,3.194,3.194,0,0,1,.815,1.858c.033.323.061.85.061,1.172V8.34c0,.323-.028.852-.061,1.173a3.2,3.2,0,0,1-.809,1.851,5.118,5.118,0,0,1-2.206.6c-.361.02-.951.035-1.313.035Zm-.373-8.48V8.4a.625.625,0,0,0,.657.586h7.736a.625.625,0,0,0,.657-.586V3.52a.625.625,0,0,0-.657-.586H24.08A.625.625,0,0,0,23.424,3.52ZM60.916,12a.625.625,0,0,1-.656-.586V.224c0-.122.295-.221.656-.221h10.4c.361,0,.954.022,1.313.052A4.63,4.63,0,0,1,74.489.6a2.467,2.467,0,0,1,.793,1.421,8.661,8.661,0,0,1,.1,1.168V4.638a8.211,8.211,0,0,1-.1,1.168,2.437,2.437,0,0,1-.79,1.4,4.689,4.689,0,0,1-1.864.537c-.361.03-.72.052-.8.052s.086.164.37.365l4.888,3.468c.284.2.22.365-.142.365H72.288a2.125,2.125,0,0,1-1.146-.393L66.909,8.186a2.134,2.134,0,0,0-1.146-.393h-.857a.626.626,0,0,0-.657.586v3.031a.625.625,0,0,1-.657.586Zm3.335-8.606V4.407a.626.626,0,0,0,.657.586h5.108c.361,0,.951-.022,1.313-.05a.25.25,0,0,0,.114-.055c.061-.042.061-.042.061-.04a5.99,5.99,0,0,0,.061-.892V3.846a6.055,6.055,0,0,0-.061-.894l-.059-.045a.251.251,0,0,0-.114-.054c-.362-.025-.951-.047-1.313-.047h-5.11A.626.626,0,0,0,64.252,3.391ZM53.134,12a.626.626,0,0,1-.657-.586v-3.5a.626.626,0,0,0-.657-.586H44.646a.625.625,0,0,0-.657.586v3.5a.626.626,0,0,1-.657.586H40.6a.626.626,0,0,1-.657-.586V.221C39.94.1,40.234,0,40.6,0h2.737a.625.625,0,0,1,.657.586V3.642a.625.625,0,0,0,.657.586h7.174a.626.626,0,0,0,.657-.586V.586A.626.626,0,0,1,53.134,0V0h2.707A.626.626,0,0,1,56.5.589V11.411a.626.626,0,0,1-.657.586ZM8.606,12a1.342,1.342,0,0,1-1-.5l-7-10.323L.038.335C-.087.152.108,0,.469,0H3.76a1.3,1.3,0,0,1,.988.507l4.309,6.6A.355.355,0,0,0,9.7,7.1L13.766.514A1.256,1.256,0,0,1,14.74,0V0h2.99c.361,0,.509.229.328.507L10.932,11.491A1.305,1.305,0,0,1,9.944,12Zm84.438-.005a1.306,1.306,0,0,1-.988-.507L87.742,4.88a.355.355,0,0,0-.648.007l-4.064,6.591a1.256,1.256,0,0,1-.974.514H79.084c-.361,0-.509-.229-.328-.507L85.872.514A1.305,1.305,0,0,1,86.86.007h1.333a1.342,1.342,0,0,1,1,.5l7,10.321c.189.276.442.651.565.832s-.072.33-.437.33Z" transform="translate(-13508.652 -985)" fill="#fff"/>
+            <g id="Group_24255" data-name="Group 24255" transform="translate(-13547 -995)">
+              <path id="Path_25781" data-name="Path 25781" d="M52.713,46.91H50.128a1.5,1.5,0,0,0-1.508,1.5V52.93a1.5,1.5,0,0,0,1.508,1.5h2.585a1.5,1.5,0,0,0,1.508-1.5V48.405A1.5,1.5,0,0,0,52.713,46.91Zm.98,6.023a.973.973,0,0,1-.98.967H50.128a.973.973,0,0,1-.98-.967V48.405a.973.973,0,0,1,.98-.967h2.585a.975.975,0,0,1,.98.967Z" transform="translate(-34.737 -34.986)" fill="#fff"/>
+              <path id="Path_25781_-_Outline" data-name="Path 25781 - Outline" d="M50.032,46.41h2.586a1.914,1.914,0,0,1,1.914,1.9v4.525a1.914,1.914,0,0,1-1.912,1.9H50.034a1.914,1.914,0,0,1-1.914-1.9V48.31A1.914,1.914,0,0,1,50.032,46.41Zm2.586,6.99a.569.569,0,0,0,.575-.561V48.31a.572.572,0,0,0-.575-.561H50.034a.569.569,0,0,0-.575.561v4.528a.569.569,0,0,0,.575.561Z" transform="translate(-34.642 -34.891)" fill="#fff"/>
+              <path id="Path_25782" data-name="Path 25782" d="M38.4,19.872H30.562V12.257a2.55,2.55,0,0,0-2.6-2.487H21.477a2.55,2.55,0,0,0-2.6,2.487v7.615H11.035a2.523,2.523,0,0,0-2.6,2.443v6.1a2.523,2.523,0,0,0,2.6,2.443h7.839v7.612a2.548,2.548,0,0,0,2.6,2.487H27.96a2.548,2.548,0,0,0,2.6-2.487V30.86H38.4A2.523,2.523,0,0,0,41,28.417v-6.1A2.523,2.523,0,0,0,38.4,19.872ZM11.035,30.1a1.734,1.734,0,0,1-1.785-1.68v-6.1a1.739,1.739,0,0,1,1.785-1.68h7.839v9.459H11.035Zm18.7,8.378a1.746,1.746,0,0,1-1.778,1.712H21.477A1.748,1.748,0,0,1,19.7,38.475V12.257a1.748,1.748,0,0,1,1.778-1.712H27.96a1.744,1.744,0,0,1,1.778,1.712ZM40.186,28.417A1.738,1.738,0,0,1,38.4,30.1H30.562V20.635H38.4a1.738,1.738,0,0,1,1.785,1.68Z" transform="translate(-8.035 -9.365)" fill="#fff"/>
+              <path id="Path_25782_-_Outline" data-name="Path 25782 - Outline" d="M21.381,9.27h6.484a2.957,2.957,0,0,1,3.007,2.877v7.236h7.434a3.073,3.073,0,0,1,2.119.828,2.739,2.739,0,0,1,.881,2.006v6.109a2.924,2.924,0,0,1-3,2.834H30.872v7.231a2.953,2.953,0,0,1-3.007,2.878H21.382a2.953,2.953,0,0,1-3.007-2.877V31.16H10.941a2.924,2.924,0,0,1-3-2.834V22.217a2.924,2.924,0,0,1,3-2.834h7.434V12.148A2.957,2.957,0,0,1,21.381,9.27Zm-.855,31.056A2.114,2.114,0,0,1,19.2,38.4V12.148a2.128,2.128,0,0,1,1.561-2.013,2.128,2.128,0,0,0-1.574,2.014V38.392A2.111,2.111,0,0,0,20.526,40.326Zm9.536-20.179v-8a2.087,2.087,0,0,0-1-1.758,2.084,2.084,0,0,1,.988,1.758V38.395A2.1,2.1,0,0,1,28.9,40.244a2.1,2.1,0,0,0,1.162-1.853Zm-2.2,19.573a1.355,1.355,0,0,0,1.374-1.325V12.148a1.351,1.351,0,0,0-1.373-1.325H21.382a1.358,1.358,0,0,0-1.373,1.326V38.395a1.359,1.359,0,0,0,1.374,1.325Zm-9.489-18.8H10.941a1.347,1.347,0,0,0-1.38,1.294v6.107a1.338,1.338,0,0,0,1.294,1.291h7.52Zm19.93,8.695a1.344,1.344,0,0,0,1.381-1.293V22.217a1.348,1.348,0,0,0-1.381-1.293H30.872v8.695Zm2.188-7.51a1.957,1.957,0,0,0-.365-1.033A1.986,1.986,0,0,1,40.493,22.109Zm-31.74.01a1.971,1.971,0,0,1,.219-.8A1.944,1.944,0,0,0,8.753,22.119Zm.081,6.77a1.964,1.964,0,0,1-.078-.425A1.933,1.933,0,0,0,8.834,28.889Z" transform="translate(-7.94 -9.27)" fill="#fff"/>
+            </g>
+          </g>
+        </svg>
+    </div>
+    <div class="topbar__right">
+        <span class="material-icons-outlined topbar__sync">speed</span>
+        <span class="topbar__divider"></span>
+        <div class="topbar__timer"><span class="material-icons-outlined">timer</span>29:59</div>
+        <span class="topbar__divider"></span>
+        <div class="topbar__user">
+            <span class="material-icons-round">account_circle</span>
+            <span class="topbar__name">Dr. Smith</span>
+            <span class="material-icons-round">expand_more</span>
+        </div>
+    </div>
+</header>
+
+<!-- ══ Title bar — NEW: DDP Qualified badge ═══════════════════ -->
+<div class="titlebar">
+    <span class="titlebar__home">Home</span>
+    <span class="material-icons-round titlebar__sep">chevron_right</span>
+    <h1 class="titlebar__title">
+        <span class="material-icons-outlined">hotel</span>
+        In-Person Visit
+        <span class="ddp-badge">DDP Qualified</span>
+    </h1>
+    <div class="titlebar__actions">
+        <span class="btn-solid">Save &amp; Exit</span>
+        <span class="icon-btn material-icons-round">open_in_full</span>
+    </div>
+</div>
+
+<!-- ══ Visit tabs ═════════════════════════════════════════════ -->
+<nav class="visit-tabs">
+    <div class="visit-tabs__list">
+        <span class="visit-tabs__item">History</span>
+        <span class="visit-tabs__item">ROS</span>
+        <span class="visit-tabs__item visit-tabs__item--active">Wounds</span>
+        <span class="visit-tabs__item">Exam</span>
+        <span class="visit-tabs__item">Recommendations<span class="visit-tabs__alert">!</span></span>
+        <span class="visit-tabs__item">Results</span>
+        <span class="visit-tabs__item">Addt'l Dx</span>
+        <span class="visit-tabs__item">Plan</span>
+    </div>
+    <div class="visit-tabs__meta">
+        <span class="visit-tabs__facility"><span class="material-icons-round">apartment</span>Sentinal Medical Health Care</span>
+        <span class="visit-tabs__patient"><span class="material-icons-round">account_circle</span>Niko Norton<span class="material-icons-round">expand_less</span></span>
+    </div>
+</nav>
+<div class="infostrip">
+    <div class="infostrip__reminder">Reminders: <b>This is a sample note showing that if it is too long it gets….</b><span class="material-icons-round" style="font-size:13px;color:var(--clr-link)">edit</span></div>
+    <div class="infostrip__facts">
+        <span>Age:<b>61</b></span><span>Room #:<b>3451</b></span><span>Insurance:<b>Medicare</b></span><span>POS:<b>NSK</b></span><span>DDP:<b>Yes</b></span>
+    </div>
+</div>
+
+<div class="visit-body">
+
+    <!-- ══ Wounds column (static) ═════════════════════════════ -->
+    <aside class="wounds">
+        <div class="wounds__card">
+        <div class="wounds__head">
+            <span class="wounds__title">Wound Site(s)</span>
+            <span class="wounds__add material-icons-round">add</span>
+        </div>
+        <ul class="wounds__list">
+            <li class="wounds__item wounds__item--alert"><span class="wounds__name" title="1 - End-Stage Skin Failure : Left, Shin">1 - End-Stage Skin Failure : Left, Shin</span></li>
+            <li class="wounds__item wounds__item--active"><span class="wounds__name" title="2 - Chronic Ulcer : Right, Heel">2 - Chronic Ulcer : Right, Heel</span><span class="wounds__more">•••</span></li>
+            <li class="wounds__item"><span class="wounds__name" title="3 - Diabetic Foot Ulcer : Left, Ankle">3 - Diabetic Foot Ulcer : Left, Ankle</span></li>
+            <li class="wounds__item wounds__item--alert"><span class="wounds__name" title="4 - Surgical Wound : Upper, Abdomen">4 - Surgical Wound : Upper, Abdomen</span></li>
+            <li class="wounds__item"><span class="wounds__name" title="5 - Acute Burn : Right, Forearm">5 - Acute Burn : Right, Forearm</span></li>
+            <li class="wounds__item"><span class="wounds__name" title="6 - Infected Surgical Site : Left, Knee">6 - Infected Surgical Site : Left, Knee</span></li>
+        </ul>
+        </div>
+
+        <div class="wounds__notes">
+
+        <div class="note-field">
+            <div class="note-field__label"><span>HPI <small>(Prints on the note)</small></span><span class="material-icons-round">open_in_new</span></div>
+            <div class="note-field__box">H/O Parkinsons, a fib, CAD, CHF. Recent weight loss and functional decline.</div>
+        </div>
+        <div class="note-field">
+            <div class="note-field__label">
+                <span>Interval History <small>(Prints on the note)</small></span>
+                <span class="note-field__tools">
+                    <!-- V5 — replaces the "Previous" section -->
+                    <button type="button" class="note-field__history" id="historyBtn" aria-haspopup="dialog" aria-label="Previous Interval History" title="Previous Interval History"><span class="material-icons-round">update</span></button>
+                    <span class="material-icons-round">open_in_new</span>
+                </span>
+            </div>
+            <div class="note-field__box">Recently hospitalized for fall and CHF exacerbation. Rehabbing now with plans to discharge back to ALF when able. Family meeting scheduled to review goals of care.</div>
+        </div>
+        </div>
+        <div class="wounds__actions">
+            <span class="btn-outline btn-outline--wide">Wound History (All)</span>
+            <span class="btn-outline btn-outline--wide"><span class="material-icons-outlined" style="font-size:16px">photo_camera</span>Images</span>
+        </div>
+    </aside>
+
+    <!-- ══ Main column ═════════════════════════════════════════ -->
+    <main class="wound-main">
+        <div class="wound-main__head">
+            <span class="wound-main__site wound-main__site--plain" id="woundTitle">Site 2 - Chronic Ulcer : Right, Heel</span>
+            <!-- V6 — expanded view only: wound picker replaces the hidden wound column (from V4) -->
+            <div class="wound-picker" id="woundPicker">
+                <button type="button" class="wound-picker__step material-icons-round" data-wound-step="-1" aria-label="Previous wound">chevron_left</button>
+                <div class="wound-picker__select">
+                    <button type="button" class="wound-picker__btn" id="woundBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="woundMenu">
+                        <span class="wound-main__site" id="woundName">Site 2 - Chronic Ulcer : Right, Heel</span>
+                        <span class="material-icons-round wound-picker__chevron">expand_more</span>
+                    </button>
+                    <ul class="wound-picker__menu" id="woundMenu" role="listbox" aria-label="Wound sites" hidden></ul>
+                </div>
+                <button type="button" class="wound-picker__step material-icons-round" data-wound-step="1" aria-label="Next wound">chevron_right</button>
+            </div>
+            <!-- V5 — EIA banner, by the site title -->
+            <div class="eia-banner" role="note"><span class="material-icons-outlined">lightbulb</span><span class="eia-banner__text" data-eia-text></span></div>
+            <div class="wound-main__actions">
+                <button type="button" class="btn-solid" data-finalize>Finalize</button>
+            </div>
+        </div>
+
+        <div class="subtabs">
+            <div class="subtabs__list">
+                <span class="subtabs__item">Descriptors</span>
+                <span class="subtabs__item">Assessment</span>
+                <span class="subtabs__item">Procedures</span>
+                <span class="subtabs__item subtabs__item--active">Treatments</span>
+                <span class="subtabs__tx">Tx</span>
+            </div>
+            <div class="statchip">
+                % Δ last: <b>UA: <span class="statchip__good">-12%</span></b> <b>Depth: <span class="statchip__bad">10%</span></b>
+                <span class="statchip__sep"></span> SSG Status: <b>Pending</b>
+                <span class="statchip__sep"></span> Procedures: <b>UM, C, PIC</b>
+            </div>
+        </div>
+
+        <!-- ══ Treatments panel ═══════════════════════════════ -->
+        <section class="tx">
+            <!-- V6 — wired: expands / collapses the Treatments area -->
+            <button type="button" class="tx__expand material-icons-round" id="expandBtn" aria-pressed="false" aria-label="Expand Treatments" title="Expand Treatments">open_in_full</button>
+
+            <!-- Product picker — the only interactive part -->
+            <div class="tx-picker">
+                <div class="tx-picker__filters">
+                    <div class="tx-picker__selects">
+                        <div class="field"><span class="field__label">Exudate Type</span><span class="field__select"><span class="field__value">Purulent</span><span class="material-icons-round">expand_more</span></span></div>
+                        <div class="field"><span class="field__label">Exudate Amount</span><span class="field__select field__select--wide"><span class="field__value">Light</span><span class="material-icons-round">expand_more</span></span></div>
+                        <span class="check-none"><span class="check-none__box"></span>None</span>
+                    </div>
+                    <div class="search">Search</div>
+
+                    <!-- V5 — Show dropdown replaces the scope tabs; Categories opposite (All Treatments only) -->
+                    <div class="tx-scope">
+                        <div class="tx-show">
+                            <span id="showLabel">Show:</span>
+                            <button type="button" class="tx-show__btn" id="showBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="showLabel showValue">
+                                <span class="field__value" id="showValue">Smart List</span><span class="material-icons-round">expand_more</span>
+                            </button>
+                            <ul class="tx-show__menu" id="showMenu" role="listbox" aria-labelledby="showLabel" tabindex="-1" hidden>
+                                <li class="tx-show__opt" role="option" data-scope="ddp" aria-selected="true"><span class="material-icons-round">check</span>Smart List</li>
+                                <li class="tx-show__opt" role="option" data-scope="all" aria-selected="false"><span class="material-icons-round">check</span>All Treatments</li>
+                            </ul>
+                        </div>
+                        <button type="button" class="tx-switch" role="switch" aria-checked="false" data-switch="categories" id="catSwitch" hidden>
+                            Categories:
+                            <span class="tx-switch__track"><span class="tx-switch__knob"></span><span class="tx-switch__state">OFF</span></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- NEW — product list, rendered by the script below -->
+                <div class="tx-list" id="txList" aria-live="polite"></div>
+                <!-- V6 — legend, both lists -->
+                <div class="tx-legend"><span class="tx-legend__swatch" aria-hidden="true"></span>DDP Eligible</div>
+            </div>
+
+            <!-- Selected treatments (static) -->
+            <div class="tx-plan">
+                <div class="tx-plan__toolbar">
+                    <!-- v1 — Vëda recommendations: trigger in the empty slot left of Frequency -->
+                    <div class="veda-slot" id="vedaSlot">
+                        <button type="button" class="veda-btn" id="vedaBtn" aria-label="Vëda recommendations" aria-haspopup="dialog" aria-expanded="false" aria-describedby="vedaTip">
+                            <span class="material-icons-outlined" aria-hidden="true">lightbulb</span>Vëda<span class="veda-btn__more">&nbsp;recommendations</span>
+                        </button>
+                        <span class="veda-tip" id="vedaTip" role="tooltip">No Vëda recommendations for this wound</span>
+                        <div class="veda-pop" id="vedaPop" role="dialog" aria-label="Vëda recommendations" hidden></div>
+                    </div>
+                    <span class="tx-plan__col tx-plan__col--freq"><span>Frequency</span><span><span class="material-icons-round">expand_more</span></span></span>
+                    <span class="tx-plan__col tx-plan__col--len"><span>Tx Length</span><span></span></span>
+                    <span class="tx-plan__col tx-plan__col--prn"><span>PRN</span><span><span class="material-icons-round">expand_more</span></span></span>
+                    <span class="tx-plan__toolcol"><span class="material-icons-round">block</span><span class="material-icons-round" style="color:var(--clr-gray)">check_box</span><span class="material-icons-outlined" style="color:var(--clr-link);margin-left:auto;font-size:20px">bookmark_add</span></span>
+                </div>
+
+                <div class="tx-plan__section">Primary Dressings</div>
+                <div class="tx-plan__rows" id="primaryRows">
+                    <div class="tx-plan__row">
+                        <span class="material-icons-round check">check_box</span><span class="tx-plan__name">Alginate calcium</span>
+                        <span class="tx-plan__freq"><span class="tx-plan__chip">Daily</span><span class="material-icons-round">expand_more</span></span><span class="tx-plan__len">14</span><span class="tx-plan__prn"><span class="tx-plan__chip">And As Needed: if saturated</span><span class="material-icons-round">expand_more</span></span>
+                        <span class="tx-plan__tools"><span class="material-icons-round">block</span><span class="material-icons-round tool-check">check_box</span><span class="material-icons-round tool-edit tool-edit--green">edit</span><span class="material-icons-round tool-delete">delete</span></span>
+                    </div>
+                    <div class="tx-plan__row">
+                        <span class="material-icons-round check">check_box</span><span class="tx-plan__name">Gauze island</span>
+                        <span class="tx-plan__freq"><span class="tx-plan__chip">Border daily</span><span class="material-icons-round">expand_more</span></span><span class="tx-plan__len">14</span><span class="tx-plan__prn"><span class="tx-plan__chip">And As Needed: if saturated</span><span class="material-icons-round">expand_more</span></span>
+                        <span class="tx-plan__tools"><span class="material-icons-round">block</span><span class="material-icons-round tool-check">check_box</span><span class="material-icons-round tool-edit">edit</span><span class="material-icons-round tool-delete">delete</span></span>
+                    </div>
+                </div>
+
+                <div class="tx-plan__section">Secondary Dressings</div>
+                <div class="tx-plan__rows tx-plan__rows--short">
+                    <div class="tx-plan__row">
+                        <span class="material-icons-round check">check_box</span><span class="tx-plan__name">Foam Dressing w/ Border</span>
+                        <span class="tx-plan__freq"><span class="tx-plan__chip">3x/week</span><span class="material-icons-round">expand_more</span></span><span class="tx-plan__len">14</span><span class="tx-plan__prn"><span class="tx-plan__chip">And As Needed: if saturated</span><span class="material-icons-round">expand_more</span></span>
+                        <span class="tx-plan__tools"><span class="material-icons-round">block</span><span class="material-icons-round tool-check">check_box</span><span class="material-icons-round tool-edit">edit</span><span class="material-icons-round tool-delete">delete</span></span>
+                    </div>
+                </div>
+
+                <div class="tx-plan__section">Peri Wound Treatment</div>
+                <div class="tx-plan__rows tx-plan__rows--short" style="min-height:100px">
+                    <div class="tx-plan__row">
+                        <span class="material-icons-round check">check_box</span><span class="tx-plan__name">Skin Prep</span>
+                        <span class="tx-plan__freq"><span class="tx-plan__chip">Daily</span><span class="material-icons-round">expand_more</span></span><span class="tx-plan__len">14</span><span class="tx-plan__prn"><span class="tx-plan__chip">And As Needed: if saturated</span><span class="material-icons-round">expand_more</span></span>
+                        <span class="tx-plan__tools"><span class="material-icons-round">block</span><span class="material-icons-round tool-check">check_box</span><span class="material-icons-round tool-edit">edit</span><span class="material-icons-round tool-delete">delete</span></span>
+                    </div>
+                </div>
+
+                <div class="tx-plan__footer">
+                    <span class="btn-outline">Select Tx From</span>
+                    <span class="btn-outline">Apply This Tx To</span>
+                    <span class="btn-outline"><span class="material-icons-round" style="font-size:13px">library_add</span>Favorite Tx (7)</span>
+                </div>
+            </div>
+        </section>
+
+        <div class="wound-main__nav">
+            <div class="wound-main__nav-left">
+                <span class="btn-outline btn-outline--white"><span class="material-icons-round">west</span>Previous Wound</span>
+                <span class="btn-outline btn-outline--white">Next Wound<span class="material-icons-round">east</span></span>
+            </div>
+            <button type="button" class="btn-solid" data-finalize>Finalize</button>
+        </div>
+    </main>
+</div>
+
+<!-- ══ NEW — Frequency Mismatch Check popup (Figma 128:1618) ══ -->
+<div class="modal" id="freqModal" hidden>
+    <div class="modal__dialog" role="alertdialog" aria-modal="true" aria-labelledby="freqTitle" aria-describedby="freqBody">
+        <div class="modal__head">
+            <h2 class="modal__title" id="freqTitle">Frequency Mismatch Check</h2>
+            <button type="button" class="modal__close material-icons-round" data-modal-close aria-label="Close">close</button>
+        </div>
+        <div class="modal__body" id="freqBody">
+            <p class="modal__lead">Double-check the dressing frequencies.</p>
+            <p>The primary and secondary dressings don't match.</p>
+        </div>
+        <div class="modal__foot">
+            <button type="button" class="modal__btn modal__btn--outline" data-modal-close>Finalize Anyway</button>
+            <button type="button" class="modal__btn modal__btn--solid" data-modal-close id="freqPrimary">Review Frequencies</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ V5 — Previous Interval History popup (the old "Previous" section) ══ -->
+<div class="modal" id="historyModal" hidden>
+    <div class="modal__dialog modal__dialog--history" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+        <div class="modal__head">
+            <h2 class="modal__title" id="historyTitle">Previous Interval History</h2>
+            <button type="button" class="modal__close material-icons-round" data-modal-close aria-label="Close">close</button>
+        </div>
+        <div class="modal__body modal__body--history">
+            <ul class="history-list">
+                <li class="history-list__item">Returned from hospital after CHF exacerbation. Diuretics adjusted; weight being monitored daily.<div class="history-list__by">Briella Singh | 10/22/2026</div></li>
+                <li class="history-list__item">No acute events since last visit. Tolerating dressing changes; appetite fair.<div class="history-list__by">Briella Singh | 10/15/2026</div></li>
+                <li class="history-list__item">Fall at facility on 10/06, no fracture per X-ray. PT evaluation ordered.<div class="history-list__by">Marcus Reyes | 10/08/2026</div></li>
+            </ul>
+        </div>
+        <div class="modal__foot">
+            <button type="button" class="modal__btn modal__btn--solid" data-modal-close>Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ v1 — Vëda recommendations modal (option "Modal") ══ -->
+<div class="modal" id="vedaModal" hidden>
+    <div class="modal__dialog modal__dialog--veda" role="dialog" aria-modal="true" aria-labelledby="vedaModalTitle">
+        <div class="modal__head">
+            <h2 class="modal__title" id="vedaModalTitle">Vëda recommendations</h2>
+            <button type="button" class="modal__close material-icons-round" data-modal-close aria-label="Close">close</button>
+        </div>
+        <div class="modal__body modal__body--veda" id="vedaModalBody"></div>
+        <div class="modal__foot">
+            <button type="button" class="modal__btn modal__btn--solid" data-modal-close>Close</button>
+        </div>
+    </div>
+</div>
+<div class="visually-hidden" id="vedaLive" role="status" aria-live="polite"></div>
+
+<!-- ══ Prototype note — outside the UI ═══════════════════════ -->
+<aside class="proto-note" id="protoNote">
+    <button class="proto-note__close material-icons-round" type="button" aria-label="Hide note" onclick="this.parentElement.remove()">close</button>
+    <div class="proto-note__title">Prototype — Vëda recommendations v1</div>
+    Built from 261007 Lean Tabs V6. Click the purple <b>Vëda recommendations</b> button above Frequency (Treatments panel). Dressings, wounds and the page around it are demo data. The blue pill by the title (Eligible Item Assist) is kept on purpose.
+    <div class="proto-note__label">Show the list as:</div>
+    <div class="proto-note__opts" role="group" aria-label="Display">
+        <button type="button" class="proto-note__opt" data-veda-mode="popover" aria-pressed="true">A Popover</button>
+        <button type="button" class="proto-note__opt" data-veda-mode="menu" aria-pressed="false">C Menu</button>
+        <button type="button" class="proto-note__opt" data-veda-mode="modal" aria-pressed="false">Modal</button>
+    </div>
+    <div class="proto-note__label">Recommendations for this wound:</div>
+    <div class="proto-note__opts" role="group" aria-label="State">
+        <button type="button" class="proto-note__opt" data-veda-state="on" aria-pressed="true">Available</button>
+        <button type="button" class="proto-note__opt" data-veda-state="off" aria-pressed="false">None</button>
+    </div>
+    <div class="proto-note__label">Intro wording:</div>
+    <div class="proto-note__opts" role="group" aria-label="Intro wording">
+        <button type="button" class="proto-note__opt" data-veda-intro="0" aria-pressed="true">1</button>
+        <button type="button" class="proto-note__opt" data-veda-intro="1" aria-pressed="false">2</button>
+        <button type="button" class="proto-note__opt" data-veda-intro="2" aria-pressed="false">3</button>
+    </div>
+    <div class="proto-note__opts"><button type="button" class="proto-note__opt" id="vedaReset">Reset demo</button></div>
+</aside>
+
+<script>
+(function () {
+    'use strict';
+
+    /* ── Demo data — not the production mapping ─────────────── */
+    var CATEGORIES = [
+        'Absorptives', 'Alginate/Hydrofiber', 'Antimicrobial', 'Collagen', 'Composites',
+        'Contact Layer', 'Foam', 'Gauze - Impregnated', 'Gauze - Non-Impregnated', 'Hydrocolloid',
+        'Hydrogel/Gels', 'Negative Pressure', 'Routine', 'Skin Substitute', 'Tape',
+        'Wraps/Compression', 'Other'
+    ];
+
+    // [name, category, smart list, DDP eligible]  (V5 — Treatment Assist flag removed: pushed to next year)
+    // V6 — DDP eligible: ~80% of the Smart List (14 of 18), ~45% of All Treatments (19 of 41)
+    var PRODUCTS = [
+        ['ABD Pad',                            'Absorptives',            true , true],
+        ['ACE Bandage 6" (Reusable)',          'Wraps/Compression',      false, false],
+        ['Alginate Calcium',                   'Alginate/Hydrofiber',    true , true],
+        ['Alginate Calcium w/silver',          'Alginate/Hydrofiber',    true , true],
+        ['Alginate Honey-Impregnated',         'Alginate/Hydrofiber',    false, false],
+        ['Alginate Rope',                      'Alginate/Hydrofiber',    true , true],
+        ['Alginate Rope w/silver',             'Alginate/Hydrofiber',    false, true],
+        ['Anti-Microbial Gauze (AMD)',         'Antimicrobial',          true , true],
+        ['Antifungal OTC',                     'Other',                  false, false],
+        ['Antifungal Prescription',            'Other',                  true , false],
+        ['Bacitracin',                         'Routine',                false, false],
+        ['Balsam Peru/Castor Oil',             'Other',                  true , false],
+        ['Betadine',                           'Routine',                false, false],
+        ['Cleanse with Saline Wash',           'Routine',                false, false],
+        ['Cleanse with Wound Cleanser',        'Routine',                false, false],
+        ['Coban Wrap',                         'Wraps/Compression',      true , false],
+        ['Collagen Gel/Paste',                 'Collagen',               true , true],
+        ['Collagen Powder',                    'Collagen',               true , true],
+        ['Collagen Rope w/silver',             'Collagen',               false, false],
+        ['Collagen Sheet',                     'Collagen',               true , true],
+        ['Collagen Sheet w/silver',            'Collagen',               false, true],
+        ['Composite Dressing w/ Bdr (Waterproof)', 'Composites',         true , true],
+        ['Contact Layer Silicone',             'Contact Layer',          false, false],
+        ['Foam Dressing w/ Border',            'Foam',                   true , true],
+        ['Foam Dressing Non-Bordered',         'Foam',                   true , true],
+        ['Foam Dressing w/silver',             'Foam',                   false, true],
+        ['Gauze 4x4',                          'Gauze - Non-Impregnated', false, false],
+        ['Gauze Island',                       'Gauze - Non-Impregnated', true , true],
+        ['Gauze Roll (Kerlix)',                'Gauze - Non-Impregnated', false, true],
+        ['Hydrocolloid',                       'Hydrocolloid',           true , false],
+        ['Hydrocolloid Thin',                  'Hydrocolloid',           false, false],
+        ['Hydrogel Amorphous',                 'Hydrogel/Gels',          true , true],
+        ['Hydrogel Sheet',                     'Hydrogel/Gels',          false, true],
+        ['NPWT - PICO',                        'Negative Pressure',      false, false],
+        ['Paper Tape',                         'Tape',                   false, false],
+        ['Silk Tape',                          'Tape',                   false, false],
+        ['Skin Prep',                          'Routine',                false, false],
+        ['Skin Substitute',                    'Skin Substitute',        false, false],
+        ['Unna Boot',                          'Wraps/Compression',      false, false],
+        ['Xeroform',                           'Gauze - Impregnated',    true , true],
+        ['Zinc Oxide',                         'Other',                  false, false]
+    ].map(function (p) { return { name: p[0], category: p[1], ddp: p[2], eligible: p[3] }; });
+
+    /* ── State ──────────────────────────────────────────────── */
+    var state = { categories: false, ddpOnly: true };   // DDP patients start on the Smart List
+    var collapsed = {};   // category name → true when closed; all open by default
+
+    var list = document.getElementById('txList');
+
+    /* ── Rendering ──────────────────────────────────────────── */
+    // V5 — the Show dropdown says which list is showing.
+    // V6 — DDP Eligible items get the DDP text colour on both lists.
+    function row(p) {
+        return '<div class="tx-list__row' + (p.eligible ? ' tx-list__row--ddp' : '') + '"><span class="tx-list__name">' + p.name + '</span></div>';
+    }
+
+    function render() {
+        var items = PRODUCTS.filter(function (p) { return !state.ddpOnly || p.ddp; });
+
+        if (!items.length) {
+            list.innerHTML = '<div class="tx-list__empty">No products to show.</div>';
+            return;
+        }
+
+        if (!state.categories) {
+            list.innerHTML = items.map(row).join('');
+            return;
+        }
+
+        // Grouped: category order follows the production category list.
+        // Groups left empty by the Smart List are not shown.
+        list.innerHTML = CATEGORIES.map(function (cat) {
+            var inCat = items.filter(function (p) { return p.category === cat; });
+            if (!inCat.length) return '';
+            var open = !collapsed[cat];
+            return '<div class="tx-cat" data-open="' + open + '">' +
+                '<button type="button" class="tx-cat__head" data-cat="' + cat + '" aria-expanded="' + open + '">' +
+                    cat + '<span class="material-icons-round tx-cat__chevron">expand_more</span>' +
+                '</button>' +
+                '<div class="tx-cat__body">' + inCat.map(row).join('') + '</div>' +
+            '</div>';
+        }).join('');
+    }
+
+    /* ── V5 — Show dropdown (Smart List | All Treatments) ───── */
+    var showBtn = document.getElementById('showBtn');
+    var showMenu = document.getElementById('showMenu');
+    var showValue = document.getElementById('showValue');
+    var catSwitch = document.getElementById('catSwitch');
+    var opts = Array.prototype.slice.call(showMenu.querySelectorAll('[data-scope]'));
+    var activeIdx = 0;
+
+    function setActive(i) {
+        activeIdx = (i + opts.length) % opts.length;
+        opts.forEach(function (o, n) { o.classList.toggle('is-active', n === activeIdx); });
+    }
+    function openMenu() {
+        showMenu.hidden = false;
+        showBtn.setAttribute('aria-expanded', 'true');
+        setActive(state.ddpOnly ? 0 : 1);
+        showMenu.focus();
+    }
+    function closeMenu(refocus) {
+        if (showMenu.hidden) return;
+        showMenu.hidden = true;
+        showBtn.setAttribute('aria-expanded', 'false');
+        if (refocus) showBtn.focus();
+    }
+    function choose(opt) {
+        var ddpOnly = opt.getAttribute('data-scope') === 'ddp';
+        opts.forEach(function (o) { o.setAttribute('aria-selected', String(o === opt)); });
+        showValue.textContent = opt.textContent.trim().replace(/^check/, '');
+        closeMenu(true);
+        if (ddpOnly === state.ddpOnly) return;
+        state.ddpOnly = ddpOnly;
+        // V5 rev — Categories only on All Treatments, and OFF each time it appears
+        state.categories = false;
+        catSwitch.setAttribute('aria-checked', 'false');
+        catSwitch.querySelector('.tx-switch__state').textContent = 'OFF';
+        catSwitch.hidden = ddpOnly;
+        list.scrollTop = 0;
+        render();
+    }
+    showBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (showMenu.hidden) openMenu(); else closeMenu(true);
+    });
+    showBtn.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); openMenu(); }
+    });
+    showMenu.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); setActive(activeIdx + 1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(activeIdx - 1); }
+        else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(opts[activeIdx]); }
+        else if (e.key === 'Escape' || e.key === 'Tab') { e.stopPropagation(); closeMenu(e.key === 'Escape'); }
+    });
+    showMenu.addEventListener('click', function (e) {
+        var opt = e.target.closest('[data-scope]');
+        if (opt) choose(opt);
+    });
+    opts.forEach(function (o, n) { o.addEventListener('mouseenter', function () { setActive(n); }); });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.tx-show')) closeMenu(false); });
+
+    /* ── Events: Categories switch + accordion ──────────────── */
+    document.addEventListener('click', function (e) {
+        var sw = e.target.closest('[data-switch]');
+        if (sw) {
+            var key = sw.getAttribute('data-switch');
+            state[key] = !state[key];
+            sw.setAttribute('aria-checked', String(state[key]));
+            sw.querySelector('.tx-switch__state').textContent = state[key] ? 'ON' : 'OFF';
+            list.scrollTop = 0;
+            render();
+            return;
+        }
+
+        var head = e.target.closest('.tx-cat__head');
+        if (head) {
+            var cat = head.getAttribute('data-cat');
+            collapsed[cat] = !collapsed[cat];
+            var group = head.parentElement;
+            var open = !collapsed[cat];
+            group.setAttribute('data-open', String(open));
+            head.setAttribute('aria-expanded', String(open));
+        }
+    });
+
+    /* ── V6 — Expand / collapse the Treatments area ─────────── */
+    var expandBtn = document.getElementById('expandBtn');
+    expandBtn.addEventListener('click', function () {
+        var expanded = document.body.getAttribute('data-expanded') !== 'true';
+        document.body.setAttribute('data-expanded', String(expanded));
+        expandBtn.textContent = expanded ? 'close_fullscreen' : 'open_in_full';
+        expandBtn.setAttribute('aria-pressed', String(expanded));
+        var label = expanded ? 'Collapse Treatments' : 'Expand Treatments';
+        expandBtn.setAttribute('aria-label', label);
+        expandBtn.title = label;
+        setWoundMenu(false);
+    });
+
+    /* ── V4 — Wound picker (demo: only the title and the wound column change) ── */
+    var WOUNDS = [
+        ['End-Stage Skin Failure : Left, Shin', true],
+        ['Chronic Ulcer : Right, Heel', false],
+        ['Diabetic Foot Ulcer : Left, Ankle', false],
+        ['Surgical Wound : Upper, Abdomen', true],
+        ['Acute Burn : Right, Forearm', false],
+        ['Infected Surgical Site : Left, Knee', false]
+    ];
+    var woundIdx = 1;
+    var woundBtn = document.getElementById('woundBtn');
+    var woundMenu = document.getElementById('woundMenu');
+    var woundSteps = document.querySelectorAll('[data-wound-step]');
+    var woundItems = document.querySelectorAll('.wounds__item');
+
+    function renderWound() {
+        var title = 'Site ' + (woundIdx + 1) + ' - ' + WOUNDS[woundIdx][0];
+        document.getElementById('woundName').textContent = title;
+        document.getElementById('woundTitle').textContent = title;
+        // V6 — keep the wound column in step, so collapsing shows the same wound
+        woundItems.forEach(function (li, i) {
+            li.classList.toggle('wounds__item--active', i === woundIdx);
+            var more = li.querySelector('.wounds__more');
+            if (i === woundIdx && !more) li.insertAdjacentHTML('beforeend', '<span class="wounds__more">•••</span>');
+            if (i !== woundIdx && more) more.remove();
+        });
+        woundMenu.innerHTML = WOUNDS.map(function (w, i) {
+            return '<li><button type="button" role="option" class="wound-picker__opt' + (w[1] ? ' wound-picker__opt--alert' : '') +
+                '" data-wound="' + i + '" aria-selected="' + (i === woundIdx) + '">' + (i + 1) + ' - ' + w[0] + '</button></li>';
+        }).join('');
+        woundSteps[0].disabled = woundIdx === 0;
+        woundSteps[1].disabled = woundIdx === WOUNDS.length - 1;
+    }
+    function setWoundMenu(open) {
+        woundMenu.hidden = !open;
+        woundBtn.setAttribute('aria-expanded', String(open));
+    }
+    woundBtn.addEventListener('click', function (e) { e.stopPropagation(); setWoundMenu(woundMenu.hidden); });
+    woundMenu.addEventListener('click', function (e) {
+        var opt = e.target.closest('[data-wound]');
+        if (!opt) return;
+        woundIdx = Number(opt.getAttribute('data-wound'));
+        renderWound();
+        setWoundMenu(false);
+        woundBtn.focus();
+    });
+    woundSteps.forEach(function (b) {
+        b.addEventListener('click', function () {
+            woundIdx = Math.max(0, Math.min(WOUNDS.length - 1, woundIdx + Number(b.getAttribute('data-wound-step'))));
+            renderWound();
+        });
+    });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.wound-picker__select')) setWoundMenu(false); });
+    renderWound();
+
+    /* ── V6 — Prototype note: DDP Eligible colour + weight ───── */
+    function bindOpts(attr, bodyAttr) {
+        var btns = document.querySelectorAll('[' + attr + ']');
+        btns.forEach(function (b) {
+            b.addEventListener('click', function () {
+                document.body.setAttribute(bodyAttr, b.getAttribute(attr));
+                btns.forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+            });
+        });
+    }
+    bindOpts('data-ddp-color-opt', 'data-ddp-color');
+    bindOpts('data-ddp-weight-opt', 'data-ddp-weight');
+
+    /* ── Eligible Item Assist banner ────────────────────────── */
+    // Demo: Collagen is the first real case; Hydrogel is a "+1" to prove the
+    // sentence scales to more than one product.
+    var EIA_ITEMS = ['Collagen', 'Hydrogel'];
+
+    function sentenceList(items) {
+        var b = items.map(function (n) { return '<b>' + n + '</b>'; });
+        if (b.length < 2) return b[0] || '';
+        return b.slice(0, -1).join(', ') + ' and ' + b[b.length - 1];
+    }
+    document.querySelectorAll('[data-eia-text]').forEach(function (el) {
+        el.innerHTML = 'Consider ' + sentenceList(EIA_ITEMS) + ' for this wound.';
+    });
+
+    /* ── Popups: Frequency Mismatch Check + V5 Previous Interval History ── */
+    // Frequency: production only opens it on a real mismatch (with exceptions).
+    // Prototype: every Finalize click opens it; both buttons just close it.
+    var openModalEl = null;
+    var lastFocus = null;
+
+    function openModal(modal, trigger, focusEl) {
+        lastFocus = trigger;
+        openModalEl = modal;
+        modal.hidden = false;
+        (focusEl || modal.querySelector('[data-modal-close]')).focus();
+    }
+    function closeModal() {
+        if (!openModalEl) return;
+        openModalEl.hidden = true;
+        openModalEl = null;
+        if (lastFocus) lastFocus.focus();
+    }
+    var freqModal = document.getElementById('freqModal');
+    var historyModal = document.getElementById('historyModal');
+    document.querySelectorAll('[data-finalize]').forEach(function (btn) {
+        btn.addEventListener('click', function () { openModal(freqModal, btn, document.getElementById('freqPrimary')); });
+    });
+    var historyBtn = document.getElementById('historyBtn');
+    historyBtn.addEventListener('click', function () {
+        openModal(historyModal, historyBtn, historyModal.querySelector('.modal__btn'));
+    });
+    document.querySelectorAll('[data-modal-close]').forEach(function (btn) {
+        btn.addEventListener('click', closeModal);
+    });
+    [freqModal, historyModal].forEach(function (m) {
+        m.addEventListener('click', function (e) { if (e.target === m && m === historyModal) closeModal(); });
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        if (openModalEl) closeModal();
+        else if (!woundMenu.hidden) { setWoundMenu(false); woundBtn.focus(); }
+        else closeMenu(true);
+    });
+
+    /* ═══ v1 — Vëda treatment recommendations ═══════════════════
+       Demo data. Primary Dressings only for now; the group markup is ready for
+       Secondary Dressings and Peri Wound Treatment (one more group object each). */
+    var VEDA_INTROS = [
+        'Based on treatments by Vohra wound clinicians for wounds with similar descriptions.',
+        'Dressings Vohra wound clinicians have used for wounds with similar descriptions.',
+        'Vëda suggests these dressings, based on how Vohra wound clinicians treat similar wounds.'
+    ];
+    // Alginate Calcium is already in the panel (see the static row), so it starts as added
+    var VEDA_GROUPS = [{ title: 'Primary Dressings', items: [
+        { name: 'Alginate Calcium', added: true },
+        { name: 'Anti-Microbial Gauze', added: false },
+        { name: 'Bacitracin', added: false },
+        { name: 'Collagen Powder', added: false }
+    ] }];
+    var vedaState = { mode: 'popover', available: true, intro: 0 };
+
+    var vedaBtn = document.getElementById('vedaBtn');
+    var vedaPop = document.getElementById('vedaPop');
+    var vedaModal = document.getElementById('vedaModal');
+    var vedaModalBody = document.getElementById('vedaModalBody');
+    var vedaLive = document.getElementById('vedaLive');
+    var primaryRows = document.getElementById('primaryRows');
+
+    function vedaOpen() { return !vedaPop.hidden; }
+
+    function vedaListHtml(kind) {
+        return VEDA_GROUPS.map(function (g) {
+            var items = g.items.map(function (it, i) {
+                var key = 'data-veda-item="' + g.title + '|' + i + '"';
+                if (kind === 'menu') {
+                    return '<li><button type="button" class="veda-item" role="menuitem" ' + key + (it.added ? ' aria-disabled="true"' : '') + '>' +
+                        '<span class="veda-name">' + it.name + '</span>' +
+                        (it.added ? '<span class="veda-added"><span class="material-icons-round" aria-hidden="true">check</span>Added</span>'
+                                  : '<span class="material-icons-round" aria-hidden="true">add</span>') +
+                        '</button></li>';
+                }
+                var cls = kind === 'modal' ? 'veda-modal__row' : 'veda-pop__row';
+                return '<li class="' + cls + '"><span class="veda-name">' + it.name + '</span>' +
+                    (it.added ? '<span class="veda-added"><span class="material-icons-round" aria-hidden="true">check</span>Added</span>'
+                              : '<button type="button" class="veda-add" ' + key + ' aria-label="Add ' + it.name + ' to ' + g.title + '">Add</button>') +
+                    '</li>';
+            }).join('');
+            if (kind === 'modal') return '<p class="veda-group">' + g.title + '</p><ul class="veda-modal__rows">' + items + '</ul>';
+            return '<div class="veda-pop__group veda-group">' + g.title + '</div><ul class="veda-pop__rows"' + (kind === 'menu' ? ' role="menu" aria-label="' + g.title + '"' : '') + '>' + items + '</ul>';
+        }).join('');
+    }
+
+    function renderVeda() {
+        var intro = VEDA_INTROS[vedaState.intro];
+        vedaPop.className = 'veda-pop' + (vedaState.mode === 'menu' ? ' veda-pop--menu' : '');
+        vedaPop.innerHTML =
+            '<div class="veda-pop__head"><div class="veda-title">Vëda recommendations</div><p class="veda-intro">' + intro + '</p>' +
+            '<button type="button" class="veda-pop__close material-icons-round" aria-label="Close">close</button></div>' +
+            vedaListHtml(vedaState.mode === 'menu' ? 'menu' : 'popover');
+        vedaModalBody.innerHTML = '<p class="veda-intro">' + intro + '</p>' + vedaListHtml('modal');
+        vedaBtn.setAttribute('aria-disabled', String(!vedaState.available));
+        vedaBtn.setAttribute('aria-haspopup', vedaState.mode === 'menu' ? 'menu' : 'dialog');
+        vedaBtn.setAttribute('aria-describedby', vedaState.available ? '' : 'vedaTip');
+        if (vedaState.available) vedaBtn.removeAttribute('aria-describedby');
+    }
+
+    function closeVedaPop(refocus) {
+        if (!vedaOpen()) return;
+        vedaPop.hidden = true;
+        vedaBtn.setAttribute('aria-expanded', 'false');
+        if (refocus) vedaBtn.focus();
+    }
+    function openVeda() {
+        if (!vedaState.available) return;                  // disabled: nothing to open, the tooltip says why
+        if (vedaState.mode === 'modal') { openModal(vedaModal, vedaBtn, vedaModal.querySelector('.veda-add') || vedaModal.querySelector('[data-modal-close]')); return; }
+        vedaPop.hidden = false;
+        vedaBtn.setAttribute('aria-expanded', 'true');
+        var first = vedaPop.querySelector('.veda-add, .veda-item:not([aria-disabled="true"])') || vedaPop.querySelector('.veda-pop__close');
+        first.focus();
+    }
+
+    // A new row in Primary Dressings: name filled, Frequency and Tx Length left empty for the clinician
+    function addToPanel(name) {
+        var row = document.createElement('div');
+        row.className = 'tx-plan__row tx-plan__row--new';
+        row.setAttribute('data-veda-row', '');
+        row.innerHTML =
+            '<span class="material-icons-round check">check_box</span><span class="tx-plan__name">' + name + '</span>' +
+            '<span class="tx-plan__freq"><span class="tx-plan__chip" style="visibility:hidden">&nbsp;</span><span class="material-icons-round">expand_more</span></span>' +
+            '<span class="tx-plan__len"></span>' +
+            '<span class="tx-plan__prn"><span class="tx-plan__chip" style="visibility:hidden">&nbsp;</span><span class="material-icons-round">expand_more</span></span>' +
+            '<span class="tx-plan__tools"><span class="material-icons-round">block</span><span class="material-icons-round tool-check">check_box</span><span class="material-icons-round tool-edit">edit</span><span class="material-icons-round tool-delete">delete</span></span>';
+        primaryRows.appendChild(row);
+    }
+    function vedaAdd(ref) {
+        var parts = ref.split('|');
+        var group = VEDA_GROUPS.filter(function (g) { return g.title === parts[0]; })[0];
+        var it = group.items[Number(parts[1])];
+        if (it.added) return;
+        it.added = true;
+        addToPanel(it.name);
+        var focusKey = document.activeElement && document.activeElement.getAttribute('data-veda-item');
+        renderVeda();
+        vedaLive.textContent = it.name + ' added to ' + group.title + '. Choose frequency and Tx length.';
+        // keep keyboard focus inside the open surface
+        var surface = vedaState.mode === 'modal' ? vedaModal : vedaPop;
+        var next = surface.querySelector('.veda-add, .veda-item:not([aria-disabled="true"])') || surface.querySelector('.veda-pop__close, [data-modal-close]');
+        if (focusKey && next) next.focus();
+    }
+
+    vedaBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (vedaOpen()) closeVedaPop(true); else openVeda();
+    });
+    document.addEventListener('click', function (e) {
+        var add = e.target.closest('[data-veda-item]');
+        if (add && !add.hasAttribute('aria-disabled')) { vedaAdd(add.getAttribute('data-veda-item')); return; }
+        if (e.target.closest('.veda-pop__close')) { closeVedaPop(true); return; }
+        if (vedaOpen() && !e.target.closest('#vedaSlot')) closeVedaPop(false);
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && vedaOpen()) { e.stopPropagation(); closeVedaPop(true); }
+    }, true);
+    vedaModal.addEventListener('click', function (e) { if (e.target === vedaModal) closeModal(); });
+
+    /* Prototype note controls */
+    function vedaBindGroup(attr, apply) {
+        var btns = document.querySelectorAll('[' + attr + ']');
+        btns.forEach(function (b) {
+            b.addEventListener('click', function () {
+                btns.forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+                apply(b.getAttribute(attr));
+            });
+        });
+    }
+    vedaBindGroup('data-veda-mode', function (v) { closeVedaPop(false); vedaState.mode = v; renderVeda(); });
+    vedaBindGroup('data-veda-state', function (v) { closeVedaPop(false); vedaState.available = v === 'on'; renderVeda(); });
+    vedaBindGroup('data-veda-intro', function (v) { vedaState.intro = Number(v); renderVeda(); });
+    document.getElementById('vedaReset').addEventListener('click', function () {
+        closeVedaPop(false);
+        document.querySelectorAll('[data-veda-row]').forEach(function (r) { r.remove(); });
+        VEDA_GROUPS.forEach(function (g) { g.items.forEach(function (it, i) { it.added = (g.title === 'Primary Dressings' && i === 0); }); });
+        renderVeda();
+    });
+    renderVeda();
+
+    render();
+})();
+</script>
+</body>
+</html>
